@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check:links": "node scripts/check-links.mjs",
+    "check:budget": "node scripts/check-budget.mjs",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write ."
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.11",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",

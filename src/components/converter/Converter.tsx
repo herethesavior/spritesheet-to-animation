@@ -247,6 +247,9 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
             <SpriteMark />
             <span className="dropzone__title">Drop a spritesheet here</span>
             <span className="dropzone__hint">or click to browse · PNG, JPG, WebP, GIF, BMP</span>
+            <span className="dropzone__hint dropzone__hint--limit">
+              GIF input uses only the first frame.
+            </span>
           </label>
           <div className="dropzone__footer">
             <button type="button" className="link-button" onClick={() => void loadSample()}>

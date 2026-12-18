@@ -20,6 +20,7 @@ const pages = [
   '/spritesheet-splitter/',
   '/formats/',
   '/guides/how-to-split-a-spritesheet/',
+  '/guides/spritesheet-frame-size/',
 ];
 
 for (const path of pages) {
@@ -34,6 +35,13 @@ for (const path of pages) {
     await expectNoViolations(page);
   });
 }
+
+test('accessibility: dark mode calculator', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/guides/spritesheet-frame-size/');
+  await page.locator('[data-ready="true"]').waitFor();
+  await expectNoViolations(page);
+});
 
 test('accessibility: dark mode workspace', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });

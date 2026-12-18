@@ -73,6 +73,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keep content in place when navigating between pages of different heights. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -400,6 +402,10 @@ button:active {
   font-size: 14px;
 }
 
+.dropzone__hint--limit {
+  font-size: 12px;
+}
+
 .dropzone__footer {
   display: flex;
   flex-wrap: wrap;
@@ -455,6 +461,50 @@ button:active {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* ---------- Example figures ---------- */
+.example {
+  margin: 22px 0 26px;
+}
+
+.example__media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.example img {
+  image-rendering: pixelated;
+  border-radius: 6px;
+}
+
+.example__sheet {
+  width: min(256px, 100%);
+  height: auto;
+}
+
+.example__gif,
+.example__frame {
+  width: 96px;
+  height: 96px;
+}
+
+.example__strip {
+  width: min(512px, 100%);
+  height: auto;
+}
+
+.example__arrow {
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.example figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* ---------- Form fields ---------- */
@@ -603,6 +653,93 @@ button:active {
 
 .toggle .field__hint {
   grid-column: 2;
+}
+
+/* ---------- Frame size calculator ---------- */
+.calculator {
+  margin: 24px 0 32px;
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.calculator__head h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.calculator__head .field__hint {
+  margin-bottom: 18px;
+}
+
+.calculator__group {
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+}
+
+.calculator__group legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calculator__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 16px;
+}
+
+.calculator__result {
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.calculator__label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calculator__size {
+  margin: 4px 0 2px;
+  font-family: var(--font-mono);
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.calculator__meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.calculator__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.calculator__copy-status {
+  min-height: 1.45em;
+  margin: 10px 0 0;
+  color: var(--ok);
+  font-size: 13px;
 }
 
 /* ---------- Buttons ---------- */
@@ -1228,6 +1365,13 @@ button:active {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 14px;
   margin-top: 32px;
+}
+
+.block-heading {
+  margin: 44px 0 10px;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .guide-card {

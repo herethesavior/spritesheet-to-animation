@@ -56,19 +56,22 @@ const guides = [
 ];
 ---
 <BaseLayout title={title} description={description}>
-  <section class="section" style="padding-top: 24px">
-    <div class="container">
+  <article class="guide-page">
+    <header class="container guide-page__header">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="/">Home</a>
         <span aria-hidden="true">/</span>
         <span>Guides</span>
       </nav>
-      <h1 class="page-title">Sprite sheet guides</h1>
+      <h1>Sprite sheet guides</h1>
       <p class="page-lead">
         Short, practical guides for splitting sheets, moving frames between tools, and picking
         the right format.
       </p>
-      <p class="section__lead" style="margin-top: 20px">
+    </header>
+
+    <div class="container">
+      <p class="section__lead">
         Eight guides, each for a different moment: cutting a sheet apart, rebuilding it as an
         editable timeline, getting frames into Unity or Godot, shrinking a GIF, or scaling pixel
         art cleanly. They stay short on purpose - the tool does the work, the guide explains the
@@ -92,11 +95,11 @@ const guides = [
         }
       </div>
 
-      <h2 style="margin-top: 44px">Start with the converter</h2>
+      <h2 class="block-heading">Start with the converter</h2>
       <p class="section__lead">
         If you already have a sheet, the <a href="/">spritesheet converter</a> handles GIF,
         Aseprite, PNG, WebP, and eight more formats in one place. The <a href="/formats/">format matrix</a> explains what each output preserves, and the <a href="/spritesheet-splitter/">splitter</a> is the fastest way to just get frames out.
       </p>
     </div>
-  </section>
+  </article>
 </BaseLayout>

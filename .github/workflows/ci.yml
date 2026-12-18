@@ -19,6 +19,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: npm run audit:seo
       - run: npm run check:links
       - run: npm run check:budget
       - run: npx playwright install --with-deps chromium
@@ -57,3 +58,9 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=spritesheet-to-animation --branch=main
+      - name: Install browser for the live audit
+        if: steps.credentials.outputs.ready == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Audit the deployed site
+        if: steps.credentials.outputs.ready == 'true'
+        run: npm run audit:live

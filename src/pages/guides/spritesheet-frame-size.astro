@@ -1,4 +1,5 @@
 ---
+import FrameSizeCalculator from '../../components/calculator/FrameSizeCalculator';
 import GuidePage from '../../layouts/GuidePage.astro';
 ---
 <GuidePage
@@ -7,8 +8,16 @@ import GuidePage from '../../layouts/GuidePage.astro';
   heading="How to find spritesheet frame size"
   intro="Frame size is the one number that makes a sheet usable. It is usually simple arithmetic, with a few traps."
   path="/guides/spritesheet-frame-size/"
-  updated="December 2026"
+  published="2026-12-19"
+  updated="2026-12-19"
 >
+  <h2>Calculate frame size</h2>
+  <p>
+    Enter the full sheet size and the grid you count on it. The result updates as you type, and
+    nothing is uploaded - the math runs in this page.
+  </p>
+  <FrameSizeCalculator client:visible />
+
   <h2>The basic formula</h2>
   <p>For a sheet with no border and no gaps:</p>
   <pre><code>frameWidth  = sheetWidth  / columns
@@ -20,6 +29,10 @@ frameHeight = sheetHeight / rows</code></pre>
   <h2>With margins and spacing</h2>
   <pre><code>frameWidth  = (sheetWidth  - left - right  - gapX * (columns - 1)) / columns
 frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code></pre>
+  <p>
+    The calculator above uses one margin value per axis, applied to both sides (so <code>left = right = horizontal margin</code>). If the sheet has different margins on each
+    side, add them together and enter the total, or use the splitter's per-side fields.
+  </p>
   <p>
     If the result is not a whole number, the grid does not fit exactly. Either the counts are
     wrong, or the sheet has a border you have not accounted for. The converter reports leftover
@@ -62,6 +75,34 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
     independently.
   </p>
 
+  <h2>When the formula does not work</h2>
+  <ul>
+    <li>
+      <strong>Packed atlases:</strong> sprites are packed tightly at different sizes, so there is
+      no regular cell. Use the atlas JSON's rectangle for each frame.
+    </li>
+    <li>
+      <strong>Trimmed frames:</strong> the stored rectangle is smaller than the original frame.
+      Use <code>sourceSize</code> or the trim offsets, or the animation jitters.
+    </li>
+    <li>
+      <strong>Rotated frames:</strong> some packers rotate sprites 90 degrees, so the stored width
+      and height are swapped.
+    </li>
+    <li>
+      <strong>Variable-sized sprites:</strong> equal grid cells cannot represent them. The atlas
+      metadata is the source of truth.
+    </li>
+    <li>
+      <strong>Odd leftover pixels:</strong> a border or gap was not entered. Check the remainder
+      shown under the preview.
+    </li>
+  </ul>
+  <p>
+    For regular sheets, the <a href="/spritesheet-splitter/">spritesheet splitter</a> applies the
+    same math, previews the grid, and lets you exclude empty cells before export.
+  </p>
+
   <h2>Troubleshooting</h2>
   <ul>
     <li><strong>Half a pixel?</strong> The sheet has an odd border or gap. Try adding a 1 px margin.</li>
@@ -99,6 +140,7 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
   <ul class="related">
     <li><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></li>
     <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/formats/">Supported output formats</a></li>
     <li><a href="/guides/unity-sprite-sheet/">Use a sprite sheet in Unity</a></li>
     <li><a href="/guides/godot-sprite-sheet/">Use a sprite sheet in Godot</a></li>
   </ul>

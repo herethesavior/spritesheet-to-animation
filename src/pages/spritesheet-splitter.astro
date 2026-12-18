@@ -13,6 +13,31 @@ const description =
   format="png-frames"
   path="/spritesheet-splitter/"
 >
+  <figure class="example">
+    <div class="example__media">
+      <img
+        class="example__sheet"
+        src="/samples/slime.png"
+        alt="Sample sprite sheet: eight 32 by 32 slime frames in a 4 by 2 grid"
+        width="128"
+        height="64"
+        loading="lazy"
+      />
+      <span class="example__arrow" aria-hidden="true">→</span>
+      <img
+        class="example__strip"
+        src="/samples/slime-frames.png"
+        alt="Eight extracted slime frames in a horizontal strip, each 32 by 32 pixels"
+        width="256"
+        height="32"
+        loading="lazy"
+      />
+    </div>
+    <figcaption>
+      The sample sheet and the eight individual frames the splitter extracts from it.
+    </figcaption>
+  </figure>
+
   <h2>How to split a spritesheet into frames</h2>
   <ol>
     <li><strong>Drop the sheet.</strong> PNG, JPG, WebP, GIF, or BMP.</li>

@@ -15,6 +15,12 @@ function walk(directory) {
 const pages = walk(dist).filter((file) => file.endsWith('.html'));
 const problems = [];
 
+function resolves(url) {
+  const target = join(dist, url.replace(/^\//, ''));
+  const candidates = [target, join(target, 'index.html'), `${target}.html`];
+  return candidates.some((candidate) => existsSync(candidate));
+}
+
 for (const page of pages) {
   const html = readFileSync(page, 'utf8');
   for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -24,11 +30,20 @@ for (const page of pages) {
     const clean = url.split('#')[0].split('?')[0];
     if (clean === '') continue;
 
-    const target = join(dist, clean.replace(/^\//, ''));
-    const candidates = [target, join(target, 'index.html'), `${target}.html`];
-    if (!candidates.some((candidate) => existsSync(candidate))) {
+    if (!resolves(clean)) {
       problems.push(`${page.replace(dist, '')}: ${url}`);
     }
+  }
+}
+
+// llms.txt is written for machines, so its links are not part of any page.
+const llms = join(dist, 'llms.txt');
+if (existsSync(llms)) {
+  const origin = 'https://spritesheet-to-animation.pages.dev';
+  for (const match of readFileSync(llms, 'utf8').matchAll(/\((https?:\/\/[^)]+)\)/g)) {
+    if (!match[1].startsWith(origin)) continue;
+    const path = new URL(match[1]).pathname;
+    if (!resolves(path)) problems.push(`llms.txt: ${match[1]}`);
   }
 }
 

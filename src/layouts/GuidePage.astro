@@ -7,12 +7,21 @@ interface Props {
   heading: string;
   intro: string;
   path: string;
+  /** ISO 8601 publication date, when it is known. */
+  published?: string;
+  /** ISO 8601 date of the last meaningful change. */
   updated?: string;
 }
 
-const { title, description, heading, intro, path, updated } = Astro.props;
+const { title, description, heading, intro, path, published, updated } = Astro.props;
 const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(path, site);
+const ogImage = new URL('/og.png', site);
+
+const displayDate = (iso: string) =>
+  new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );
 
 const jsonLd = [
   {
@@ -20,10 +29,12 @@ const jsonLd = [
     '@type': 'Article',
     headline: heading,
     description,
+    image: ogImage.href,
     mainEntityOfPage: canonical.href,
     author: { '@type': 'Person', name: 'Ryan Joshua Dela Cruz', url: new URL('/about/', site).href },
     publisher: { '@type': 'Organization', name: 'Spritesheet to Animation' },
-    ...(updated ? { dateModified: updated, datePublished: updated } : {}),
+    ...(published ? { datePublished: published } : {}),
+    ...(updated ? { dateModified: updated } : {}),
   },
   {
     '@context': 'https://schema.org',
@@ -36,7 +47,14 @@ const jsonLd = [
   },
 ];
 ---
-<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+<BaseLayout
+  title={title}
+  description={description}
+  jsonLd={jsonLd}
+  ogType="article"
+  publishedTime={published}
+  modifiedTime={updated}
+>
   <article class="guide-page">
     <header class="container guide-page__header">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -48,7 +66,7 @@ const jsonLd = [
       </nav>
       <h1>{heading}</h1>
       <p class="hero__lead">{intro}</p>
-      {updated ? <p class="meta">Last updated {updated}</p> : null}
+      {updated ? <p class="meta">Last updated {displayDate(updated)}</p> : null}
     </header>
 
     <div class="container prose">

@@ -59,7 +59,7 @@ const jsonLd = [
           <tr><td>FLIC</td><td>.flc, .fli</td><td>One animated file</td><td>Yes</td><td>None</td></tr>
           <tr><td>Pixly</td><td>.anim + .png</td><td>Project ZIP</td><td>Yes</td><td>In PNG sheet</td></tr>
           <tr><td>PNG</td><td>.png</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
-          <tr><td>WebP</td><td>.webp</td><td>Frame sequence ZIP</td><td>No (yet)</td><td>Full</td></tr>
+          <tr><td>WebP</td><td>.webp</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
           <tr><td>JPEG</td><td>.jpg, .jpeg</td><td>Frame sequence ZIP</td><td>No</td><td>None</td></tr>
           <tr><td>BMP</td><td>.bmp</td><td>Frame sequence ZIP</td><td>No</td><td>32-bit kept</td></tr>
           <tr><td>TGA</td><td>.tga</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
@@ -128,8 +128,9 @@ const jsonLd = [
       <h3>WebP (.webp)</h3>
       <p>
         Modern compression with full alpha. The browser encoder is lossy by default, so use
-        the quality control and compare against PNG for flat pixel art. One still WebP per
-        frame; animated WebP is not exported yet. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
+        the quality control and compare against PNG for flat pixel art. Animated WebP and APNG
+        export are not currently supported: WebP exports are individual frame images, while GIF
+        is the available animated export format. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
       </p>
 
       <h3>JPEG (.jpg, .jpeg)</h3>
@@ -179,7 +180,10 @@ const jsonLd = [
 
       <h2>Not supported yet</h2>
       <ul>
-        <li>Animated WebP and APNG (GIF is the animated web format today).</li>
+        <li>
+          Animated WebP and APNG export. WebP exports are individual frame images; GIF is the
+          animated export format.
+        </li>
         <li>Reading animated GIFs or other animations as input; this tool starts from a sheet.</li>
         <li>JSON/XML atlas import and export.</li>
         <li>Native MP4/WebM video export.</li>

@@ -1,6 +1,6 @@
 # Spritesheet to Animation
 
-> A free, browser-only sprite sheet converter. It slices a sheet into frames and exports animated GIF, Aseprite projects, FLIC, Pixly, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, or ICO. Files are processed locally and never uploaded.
+> A free, browser-only sprite sheet converter for pixel artists and 2D game developers. It slices a sheet into frames and exports animated GIF, editable Aseprite projects, FLIC, Pixly, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, or ICO. Files are processed locally and never uploaded.
 
 Canonical: https://spritesheet-to-animation.pages.dev/
 
@@ -9,7 +9,7 @@ Canonical: https://spritesheet-to-animation.pages.dev/
 - Splits a sprite sheet by grid, with margins and spacing for packed sheets.
 - Previews the animation and lets you include or exclude individual cells.
 - Encodes in a Web Worker, so nothing leaves the browser.
-- Animated/project outputs: GIF, Aseprite (.aseprite), FLIC (.flc/.fli), Pixly (.anim).
+- Animated and project outputs: GIF, Aseprite (.aseprite), FLIC (.flc/.fli), and Pixly (a ZIP with an XML `.anim` manifest and its companion PNG sheet).
 - Still frame outputs: PNG, WebP, JPEG, BMP, TGA, QOI, PCX, ICO.
 - Supports row-major or column-major order, nearest-neighbor scaling, frame skipping, and per-format options such as GIF looping, JPEG quality, and Aseprite row tags.
 
@@ -32,9 +32,24 @@ Canonical: https://spritesheet-to-animation.pages.dev/
 - [Supported formats](https://spritesheet-to-animation.pages.dev/formats/)
 - [Guides](https://spritesheet-to-animation.pages.dev/guides/)
 
-## Notes
+## Guides
+
+- [How to split a spritesheet into frames](https://spritesheet-to-animation.pages.dev/guides/how-to-split-a-spritesheet/)
+- [Aseprite animation tags](https://spritesheet-to-animation.pages.dev/guides/aseprite-animation-tags/)
+- [Find spritesheet frame size](https://spritesheet-to-animation.pages.dev/guides/spritesheet-frame-size/) - includes an interactive frame size calculator.
+- [GIF vs WebP](https://spritesheet-to-animation.pages.dev/guides/gif-vs-webp/)
+- [Use a sprite sheet in Unity](https://spritesheet-to-animation.pages.dev/guides/unity-sprite-sheet/)
+- [Use a sprite sheet in Godot 4](https://spritesheet-to-animation.pages.dev/guides/godot-sprite-sheet/)
+- [Optimize a GIF](https://spritesheet-to-animation.pages.dev/guides/optimize-gif/)
+- [Scale pixel art without blur](https://spritesheet-to-animation.pages.dev/guides/scale-pixel-art/)
+
+## Limitations
 
 - No account, no upload, no tracking.
+- Input accepts PNG, JPEG, WebP, GIF, BMP, and AVIF; an animated GIF is read as its first frame only.
+- WebP and JPEG exports are still frame images from the browser codec. Animated WebP and APNG are not exported; GIF is the animated web format here.
+- FLIC and PCX are 8-bit indexed without alpha. Aseprite projects have one layer.
 - A sprite sheet is a flattened image, so layer structure cannot be recovered from it.
-- WebP and JPEG are exported as still frames through the browser codec.
-- Source: https://github.com/herethesavior/spritesheet-to-animation (MIT)
+- No JSON/XML atlas import or export, and no native MP4/WebM export.
+- Pixly support is best-effort; the Android app is no longer actively developed.
+- Maintained by Ryan Joshua Dela Cruz. Source: https://github.com/herethesavior/spritesheet-to-animation (MIT)

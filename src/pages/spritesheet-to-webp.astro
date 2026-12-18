@@ -13,6 +13,31 @@ const description =
   format="webp-frames"
   path="/spritesheet-to-webp/"
 >
+  <figure class="example">
+    <div class="example__media">
+      <img
+        class="example__sheet"
+        src="/samples/slime.png"
+        alt="Sample sprite sheet: eight 32 by 32 slime frames in a 4 by 2 grid"
+        width="128"
+        height="64"
+        loading="lazy"
+      />
+      <span class="example__arrow" aria-hidden="true">→</span>
+      <img
+        class="example__frame"
+        src="/samples/slime-frame.webp"
+        alt="The first slime frame exported as a WebP image with transparency"
+        width="32"
+        height="32"
+        loading="lazy"
+      />
+    </div>
+    <figcaption>
+      One WebP per frame, in a ZIP. The image on the right is an actual exported frame.
+    </figcaption>
+  </figure>
+
   <h2>How to convert a spritesheet to WebP</h2>
   <ol>
     <li><strong>Drop the sheet</strong> and set the grid until each cell is one frame.</li>
@@ -36,8 +61,8 @@ const description =
   <h2>Animated WebP</h2>
   <p>
     WebP can hold an animation, but this converter currently exports a sequence of still WebP
-    files, not one animated WebP. If you need a single animated file today, use the GIF export.
-    Animated WebP is planned.
+    files, not one animated WebP. Animated WebP and APNG export are not currently supported. If
+    you need a single animated file today, use the GIF export.
   </p>
 
   <h2>Pixel-art tips</h2>
@@ -52,8 +77,8 @@ const description =
   <details>
     <summary>Does this make an animated WebP?</summary>
     <p>
-      Not yet. It exports one still WebP per frame inside a ZIP. GIF is the animated option in
-      this version.
+      No. It exports one still WebP per frame inside a ZIP. GIF is the animated option in this
+      version.
     </p>
   </details>
 

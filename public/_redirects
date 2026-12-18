@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects .html URLs to their extensionless form by
+# default. Google Search Console verification expects the file itself to
+# answer 200 at the exact .html URL, so rewrite it.
+/google215ab8f5d7e62e8a.html /google215ab8f5d7e62e8a 200

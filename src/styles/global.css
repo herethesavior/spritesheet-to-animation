@@ -119,6 +119,29 @@ p {
   outline-offset: 2px;
 }
 
+/* Replace the browser's square tap flash with shape-following feedback. */
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:active {
+  opacity: 0.65;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.theme-toggle:active,
+.icon-button:active {
+  transform: scale(0.92);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
 ::selection {
   background: var(--accent);
   color: var(--on-accent);
@@ -1278,7 +1301,8 @@ p {
 }
 
 @media (max-width: 640px) {
-  .nav a:not(.nav__github) {
+  /* Keep the content entry point on small screens; GitHub lives in the footer. */
+  .nav a:not(.nav__guides) {
     display: none;
   }
 

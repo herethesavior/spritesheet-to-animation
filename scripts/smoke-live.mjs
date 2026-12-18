@@ -17,7 +17,7 @@ try {
   await page.getByText('8 frames', { exact: false }).waitFor();
 
   // The deployed build must let a number field be cleared and retyped.
-  const columns = page.getByLabel('Columns');
+  const columns = page.getByLabel('Columns', { exact: true });
   await columns.fill('');
   if ((await columns.inputValue()) !== '') {
     throw new Error('Number field did not clear');

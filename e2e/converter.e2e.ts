@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
+import { decodeAseprite } from '../tests/decoders/ase';
 
 async function openSample(page: Page): Promise<void> {
   await page.goto('/');
@@ -211,3 +212,18 @@ for (const testCase of cases) {
     testCase.verify(result.data);
   });
 }
+
+test('Aseprite export carries row tags', async ({ page }) => {
+  await openSample(page);
+  await page.getByLabel('Format').selectOption('aseprite');
+  await page.getByLabel('Row tag names').fill('idle, walk');
+
+  const result = await download(page, /Download \.aseprite/);
+  const decoded = decodeAseprite(new Uint8Array(result.data));
+
+  expect(decoded.frames).toHaveLength(8);
+  expect(decoded.tags).toEqual([
+    { name: 'idle', from: 0, to: 3, direction: 0 },
+    { name: 'walk', from: 4, to: 7, direction: 0 },
+  ]);
+});

@@ -33,6 +33,7 @@ First public build.
 - Security headers and a Content Security Policy for Cloudflare Pages.
 - GitHub Actions CI: lint, type check, unit tests, build, link check,
   performance budget, and Playwright.
+- Live deployment on Cloudflare Pages: https://spritesheet-to-animation.pages.dev/
 
 ### Fixed
 

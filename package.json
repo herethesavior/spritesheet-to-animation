@@ -13,7 +13,7 @@
   "bugs": {
     "url": "https://github.com/herethesavior/spritesheet-to-animation/issues"
   },
-  "homepage": "https://github.com/herethesavior/spritesheet-to-animation#readme",
+  "homepage": "https://spritesheet-to-animation.pages.dev",
   "engines": {
     "node": ">=22"
   },
@@ -25,6 +25,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "smoke:live": "node scripts/smoke-live.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:budget": "node scripts/check-budget.mjs",
     "lint": "biome check .",

@@ -4,7 +4,9 @@ Convert sprite sheets into **GIF, Aseprite, WebP, FLIC, Pixly, PNG, BMP, TGA, QO
 
 [![CI](https://github.com/herethesavior/spritesheet-to-animation/actions/workflows/ci.yml/badge.svg)](https://github.com/herethesavior/spritesheet-to-animation/actions/workflows/ci.yml)
 
-All 12 format families are implemented and tested. The site is not deployed yet; the Cloudflare Pages setup is documented below.
+**Live: [spritesheet-to-animation.pages.dev](https://spritesheet-to-animation.pages.dev/)**
+
+All 12 format families are implemented and tested, and the site is deployed on Cloudflare Pages.
 
 ## Why
 
@@ -80,27 +82,24 @@ The core is pure TypeScript with no DOM dependency, so every encoder is testable
 
 ## Deployment
 
-The site is a static build meant for **Cloudflare Pages**, from this GitHub repository.
+Live at **https://spritesheet-to-animation.pages.dev/**, hosted on **Cloudflare Pages**.
 
-Dashboard path:
-
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git.
-2. Choose `herethesavior/spritesheet-to-animation`.
-3. Framework preset: Astro (or none).
-4. Build command: `npm run build`
-5. Build output directory: `dist`
-6. Set `NODE_VERSION` to `22` or newer.
-
-CLI alternative:
+Manual deploy (after `npx wrangler login`):
 
 ```sh
-npx wrangler login
-npx wrangler pages project create spritesheet-to-animation --production-branch main
 npm run build
-npx wrangler pages deploy dist --project-name spritesheet-to-animation
+npx wrangler pages deploy dist --project-name spritesheet-to-animation --branch main
 ```
 
-When a custom domain is connected, update `site` in `astro.config.mjs`. The sitemap and robots.txt follow it automatically.
+The project was created once with `wrangler pages project create spritesheet-to-animation --production-branch main --force`.
+In 2026 the Pages CLI delegates new projects to the Workers-based Pages unless `--force` is
+passed; once the project exists, plain `pages deploy` works normally.
+
+Dashboard alternative: connect the GitHub repository in Workers & Pages → Create → Pages →
+Connect to Git, with build command `npm run build`, output `dist`, and `NODE_VERSION` 22+.
+
+When a custom domain is connected, update `site` in `astro.config.mjs`. The sitemap and
+robots.txt follow it automatically.
 
 ## Documentation
 

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Responsive device tests: no horizontal overflow at 320, 390, 768, 1024,
+  1440, and 1920 px, plus a mobile workspace screenshot.
+- Touch-target sizing on coarse pointers and large-screen layout tuning.
 - `npm run audit:seo`: checks titles, descriptions, H1s, canonicals, robots,
   JSON-LD, word count, duplicates, and sitemap coverage on the built site.
 - Automatic Cloudflare Pages deploy job in CI, gated on the
@@ -16,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Missing spaces around inline links on the About, Privacy, Formats,
+  Splitter, and Aseprite guide pages.
+- Horizontal page overflow on small screens after loading a sheet.
 - Number fields can be cleared and retyped instead of snapping back.
 - The animation preview keeps the frame aspect ratio at every size.
 - Frame thumbnails preserve their aspect ratio.

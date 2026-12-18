@@ -14,7 +14,10 @@ for (const path of pages) {
   test(`accessibility: ${path}`, async ({ page }) => {
     await page.goto(path);
     // Tool pages hydrate an island; wait so axe sees the settled markup.
-    await page.locator('[data-hydrated]').waitFor({ timeout: 5000 }).catch(() => {});
+    await page
+      .locator('[data-hydrated]')
+      .waitFor({ timeout: 5000 })
+      .catch(() => {});
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])

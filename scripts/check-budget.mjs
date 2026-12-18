@@ -1,6 +1,6 @@
 // Enforces the performance budget on the production build.
 // Run after `npm run build` with: node scripts/check-budget.mjs
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -37,7 +37,9 @@ let failed = false;
 for (const [label, value, budget] of rows) {
   const ok = value <= budget;
   if (!ok) failed = true;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label.padEnd(15)} ${kb(value).padStart(9)} / ${kb(budget)}`);
+  console.log(
+    `${ok ? 'ok  ' : 'FAIL'} ${label.padEnd(15)} ${kb(value).padStart(9)} / ${kb(budget)}`,
+  );
 }
 
 if (failed) {

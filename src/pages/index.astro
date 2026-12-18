@@ -1,0 +1,154 @@
+---
+import Converter from '../components/converter/Converter';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Spritesheet to Animation Converter - GIF, PNG & More';
+const description =
+  'Turn a sprite sheet into an animated GIF or a ZIP of PNG frames. Free, fast, no upload, no sign-up. Aseprite, WebP, and more formats on the way.';
+
+const formats = [
+  { ext: '.gif', name: 'Animated GIF', note: 'One looping file', ready: true },
+  { ext: '.png', name: 'PNG frames', note: 'Lossless, in a ZIP', ready: true },
+  { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers', ready: false },
+  { ext: '.webp', name: 'WebP', note: 'Still or animated', ready: false },
+  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap', ready: false },
+  { ext: '.tga', name: 'TGA', note: 'Game pipelines', ready: false },
+  { ext: '.qoi', name: 'QOI', note: 'Fast lossless', ready: false },
+  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic', ready: false },
+  { ext: '.ico', name: 'ICO', note: 'Multi-size icon', ready: false },
+  { ext: '.jpg', name: 'JPEG', note: 'Small still frames', ready: false },
+  { ext: '.flc', name: 'FLIC', note: 'Retro animation', ready: false },
+  { ext: '.anim', name: 'Pixly', note: 'Android project', ready: false },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Spritesheet to Animation',
+  url: 'https://spritesheet-to-animation.pages.dev/',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  description,
+  featureList: ['Spritesheet to GIF', 'Spritesheet to PNG frames'],
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="container">
+      <p class="hero__eyebrow">Free · Browser-only · Open source</p>
+      <h1>Spritesheet to <em>Animation</em></h1>
+      <p class="hero__lead">
+        Turn one sprite sheet into a looping GIF or a folder of lossless PNG frames.
+        Pixel-perfect, private, and fast - right in your browser.
+      </p>
+      <div class="hero__badges">
+        <span class="badge">No upload</span>
+        <span class="badge">No account</span>
+        <span class="badge">Works offline once loaded</span>
+      </div>
+      <Converter client:load />
+    </div>
+  </section>
+
+  <section class="section" id="formats">
+    <div class="container">
+      <div class="section__head">
+        <h2>One sheet, every format</h2>
+        <p class="section__lead">
+          Start with GIF or a PNG sequence. Aseprite projects, WebP, BMP, TGA, QOI, PCX,
+          ICO, JPEG, FLIC, and Pixly animations are being added in verified batches.
+        </p>
+      </div>
+      <div class="format-grid">
+        {
+          formats.map((format) => (
+            <div class="format-card">
+              <span class="format-card__ext">{format.ext}</span>
+              <span>
+                <strong>{format.name}</strong>
+                <em>{format.ready ? format.note : `${format.note} · soon`}</em>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section__head">
+        <h2>How it works</h2>
+        <p class="section__lead">Three steps. No account, no watermark, no waiting on a server.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="step__num">01</span>
+          <h3>Drop your sheet</h3>
+          <p>PNG, JPG, WebP, GIF, or BMP. The file is decoded in your tab and never uploaded.</p>
+        </div>
+        <div class="step">
+          <span class="step__num">02</span>
+          <h3>Set the grid</h3>
+          <p>Columns and rows, plus margins and spacing if your sheet has them. Click any cell to include or exclude it.</p>
+        </div>
+        <div class="step">
+          <span class="step__num">03</span>
+          <h3>Export</h3>
+          <p>Choose GIF for a looping animation or PNG for one file per frame. Download starts immediately.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section__head">
+        <h2>Spritesheet questions</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>What is a spritesheet?</summary>
+          <p>
+            A spritesheet is one image containing many animation frames or game sprites,
+            usually arranged in a grid. Games load the single sheet and draw one cell at a
+            time; this tool does the reverse and splits it back into frames.
+          </p>
+        </details>
+        <details>
+          <summary>How do I convert a spritesheet to a GIF?</summary>
+          <p>
+            Drop the sheet above, set the columns and rows so each cell holds one frame,
+            choose a speed, and press Download GIF. The GIF loops and keeps transparent
+            pixels transparent.
+          </p>
+        </details>
+        <details>
+          <summary>Are my sprites uploaded to a server?</summary>
+          <p>
+            No. Decoding, slicing, and encoding all run in your browser. There is no upload
+            endpoint, no account, and no cloud storage.
+          </p>
+        </details>
+        <details>
+          <summary>Which formats can I export right now?</summary>
+          <p>
+            Animated GIF and a ZIP of PNG frames. Aseprite, WebP, BMP, TGA, QOI, PCX, ICO,
+            JPEG, FLIC, and Pixly exports are in progress.
+          </p>
+        </details>
+        <details>
+          <summary>Does it work with pixel art?</summary>
+          <p>
+            Yes. Frames are copied without smoothing, scaling uses nearest-neighbor, and the
+            preview stays crisp. For GIFs, a shared palette across frames avoids color
+            flicker.
+          </p>
+        </details>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,467 @@
+import type { DragEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { formatBytes, triggerDownload } from '../../lib/browser/download';
+import { type LoadedSheet, loadSheetFile } from '../../lib/browser/image';
+import { isEmptyFrame, sliceSheet } from '../../lib/spritesheet/slice';
+import { DEFAULT_GRID, type GridSettings, type SpriteProject } from '../../lib/spritesheet/types';
+import { encodeProject } from '../../lib/workers/client';
+import type { ExportFormat } from '../../lib/workers/protocol';
+import { AnimationPreview } from './AnimationPreview';
+import { FrameStrip } from './FrameStrip';
+import { NumberField, Toggle } from './fields';
+import { DEFAULT_FORMAT, FORMATS, getFormat } from './formats';
+import { SheetPreview } from './SheetPreview';
+
+type ExportState =
+  | { kind: 'idle' }
+  | { kind: 'encoding'; progress: number; label?: string }
+  | { kind: 'done'; url: string; name: string; size: number }
+  | { kind: 'error'; message: string };
+
+const MAX_GRID_FIELD = 256;
+
+export default function Converter() {
+  const [sheet, setSheet] = useState<LoadedSheet | null>(null);
+  const [grid, setGrid] = useState<GridSettings>(DEFAULT_GRID);
+  const [fps, setFps] = useState(12);
+  const [format, setFormat] = useState<ExportFormat>(DEFAULT_FORMAT);
+  const [scale, setScale] = useState(1);
+  const [loop, setLoop] = useState(true);
+  const [excluded, setExcluded] = useState<ReadonlySet<number>>(() => new Set());
+  const [dragging, setDragging] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [exportState, setExportState] = useState<ExportState>({ kind: 'idle' });
+  const [hydrated, setHydrated] = useState(false);
+  const lastUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (lastUrlRef.current) URL.revokeObjectURL(lastUrlRef.current);
+    },
+    [],
+  );
+
+  const loadFile = useCallback(async (file: File | undefined) => {
+    if (!file) return;
+    setNotice(null);
+    try {
+      const loaded = await loadSheetFile(file);
+      setSheet(loaded);
+      setGrid(DEFAULT_GRID);
+      setExcluded(new Set());
+      setExportState({ kind: 'idle' });
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not load that image.');
+    }
+  }, []);
+
+  const loadSample = useCallback(async () => {
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}samples/slime.png`);
+      if (!response.ok) throw new Error('Sample sheet is unavailable.');
+      const blob = await response.blob();
+      await loadFile(new File([blob], 'slime.png', { type: blob.type || 'image/png' }));
+      setGrid({ ...DEFAULT_GRID, columns: 4, rows: 2 });
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Could not load the sample.');
+    }
+  }, [loadFile]);
+
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const file = event.clipboardData?.files?.[0];
+      if (!file) return;
+      event.preventDefault();
+      void loadFile(file);
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [loadFile]);
+
+  const sliced = useMemo(() => {
+    if (!sheet) return null;
+    try {
+      return {
+        ok: true as const,
+        value: sliceSheet(
+          sheet,
+          { ...grid, skipEmpty: false, frameCount: null },
+          Math.max(20, 1000 / fps),
+        ),
+      };
+    } catch (error) {
+      return {
+        ok: false as const,
+        message: error instanceof Error ? error.message : 'That grid is not valid.',
+      };
+    }
+  }, [sheet, grid, fps]);
+
+  const visibleFrames = useMemo(() => {
+    if (!sliced?.ok) return [];
+    return sliced.value.frames.filter(
+      (frame) => !excluded.has(frame.index) && !(grid.skipEmpty && isEmptyFrame(frame.data)),
+    );
+  }, [sliced, excluded, grid.skipEmpty]);
+
+  const stripFrames = useMemo(() => {
+    if (!sliced?.ok) return [];
+    return grid.skipEmpty
+      ? sliced.value.frames.filter((frame) => !isEmptyFrame(frame.data))
+      : sliced.value.frames;
+  }, [sliced, grid.skipEmpty]);
+
+  const project = useMemo<SpriteProject | null>(() => {
+    if (!sliced?.ok || visibleFrames.length === 0) return null;
+    return {
+      width: sliced.value.geometry.frameWidth,
+      height: sliced.value.geometry.frameHeight,
+      frames: visibleFrames.map((frame, index) => ({ ...frame, index })),
+      tags: [],
+    };
+  }, [sliced, visibleFrames]);
+
+  const toggleFrame = useCallback((index: number) => {
+    setExcluded((current) => {
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  }, []);
+
+  const handleExport = useCallback(async () => {
+    if (!project) return;
+    setExportState({ kind: 'encoding', progress: 0, label: 'Starting encoder…' });
+    try {
+      const result = await encodeProject(format, project, { scale, loop }, (progress, label) => {
+        setExportState({ kind: 'encoding', progress, label });
+      });
+      const blob = new Blob([result.data], { type: result.mimeType });
+      const url = URL.createObjectURL(blob);
+      if (lastUrlRef.current) URL.revokeObjectURL(lastUrlRef.current);
+      lastUrlRef.current = url;
+      setExportState({ kind: 'done', url, name: result.name, size: result.data.byteLength });
+      triggerDownload(url, result.name);
+    } catch (error) {
+      setExportState({
+        kind: 'error',
+        message: error instanceof Error ? error.message : 'Encoding failed.',
+      });
+    }
+  }, [project, format, scale, loop]);
+
+  const onDrop = (event: DragEvent<HTMLElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    void loadFile(event.dataTransfer.files[0]);
+  };
+
+  const geometry = sliced?.ok ? sliced.value.geometry : null;
+  const activeFormat = getFormat(format);
+  const frameCount = visibleFrames.length;
+  const busy = exportState.kind === 'encoding';
+
+  return (
+    <section
+      className="converter"
+      aria-label="Spritesheet converter"
+      data-hydrated={hydrated ? 'true' : 'false'}
+      onDrop={onDrop}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+    >
+      {!sheet ? (
+        <div className={`dropzone ${dragging ? 'is-dragging' : ''}`}>
+          <label className="dropzone__target">
+            <input
+              className="visually-hidden"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif"
+              onChange={(event) => {
+                void loadFile(event.currentTarget.files?.[0]);
+                event.currentTarget.value = '';
+              }}
+            />
+            <SpriteMark />
+            <span className="dropzone__title">Drop a spritesheet here</span>
+            <span className="dropzone__hint">or click to browse · PNG, JPG, WebP, GIF, BMP</span>
+          </label>
+          <div className="dropzone__footer">
+            <button type="button" className="link-button" onClick={() => void loadSample()}>
+              Try a sample sheet
+            </button>
+            <span aria-hidden="true">·</span>
+            <span>Nothing is uploaded</span>
+          </div>
+        </div>
+      ) : (
+        <div className="workspace">
+          <div className="workspace__preview">
+            <div className="panel">
+              <div className="panel__head">
+                <h2>Sheet</h2>
+                <span className="meta">
+                  {geometry
+                    ? `${geometry.columns}×${geometry.rows} · ${geometry.frameWidth}×${geometry.frameHeight} px`
+                    : 'Set a valid grid'}
+                </span>
+              </div>
+              <SheetPreview
+                sheet={sheet}
+                geometry={geometry}
+                order={grid.order}
+                excluded={excluded}
+                onToggle={toggleFrame}
+              />
+              <p className="field__hint">Click a cell to include or exclude it.</p>
+              {geometry && (geometry.remainderX > 0 || geometry.remainderY > 0) ? (
+                <p className="field__hint field__hint--warn">
+                  {geometry.remainderX}px left on the right, {geometry.remainderY}px at the bottom.
+                  Adjust the grid or margins to use them.
+                </p>
+              ) : null}
+              <AnimationPreview project={project} fps={fps} />
+              <FrameStrip frames={stripFrames} excluded={excluded} onToggle={toggleFrame} />
+            </div>
+          </div>
+
+          <aside className="workspace__controls">
+            <div className="panel">
+              <div className="panel__head">
+                <h2>Export</h2>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => {
+                    setSheet(null);
+                    setExportState({ kind: 'idle' });
+                  }}
+                >
+                  Change sheet
+                </button>
+              </div>
+
+              <div className="field">
+                <label htmlFor="format-select">Format</label>
+                <select
+                  id="format-select"
+                  value={format}
+                  onChange={(event) => setFormat(event.currentTarget.value as ExportFormat)}
+                >
+                  {(['Animation', 'Frame images'] as const).map((group) => (
+                    <optgroup key={group} label={group}>
+                      {FORMATS.filter((entry) => entry.group === group).map((entry) => (
+                        <option key={entry.id} value={entry.id}>
+                          {entry.label} (.{entry.extension})
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <p className="field__hint">{activeFormat.description}</p>
+              </div>
+
+              <div className="field-row">
+                <NumberField
+                  label="Columns"
+                  value={grid.columns}
+                  min={1}
+                  max={MAX_GRID_FIELD}
+                  onChange={(columns) => setGrid((current) => ({ ...current, columns }))}
+                />
+                <NumberField
+                  label="Rows"
+                  value={grid.rows}
+                  min={1}
+                  max={MAX_GRID_FIELD}
+                  onChange={(rows) => setGrid((current) => ({ ...current, rows }))}
+                />
+              </div>
+
+              <div className="field-row">
+                <NumberField
+                  label="Speed"
+                  suffix="fps"
+                  value={fps}
+                  min={1}
+                  max={60}
+                  onChange={setFps}
+                />
+                <NumberField
+                  label="Scale"
+                  suffix="×"
+                  value={scale}
+                  min={1}
+                  max={8}
+                  onChange={setScale}
+                />
+              </div>
+
+              <details className="advanced">
+                <summary>Advanced</summary>
+                <div className="advanced__body">
+                  <div className="field-row">
+                    <NumberField
+                      label="Top margin"
+                      value={grid.marginTop}
+                      onChange={(marginTop) => setGrid((current) => ({ ...current, marginTop }))}
+                    />
+                    <NumberField
+                      label="Bottom margin"
+                      value={grid.marginBottom}
+                      onChange={(marginBottom) =>
+                        setGrid((current) => ({ ...current, marginBottom }))
+                      }
+                    />
+                  </div>
+                  <div className="field-row">
+                    <NumberField
+                      label="Left margin"
+                      value={grid.marginLeft}
+                      onChange={(marginLeft) => setGrid((current) => ({ ...current, marginLeft }))}
+                    />
+                    <NumberField
+                      label="Right margin"
+                      value={grid.marginRight}
+                      onChange={(marginRight) =>
+                        setGrid((current) => ({ ...current, marginRight }))
+                      }
+                    />
+                  </div>
+                  <div className="field-row">
+                    <NumberField
+                      label="X spacing"
+                      value={grid.spacingX}
+                      onChange={(spacingX) => setGrid((current) => ({ ...current, spacingX }))}
+                    />
+                    <NumberField
+                      label="Y spacing"
+                      value={grid.spacingY}
+                      onChange={(spacingY) => setGrid((current) => ({ ...current, spacingY }))}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="order-select">Frame order</label>
+                    <select
+                      id="order-select"
+                      value={grid.order}
+                      onChange={(event) =>
+                        setGrid((current) => ({
+                          ...current,
+                          order: event.currentTarget.value as GridSettings['order'],
+                        }))
+                      }
+                    >
+                      <option value="row-major">Row by row</option>
+                      <option value="column-major">Column by column</option>
+                    </select>
+                  </div>
+                  <Toggle
+                    label="Skip empty cells"
+                    checked={grid.skipEmpty}
+                    onChange={(skipEmpty) => setGrid((current) => ({ ...current, skipEmpty }))}
+                  />
+                  {format === 'gif' ? (
+                    <Toggle label="Loop animation" checked={loop} onChange={setLoop} />
+                  ) : null}
+                </div>
+              </details>
+
+              <div className="export-summary">
+                <span>
+                  {frameCount} frame{frameCount === 1 ? '' : 's'}
+                  {geometry ? ` · ${geometry.frameWidth}×${geometry.frameHeight}px` : ''}
+                </span>
+                {excluded.size > 0 ? (
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => setExcluded(new Set())}
+                  >
+                    Include all
+                  </button>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                className="button button--full"
+                disabled={!project || busy}
+                onClick={() => void handleExport()}
+              >
+                {busy ? 'Encoding…' : activeFormat.buttonLabel(frameCount)}
+              </button>
+
+              {exportState.kind === 'encoding' ? (
+                <div className="progress-wrap">
+                  <div
+                    className="progress"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(exportState.progress * 100)}
+                  >
+                    <div
+                      className="progress__bar"
+                      style={{ width: `${Math.round(exportState.progress * 100)}%` }}
+                    />
+                  </div>
+                  <p className="status" aria-live="polite">
+                    {exportState.label ?? 'Encoding…'}
+                  </p>
+                </div>
+              ) : null}
+
+              {exportState.kind === 'done' ? (
+                <p className="status status--ok" aria-live="polite">
+                  Saved {exportState.name} · {formatBytes(exportState.size)}.{' '}
+                  <a href={exportState.url} download={exportState.name}>
+                    Download again
+                  </a>
+                </p>
+              ) : null}
+
+              {exportState.kind === 'error' ? (
+                <p className="status status--error" role="alert">
+                  {exportState.message}
+                </p>
+              ) : null}
+
+              {sliced && !sliced.ok ? (
+                <p className="status status--error" role="alert">
+                  {sliced.message}
+                </p>
+              ) : null}
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {notice ? (
+        <p className="notice notice--error" role="alert">
+          {notice}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function SpriteMark() {
+  return (
+    <svg className="dropzone__mark" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <rect x="1" y="1" width="42" height="42" rx="11" fill="#fff" stroke="currentColor" />
+      <rect x="9" y="9" width="12" height="12" rx="1.5" fill="currentColor" />
+      <rect x="23" y="9" width="12" height="12" rx="1.5" fill="currentColor" opacity=".35" />
+      <rect x="9" y="23" width="12" height="12" rx="1.5" fill="currentColor" opacity=".35" />
+      <rect x="23" y="23" width="12" height="12" rx="1.5" fill="currentColor" />
+    </svg>
+  );
+}

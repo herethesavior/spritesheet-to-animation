@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
+import { PNG } from 'pngjs';
 import { decodeAseprite } from '../tests/decoders/ase';
 
 async function openSample(page: Page): Promise<void> {
@@ -44,6 +45,40 @@ test('home page renders without runtime errors', async ({ page }) => {
 test('workspace screenshot', async ({ page }) => {
   await openSample(page);
   await page.screenshot({ path: 'test-results/workspace.png', fullPage: true });
+});
+
+test('number fields can be cleared and retyped', async ({ page }) => {
+  await openSample(page);
+  const columns = page.getByLabel('Columns');
+
+  await expect(columns).toHaveValue('4');
+  await columns.fill('');
+  await expect(columns).toHaveValue('');
+  await columns.pressSequentially('2');
+  await expect(columns).toHaveValue('2');
+});
+
+test('animation preview keeps the frame aspect ratio', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+
+  const png = new PNG({ width: 512, height: 256 });
+  png.data.fill(255);
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'wide.png',
+    mimeType: 'image/png',
+    buffer: PNG.sync.write(png),
+  });
+
+  await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
+  await page.getByLabel('Columns').fill('1');
+  await page.getByLabel('Rows').fill('4');
+
+  // 512x64 frames: the rendered canvas must stay 8:1.
+  const box = await page.getByLabel('Animation preview').boundingBox();
+  if (!box) throw new Error('Animation preview has no bounding box');
+  expect(box.width / box.height).toBeCloseTo(8, 1);
 });
 
 test('content pages screenshot', async ({ page }) => {

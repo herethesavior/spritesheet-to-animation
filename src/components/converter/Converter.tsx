@@ -159,7 +159,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
 
   const project = useMemo<SpriteProject | null>(() => {
     if (!sliced?.ok || visibleFrames.length === 0) return null;
-    const durationMs = Math.max(20, 1000 / fps);
+    const durationMs = Math.max(20, 1000 / Math.max(1, fps));
     return {
       width: sliced.value.geometry.frameWidth,
       height: sliced.value.geometry.frameHeight,

@@ -19,7 +19,7 @@ export function AnimationPreview({ project, fps }: AnimationPreviewProps) {
 
   useEffect(() => {
     if (!playing || frameCount < 2) return;
-    const delay = Math.max(20, 1000 / fps);
+    const delay = Math.max(20, 1000 / Math.max(1, fps));
     const timer = window.setInterval(() => {
       setIndex((current) => (current + 1) % frameCount);
     }, delay);
@@ -33,12 +33,14 @@ export function AnimationPreview({ project, fps }: AnimationPreviewProps) {
 
     canvas.width = frame.width;
     canvas.height = frame.height;
-    const displayScale = Math.max(
-      1,
-      Math.min(8, Math.floor(200 / Math.max(frame.width, frame.height))),
-    );
-    canvas.style.width = `${frame.width * displayScale}px`;
-    canvas.style.height = `${frame.height * displayScale}px`;
+
+    // Fit a 200px box: whole-number scaling while it fits, then shrink
+    // proportionally. Setting both CSS dimensions keeps the aspect ratio.
+    const fit = Math.min(200 / frame.width, 200 / frame.height);
+    const factor = fit >= 1 ? Math.floor(fit) : fit;
+    canvas.style.width = `${Math.max(1, Math.round(frame.width * factor))}px`;
+    canvas.style.height = `${Math.max(1, Math.round(frame.height * factor))}px`;
+
     const context = canvas.getContext('2d');
     if (!context) return;
     context.putImageData(

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 interface NumberFieldProps {
   label: string;
@@ -22,6 +22,29 @@ export function NumberField({
   hint,
 }: NumberFieldProps) {
   const id = useId();
+  // Keep a text draft so the field can be empty or half-typed while editing.
+  const [draft, setDraft] = useState(String(value));
+
+  useEffect(() => {
+    setDraft(String(value));
+  }, [value]);
+
+  const commit = (raw: string) => {
+    const parsed = Number(raw);
+    if (raw.trim() === '' || !Number.isFinite(parsed)) return;
+    onChange(parsed);
+  };
+
+  const settle = () => {
+    const parsed = Number(draft);
+    const next =
+      draft.trim() !== '' && Number.isFinite(parsed)
+        ? Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min, parsed))
+        : value;
+
+    setDraft(String(next));
+    if (next !== value) onChange(next);
+  };
 
   return (
     <div className="field">
@@ -33,14 +56,16 @@ export function NumberField({
         id={id}
         type="number"
         inputMode="numeric"
-        value={Number.isFinite(value) ? value : ''}
+        value={draft}
         min={min}
         max={max}
         step={step}
         onChange={(event) => {
-          const next = event.currentTarget.valueAsNumber;
-          if (Number.isFinite(next)) onChange(Math.max(min, next));
+          const raw = event.currentTarget.value;
+          setDraft(raw);
+          commit(raw);
         }}
+        onBlur={settle}
       />
       {hint ? <p className="field__hint">{hint}</p> : null}
     </div>

@@ -47,6 +47,12 @@ test('workspace screenshot', async ({ page }) => {
   await page.screenshot({ path: 'test-results/workspace.png', fullPage: true });
 });
 
+test('mobile workspace screenshot', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSample(page);
+  await page.screenshot({ path: 'test-results/workspace-mobile.png', fullPage: true });
+});
+
 test('number fields can be cleared and retyped', async ({ page }) => {
   await openSample(page);
   const columns = page.getByLabel('Columns');
@@ -80,6 +86,43 @@ test('animation preview keeps the frame aspect ratio', async ({ page }) => {
   if (!box) throw new Error('Animation preview has no bounding box');
   expect(box.width / box.height).toBeCloseTo(8, 1);
 });
+
+for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+  test(`no horizontal overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.locator('[data-hydrated="true"]').waitFor();
+
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+
+    const offenders = () =>
+      page.evaluate(() => {
+        const viewport = document.documentElement.clientWidth;
+        return [...document.querySelectorAll('*')]
+          .map((element) => {
+            const rect = element.getBoundingClientRect();
+            return {
+              tag: element.tagName.toLowerCase(),
+              cls: typeof element.className === 'string' ? element.className : '',
+              width: Math.round(rect.width),
+              right: Math.round(rect.right),
+            };
+          })
+          .filter((entry) => entry.right > viewport + 1)
+          .slice(0, 8);
+      });
+
+    expect(await overflow()).toBeLessThanOrEqual(1);
+
+    await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+    await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
+    const remaining = await overflow();
+    expect(remaining, JSON.stringify(await offenders())).toBeLessThanOrEqual(1);
+  });
+}
 
 test('content pages screenshot', async ({ page }) => {
   const pages: [string, string][] = [

@@ -34,6 +34,7 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -180,7 +181,7 @@ p {
 .hero::before {
   content: "";
   position: absolute;
-  inset: -60px -10% auto;
+  inset: -60px 0 auto;
   height: 440px;
   background:
     repeating-conic-gradient(from 0deg, rgba(22, 19, 15, 0.05) 0% 25%, transparent 0% 50%) 0 0 /
@@ -218,7 +219,7 @@ p {
 .hero h1 {
   margin: 0 auto 18px;
   max-width: 16ch;
-  font-size: clamp(2.5rem, 7vw, 4.6rem);
+  font-size: clamp(2.2rem, 7vw, 4.6rem);
   line-height: 1.01;
   letter-spacing: -0.045em;
   font-weight: 800;
@@ -316,6 +317,10 @@ p {
   grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
   gap: 20px;
   align-items: start;
+}
+
+.workspace > * {
+  min-width: 0;
 }
 
 .workspace__controls {
@@ -1100,7 +1105,7 @@ p {
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .workspace__controls {
@@ -1138,6 +1143,50 @@ p {
 
   .brand {
     font-size: 15px;
+  }
+}
+
+/* Larger touch targets on touch screens. */
+@media (pointer: coarse) {
+  .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .frame-chip {
+    width: 64px;
+  }
+}
+
+/* Use the extra room on big displays, without stretching prose. */
+@media (min-width: 1440px) {
+  .container {
+    width: min(1200px, 100% - 64px);
+  }
+}
+
+/* Small phones: tighter chrome, smaller hero. */
+@media (max-width: 400px) {
+  .brand {
+    font-size: 14px;
+    gap: 8px;
+  }
+
+  .brand__mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.1rem, 10.5vw, 2.6rem);
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .dropzone {
+    padding: 24px 14px;
   }
 }
 

@@ -82,22 +82,23 @@ test('animation preview keeps the frame aspect ratio', async ({ page }) => {
 });
 
 test('content pages screenshot', async ({ page }) => {
-  await page.goto('/spritesheet-to-gif/');
-  await page.locator('[data-hydrated="true"]').waitFor();
-  await page.waitForTimeout(300);
-  await page.screenshot({
-    path: 'test-results/tool-page.png',
-    fullPage: true,
-    animations: 'disabled',
-  });
+  const pages: [string, string][] = [
+    ['/spritesheet-to-gif/', 'tool-page'],
+    ['/guides/how-to-split-a-spritesheet/', 'guide'],
+    ['/formats/', 'formats'],
+    ['/guides/', 'guides'],
+    ['/404.html', '404'],
+  ];
 
-  await page.goto('/guides/how-to-split-a-spritesheet/');
-  await page.waitForTimeout(150);
-  await page.screenshot({
-    path: 'test-results/guide.png',
-    fullPage: true,
-    animations: 'disabled',
-  });
+  for (const [path, name] of pages) {
+    await page.goto(path);
+    await page.waitForTimeout(150);
+    await page.screenshot({
+      path: `test-results/${name}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
 });
 
 const cases: {

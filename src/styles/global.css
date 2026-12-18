@@ -922,6 +922,13 @@ p {
   margin: 0;
 }
 
+.page-lead {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.15rem);
+}
+
 .prose {
   max-width: 800px;
   padding: 38px 0 0;
@@ -955,10 +962,13 @@ p {
 }
 
 .prose table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
   margin: 18px 0;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .prose th,

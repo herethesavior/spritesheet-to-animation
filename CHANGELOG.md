@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `npm run audit:seo`: checks titles, descriptions, H1s, canonicals, robots,
+  JSON-LD, word count, duplicates, and sitemap coverage on the built site.
+- Automatic Cloudflare Pages deploy job in CI, gated on the
+  `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+
+### Fixed
+
+- Number fields can be cleared and retyped instead of snapping back.
+- The animation preview keeps the frame aspect ratio at every size.
+- Frame thumbnails preserve their aspect ratio.
+- Corrected format capability claims (WebP is a still-frame export, ICO and
+  Pixly carry alpha in their PNG payloads).
+- Guides hub and privacy page content expanded for clarity.
+
 ## [0.1.0] - 2026-12-19
 
 First public build.

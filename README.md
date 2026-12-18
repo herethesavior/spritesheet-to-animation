@@ -84,6 +84,15 @@ The core is pure TypeScript with no DOM dependency, so every encoder is testable
 
 Live at **https://spritesheet-to-animation.pages.dev/**, hosted on **Cloudflare Pages**.
 
+Pushes to `main` deploy automatically once the repository has these two secrets
+(Settings → Secrets and variables → Actions):
+
+- `CLOUDFLARE_API_TOKEN` - a token with **Cloudflare Pages: Edit**
+- `CLOUDFLARE_ACCOUNT_ID` - the account ID shown by `npx wrangler whoami`
+
+The `deploy` job runs only after the full `verify` job passes. Without the secrets it
+is skipped with a notice, so the pipeline stays green.
+
 Manual deploy (after `npx wrangler login`):
 
 ```sh
@@ -94,9 +103,6 @@ npx wrangler pages deploy dist --project-name spritesheet-to-animation --branch 
 The project was created once with `wrangler pages project create spritesheet-to-animation --production-branch main --force`.
 In 2026 the Pages CLI delegates new projects to the Workers-based Pages unless `--force` is
 passed; once the project exists, plain `pages deploy` works normally.
-
-Dashboard alternative: connect the GitHub repository in Workers & Pages → Create → Pages →
-Connect to Git, with build command `npm run build`, output `dist`, and `NODE_VERSION` 22+.
 
 When a custom domain is connected, update `site` in `astro.config.mjs`. The sitemap and
 robots.txt follow it automatically.

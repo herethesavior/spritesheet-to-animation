@@ -14,6 +14,19 @@ const { title, description, jsonLd = null, noindex = false } = Astro.props;
 const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(Astro.url.pathname, site);
 const ogImage = new URL('/og.png', site);
+
+// Every indexable page gets at least a WebPage schema.
+const schema =
+  jsonLd ??
+  (noindex
+    ? null
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: canonical.href,
+      });
 ---
 <!doctype html>
 <html lang="en">
@@ -37,8 +50,8 @@ const ogImage = new URL('/og.png', site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage.href} />
     {
-      jsonLd && (
-        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      schema && (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
       )
     }
   </head>

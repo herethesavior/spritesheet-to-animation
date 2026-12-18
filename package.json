@@ -28,6 +28,7 @@
     "smoke:live": "node scripts/smoke-live.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:budget": "node scripts/check-budget.mjs",
+    "audit:seo": "node scripts/audit-seo.mjs",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write ."

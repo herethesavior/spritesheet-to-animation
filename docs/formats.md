@@ -10,7 +10,7 @@ This document tracks what each format can represent and how it is verified.
 | GIF | `.gif` | one file | yes | 1-bit | `gif.ts` | gifuct-js decode, Playwright magic bytes |
 | Aseprite | `.ase`, `.aseprite` | one project | yes + tags | full | `aseprite.ts` | Independent `.ase` parser in `tests/decoders/ase.ts` |
 | FLIC | `.flc`, `.fli` | one file | yes | none | `flic.ts` | Independent FLIC reader in `tests/decoders/flic.ts` |
-| Pixly | `.anim` (+ `.png`) | ZIP of two files | yes | none | `pixly.ts` | XML assertions + pngjs decode |
+| Pixly | `.anim` (+ `.png`) | ZIP of two files | yes | in PNG sheet | `pixly.ts` | XML assertions + pngjs decode |
 | PNG | `.png` | frame sequence | no | full | `png.ts` | pngjs decode |
 | WebP | `.webp` | frame sequence | no | full | `canvas.ts` | Browser codec, Playwright RIFF check |
 | JPEG | `.jpg`, `.jpeg` | frame sequence | no | none | `canvas.ts` | Browser codec, Playwright SOI check |
@@ -18,7 +18,7 @@ This document tracks what each format can represent and how it is verified.
 | TGA | `.tga` | frame sequence | no | full | `tga.ts` | Independent TGA reader in `tests/decoders/tga.ts` |
 | QOI | `.qoi` | frame sequence | no | full | `qoi.ts` | Independent QOI reader in `tests/decoders/qoi.ts` |
 | PCX | `.pcx` | frame sequence | no | none | `pcx.ts` | Independent PCX reader in `tests/decoders/pcx.ts` |
-| ICO | `.ico` | icon per frame | no | 1-bit | `ico.ts` | Directory parse + pngjs decode per size |
+| ICO | `.ico` | icon per frame | no | full (PNG) | `ico.ts` | Directory parse + pngjs decode per size |
 
 ## Format notes
 

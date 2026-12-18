@@ -18,7 +18,7 @@ interface SheetPreviewProps {
 export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: SheetPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const sourceRef = useRef<HTMLCanvasElement | null>(null);
+  const scaledRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
   const [availableWidth, setAvailableWidth] = useState(0);
 
   useEffect(() => {
@@ -39,33 +39,49 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const displayWidth = Math.min(availableWidth, 760);
     const displayHeight = Math.max(1, Math.round((displayWidth * sheet.height) / sheet.width));
+    const pixelWidth = Math.round(displayWidth * dpr);
+    const pixelHeight = Math.round(displayHeight * dpr);
 
-    canvas.width = Math.round(displayWidth * dpr);
-    canvas.height = Math.round(displayHeight * dpr);
-    canvas.style.width = `${displayWidth}px`;
-    canvas.style.height = `${displayHeight}px`;
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      canvas.style.width = `${displayWidth}px`;
+      canvas.style.height = `${displayHeight}px`;
+    }
 
     const context = canvas.getContext('2d');
     if (!context) return;
 
-    let source = sourceRef.current;
-    if (!source || source.width !== sheet.width || source.height !== sheet.height) {
-      source = document.createElement('canvas');
+    // Cache only the display-sized sheet. Keeping a full-resolution copy
+    // would double memory for large sheets.
+    const key = `${sheet.width}x${sheet.height}@${pixelWidth}x${pixelHeight}`;
+    let scaled = scaledRef.current;
+    if (!scaled || scaled.key !== key) {
+      const source = document.createElement('canvas');
       source.width = sheet.width;
       source.height = sheet.height;
-      sourceRef.current = source;
-    }
-    const sourceContext = source.getContext('2d');
-    if (!sourceContext) return;
-    sourceContext.putImageData(
-      new ImageData(sheet.data as Uint8ClampedArray<ArrayBuffer>, sheet.width, sheet.height),
-      0,
-      0,
-    );
+      const sourceContext = source.getContext('2d');
+      if (!sourceContext) return;
+      sourceContext.putImageData(
+        new ImageData(sheet.data as Uint8ClampedArray<ArrayBuffer>, sheet.width, sheet.height),
+        0,
+        0,
+      );
 
-    context.imageSmoothingEnabled = false;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+      const scaledCanvas = document.createElement('canvas');
+      scaledCanvas.width = pixelWidth;
+      scaledCanvas.height = pixelHeight;
+      const scaledContext = scaledCanvas.getContext('2d');
+      if (!scaledContext) return;
+      scaledContext.imageSmoothingEnabled = false;
+      scaledContext.drawImage(source, 0, 0, pixelWidth, pixelHeight);
+
+      scaled = { key, canvas: scaledCanvas };
+      scaledRef.current = scaled;
+    }
+
+    context.clearRect(0, 0, pixelWidth, pixelHeight);
+    context.drawImage(scaled.canvas, 0, 0);
 
     if (!geometry) return;
 

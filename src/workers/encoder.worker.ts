@@ -11,8 +11,7 @@ import { encodeQoi } from '../lib/encoders/qoi';
 import { encodeTga } from '../lib/encoders/tga';
 import type { EncodedFile } from '../lib/encoders/types';
 import { zipFiles } from '../lib/encoders/zip';
-import { scaleFrame } from '../lib/spritesheet/transform';
-import type { SpriteProject } from '../lib/spritesheet/types';
+import { prepareProject } from '../lib/spritesheet/project';
 import type { EncodeRequest, EncodeResponse } from '../lib/workers/protocol';
 
 const scope = self as unknown as {
@@ -45,20 +44,11 @@ function bundle(files: EncodedFile[], zipName: string): EncodedFile {
   return files.length === 1 ? files[0] : zipFiles(files, { name: zipName });
 }
 
-function renumber(project: SpriteProject, frames: SpriteProject['frames']): SpriteProject {
-  return { ...project, frames: frames.map((frame, index) => ({ ...frame, index })) };
-}
-
 scope.onmessage = async (event) => {
   const { id, format, project, options } = event.data;
 
   try {
-    const scaledFrames = project.frames.map((frame) => scaleFrame(frame, options.scale));
-    const scaled = {
-      ...renumber(project, scaledFrames),
-      width: scaledFrames[0].width,
-      height: scaledFrames[0].height,
-    };
+    const scaled = prepareProject(project, options.scale);
 
     switch (format) {
       case 'gif': {

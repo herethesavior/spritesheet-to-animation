@@ -1,6 +1,6 @@
 import { applyPalette, GIFEncoder } from 'gifenc';
 import { scaleFrame } from '../spritesheet/transform';
-import type { SpriteProject } from '../spritesheet/types';
+import type { Frame, SpriteProject } from '../spritesheet/types';
 import { buildSharedPalette } from './palette';
 import { assertFrames, type EncodedFile, type ProgressFn } from './types';
 
@@ -11,6 +11,16 @@ export interface GifOptions {
   maxColors?: number;
   loop?: boolean;
   onProgress?: ProgressFn;
+}
+
+/** True when a pixel is transparent enough that GIF must drop it. */
+function hasMostlyTransparentPixel(frames: Frame[]): boolean {
+  for (const frame of frames) {
+    for (let offset = 3; offset < frame.data.length; offset += 4) {
+      if (frame.data[offset] < 128) return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -27,8 +37,18 @@ export function encodeGif(project: SpriteProject, options: GifOptions = {}): Enc
   const width = frames[0].width;
   const height = frames[0].height;
 
-  const palette = buildSharedPalette(frames, { maxColors });
-  const transparentIndex = palette.findIndex((color) => color.length > 3 && color[3] === 0);
+  const paletteInput = frames;
+  const needsTransparency = hasMostlyTransparentPixel(paletteInput);
+  // Reserve one palette slot for transparency so a transparent index always
+  // exists, even when the quantizer merges every transparent pixel away.
+  let palette = buildSharedPalette(paletteInput, {
+    maxColors: needsTransparency ? Math.max(2, maxColors - 1) : maxColors,
+  });
+  let transparentIndex = palette.findIndex((color) => (color[3] ?? 255) === 0);
+  if (needsTransparency && transparentIndex < 0) {
+    palette = [...palette, [0, 0, 0, 0]];
+    transparentIndex = palette.length - 1;
+  }
   const hasTransparency = transparentIndex >= 0;
 
   const gif = GIFEncoder();

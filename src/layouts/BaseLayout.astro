@@ -7,9 +7,10 @@ interface Props {
   title: string;
   description: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null;
+  noindex?: boolean;
 }
 
-const { title, description, jsonLd = null } = Astro.props;
+const { title, description, jsonLd = null, noindex = false } = Astro.props;
 const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(Astro.url.pathname, site);
 const ogImage = new URL('/og.png', site);
@@ -24,7 +25,7 @@ const ogImage = new URL('/og.png', site);
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#f7f5f0" />
-    <meta name="robots" content="index,follow" />
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow'} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spritesheet to Animation" />
     <meta property="og:title" content={title} />

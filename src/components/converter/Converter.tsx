@@ -1,16 +1,16 @@
-import type { DragEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatBytes, triggerDownload } from '../../lib/browser/download';
-import { type LoadedSheet, loadSheetFile } from '../../lib/browser/image';
+import { loadSheetFile } from '../../lib/browser/image';
 import { isEmptyFrame, sliceSheet } from '../../lib/spritesheet/slice';
 import { buildRowTags } from '../../lib/spritesheet/tags';
 import {
   type AnimationTag,
   DEFAULT_GRID,
   type GridSettings,
+  type RgbaImage,
   type SpriteProject,
 } from '../../lib/spritesheet/types';
-import { encodeProject } from '../../lib/workers/client';
+import { cancelEncoding, encodeProject } from '../../lib/workers/client';
 import type { ExportFormat } from '../../lib/workers/protocol';
 import { AnimationPreview } from './AnimationPreview';
 import { FrameStrip } from './FrameStrip';
@@ -31,7 +31,7 @@ interface ConverterProps {
 }
 
 export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterProps) {
-  const [sheet, setSheet] = useState<LoadedSheet | null>(null);
+  const [sheet, setSheet] = useState<RgbaImage | null>(null);
   const [grid, setGrid] = useState<GridSettings>(DEFAULT_GRID);
   const [fps, setFps] = useState(12);
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
@@ -94,6 +94,24 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
+  }, [loadFile]);
+
+  // Dropping anywhere on the page should load the sheet, not navigate away
+  // to the image file.
+  useEffect(() => {
+    const preventDefault = (event: DragEvent) => event.preventDefault();
+    const handleDrop = (event: DragEvent) => {
+      event.preventDefault();
+      setDragging(false);
+      const file = event.dataTransfer?.files?.[0];
+      if (file) void loadFile(file);
+    };
+    window.addEventListener('dragover', preventDefault);
+    window.addEventListener('drop', handleDrop);
+    return () => {
+      window.removeEventListener('dragover', preventDefault);
+      window.removeEventListener('drop', handleDrop);
+    };
   }, [loadFile]);
 
   const sliced = useMemo(() => {
@@ -184,18 +202,16 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
       setExportState({ kind: 'done', url, name: result.name, size: result.data.byteLength });
       triggerDownload(url, result.name);
     } catch (error) {
+      if (error instanceof Error && error.message === 'Encoding cancelled.') {
+        setExportState({ kind: 'idle' });
+        return;
+      }
       setExportState({
         kind: 'error',
         message: error instanceof Error ? error.message : 'Encoding failed.',
       });
     }
   }, [project, format, scale, loop, quality, background, flicVariant]);
-
-  const onDrop = (event: DragEvent<HTMLElement>) => {
-    event.preventDefault();
-    setDragging(false);
-    void loadFile(event.dataTransfer.files[0]);
-  };
 
   const activeFormat = getFormat(format);
   const frameCount = visibleFrames.length;
@@ -206,12 +222,15 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
       className="converter"
       aria-label="Spritesheet converter"
       data-hydrated={hydrated ? 'true' : 'false'}
-      onDrop={onDrop}
       onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);
       }}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setDragging(false);
+        }
+      }}
     >
       {!sheet ? (
         <div className={`dropzone ${dragging ? 'is-dragging' : ''}`}>
@@ -256,7 +275,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 excluded={excluded}
                 onToggle={toggleFrame}
               />
-              <p className="field__hint">Click a cell to include or exclude it.</p>
+              <p className="field__hint">Click a cell or a frame below to include or exclude it.</p>
               {geometry && (geometry.remainderX > 0 || geometry.remainderY > 0) ? (
                 <p className="field__hint field__hint--warn">
                   {geometry.remainderX}px left on the right, {geometry.remainderY}px at the bottom.
@@ -506,9 +525,14 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                       style={{ width: `${Math.round(exportState.progress * 100)}%` }}
                     />
                   </div>
-                  <p className="status" aria-live="polite">
-                    {exportState.label ?? 'Encoding…'}
-                  </p>
+                  <div className="progress-foot">
+                    <p className="status" aria-live="polite">
+                      {exportState.label ?? 'Encoding…'}
+                    </p>
+                    <button type="button" className="link-button" onClick={cancelEncoding}>
+                      Cancel
+                    </button>
+                  </div>
                 </div>
               ) : null}
 

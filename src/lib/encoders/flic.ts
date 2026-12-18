@@ -89,12 +89,18 @@ function padToFli(frame: Frame, background: [number, number, number]): Frame {
  */
 export function encodeFlic(project: SpriteProject, options: FlicOptions = {}): EncodedFile {
   assertFrames(project.frames);
+  if (project.frames.length > 0xffff) {
+    throw new Error('FLIC supports at most 65535 frames.');
+  }
   const variant = options.variant ?? 'flc';
   const background = options.background ?? [255, 255, 255];
   const frames =
     variant === 'fli' ? project.frames.map((frame) => padToFli(frame, background)) : project.frames;
   const width = frames[0].width;
   const height = frames[0].height;
+  if (width > 0xffff || height > 0xffff) {
+    throw new Error('FLIC frames must be smaller than 65536 pixels.');
+  }
   const flattened = frames.map((frame) => flattenFrame(frame, background));
   const palette = buildSharedPalette(flattened, { format: 'rgb565' });
   const indexed = flattened.map((frame) => applyPalette(frame.data, palette, 'rgb565'));
@@ -143,7 +149,7 @@ export function encodeFlic(project: SpriteProject, options: FlicOptions = {}): E
     writer.u32(0); // frame size
     writer.u16(0xf1fa);
     writer.u16(frameIndex === 0 ? 2 : 1); // chunk count
-    writer.u16(variant === 'flc' ? Math.round(frame.durationMs) : 0); // delay
+    writer.u16(variant === 'flc' ? Math.min(0xffff, Math.round(frame.durationMs)) : 0); // delay
     writer.u16(0); // reserved
     writer.u16(0); // width override
     writer.u16(0); // height override

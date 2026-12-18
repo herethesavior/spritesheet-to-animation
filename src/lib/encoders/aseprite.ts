@@ -39,6 +39,23 @@ function directionCode(direction: TagDirection): number {
  */
 export function encodeAseprite(project: SpriteProject, options: AsepriteOptions = {}): EncodedFile {
   assertFrames(project.frames);
+  if (project.frames.length > 0xffff) {
+    throw new Error('Aseprite supports at most 65535 frames.');
+  }
+  if (
+    project.width < 1 ||
+    project.height < 1 ||
+    project.width > 0xffff ||
+    project.height > 0xffff
+  ) {
+    throw new Error('Aseprite frames must be between 1 and 65535 pixels.');
+  }
+  for (const frame of project.frames) {
+    if (frame.width !== project.width || frame.height !== project.height) {
+      throw new Error('Every Aseprite frame must be the same size.');
+    }
+  }
+
   const tags = options.tags ?? project.tags;
   const writer = new ByteWriter(HEADER_SIZE * 2 + project.frames.length * 256);
 
@@ -72,7 +89,7 @@ export function encodeAseprite(project: SpriteProject, options: AsepriteOptions 
     writer.u32(0); // frame size, patched later
     writer.u16(FRAME_MAGIC);
     writer.u16(0xffff); // use the new chunk-count field
-    writer.u16(Math.round(frame.durationMs));
+    writer.u16(Math.min(0xffff, Math.max(0, Math.round(frame.durationMs))));
     writer.u16(0);
     writer.u32(chunkCount);
 

@@ -21,11 +21,13 @@ const formats = [
   { ext: '.ico', name: 'ICO', note: 'Multi-size icon', href: '/formats/' },
 ];
 
+const site = Astro.site ?? new URL(Astro.url.origin);
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: 'Spritesheet to Animation',
-  url: 'https://spritesheet-to-animation.pages.dev/',
+  url: new URL('/', site).href,
   applicationCategory: 'MultimediaApplication',
   operatingSystem: 'Any',
   browserRequirements: 'Requires JavaScript',

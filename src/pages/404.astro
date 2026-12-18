@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Page not found - Spritesheet to Animation';
+const description = 'That page does not exist. Go back to the spritesheet converter or browse the supported formats and guides.';
+---
+<BaseLayout title={title} description={description} noindex>
+  <section class="section">
+    <div class="container prose" style="padding-top: 0">
+      <p class="meta">404</p>
+      <h1 class="page-title">This sheet is missing a frame.</h1>
+      <p class="hero__lead">
+        The page you asked for is not here. It may have moved, or the URL has a typo.
+      </p>
+      <p>
+        <a class="button" href="/">Back to the converter</a>
+      </p>
+      <ul class="related">
+        <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+        <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
+        <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+        <li><a href="/formats/">Supported formats</a></li>
+        <li><a href="/guides/">Guides</a></li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

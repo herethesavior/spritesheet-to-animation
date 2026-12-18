@@ -5,6 +5,15 @@
   "type": "module",
   "private": true,
   "license": "MIT",
+  "author": "Ryan Joshua Dela Cruz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/herethesavior/spritesheet-to-animation.git"
+  },
+  "bugs": {
+    "url": "https://github.com/herethesavior/spritesheet-to-animation/issues"
+  },
+  "homepage": "https://github.com/herethesavior/spritesheet-to-animation#readme",
   "engines": {
     "node": ">=22"
   },

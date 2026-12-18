@@ -9,7 +9,7 @@ export default defineConfig({
   // Replace with the custom domain once it is chosen.
   site: 'https://spritesheet-to-animation.pages.dev',
   output: 'static',
-  integrations: [react(), sitemap()],
+  integrations: [react(), sitemap({ filter: (page) => !page.endsWith('/404/') })],
   build: {
     inlineStylesheets: 'auto',
   },

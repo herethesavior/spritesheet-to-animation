@@ -12,9 +12,15 @@ export interface ZipOptions {
 export function zipFiles(files: EncodedFile[], options: ZipOptions = {}): EncodedFile {
   const entries: Record<string, Uint8Array> = {};
   for (const file of files) {
+    if (entries[file.name]) {
+      throw new Error(`Duplicate file name in ZIP: ${file.name}`);
+    }
     entries[file.name] = file.data;
   }
   for (const [name, text] of Object.entries(options.textFiles ?? {})) {
+    if (entries[name]) {
+      throw new Error(`Duplicate file name in ZIP: ${name}`);
+    }
     entries[name] = strToU8(text);
   }
 

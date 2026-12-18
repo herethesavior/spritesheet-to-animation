@@ -553,6 +553,13 @@ p {
   margin-top: 14px;
 }
 
+.progress-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .progress {
   height: 7px;
   overflow: hidden;
@@ -1111,6 +1118,16 @@ p {
   .field-row {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav a:not(.nav__github) {
+    display: none;
+  }
+
+  .brand {
+    font-size: 15px;
   }
 }
 

@@ -18,10 +18,6 @@ export function AnimationPreview({ project, fps }: AnimationPreviewProps) {
   }, []);
 
   useEffect(() => {
-    setIndex(0);
-  }, []);
-
-  useEffect(() => {
     if (!playing || frameCount < 2) return;
     const delay = Math.max(20, 1000 / fps);
     const timer = window.setInterval(() => {

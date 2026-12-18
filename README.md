@@ -66,11 +66,17 @@ The core is pure TypeScript with no DOM dependency, so every encoder is testable
 
 ## Deployment
 
-Hosted on **Cloudflare Pages**, built from this GitHub repository.
+The site is a static build, deployed on **Cloudflare Pages** from this GitHub repository.
 
-- Build command: `npm run build`
-- Output directory: `dist`
-- Node version: 22+
+1. In the Cloudflare dashboard, create a Pages project and connect
+   `herethesavior/spritesheet-to-animation`.
+2. Framework preset: Astro (or none).
+3. Build command: `npm run build`
+4. Build output directory: `dist`
+5. Environment: set `NODE_VERSION` to `22` or newer.
+
+When a custom domain is connected, update `site` in `astro.config.mjs` and the
+sitemap URL in `public/robots.txt`.
 
 ## License
 

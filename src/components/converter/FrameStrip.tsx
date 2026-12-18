@@ -14,15 +14,30 @@ function FrameThumb({ frame }: { frame: Frame }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    canvas.width = frame.width;
-    canvas.height = frame.height;
+
+    // Keep thumbnails small in memory even when frames are large.
+    const maxSide = 48;
+    const factor = Math.min(1, maxSide / Math.max(frame.width, frame.height));
+    const width = Math.max(1, Math.round(frame.width * factor));
+    const height = Math.max(1, Math.round(frame.height * factor));
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const source = document.createElement('canvas');
+    source.width = frame.width;
+    source.height = frame.height;
+    const sourceContext = source.getContext('2d');
     const context = canvas.getContext('2d');
-    if (!context) return;
-    context.putImageData(
+    if (!sourceContext || !context) return;
+
+    sourceContext.putImageData(
       new ImageData(new Uint8ClampedArray(frame.data), frame.width, frame.height),
       0,
       0,
     );
+    context.imageSmoothingEnabled = false;
+    context.drawImage(source, 0, 0, width, height);
   }, [frame]);
 
   return <canvas ref={canvasRef} className="frame-chip__canvas" />;

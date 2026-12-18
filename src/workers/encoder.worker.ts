@@ -53,10 +53,12 @@ scope.onmessage = async (event) => {
   const { id, format, project, options } = event.data;
 
   try {
-    const scaled = renumber(
-      project,
-      project.frames.map((frame) => scaleFrame(frame, options.scale)),
-    );
+    const scaledFrames = project.frames.map((frame) => scaleFrame(frame, options.scale));
+    const scaled = {
+      ...renumber(project, scaledFrames),
+      width: scaledFrames[0].width,
+      height: scaledFrames[0].height,
+    };
 
     switch (format) {
       case 'gif': {

@@ -18,6 +18,7 @@ interface SheetPreviewProps {
 export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: SheetPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sourceRef = useRef<HTMLCanvasElement | null>(null);
   const [availableWidth, setAvailableWidth] = useState(0);
 
   useEffect(() => {
@@ -47,9 +48,13 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
     const context = canvas.getContext('2d');
     if (!context) return;
 
-    const source = document.createElement('canvas');
-    source.width = sheet.width;
-    source.height = sheet.height;
+    let source = sourceRef.current;
+    if (!source || source.width !== sheet.width || source.height !== sheet.height) {
+      source = document.createElement('canvas');
+      source.width = sheet.width;
+      source.height = sheet.height;
+      sourceRef.current = source;
+    }
     const sourceContext = source.getContext('2d');
     if (!sourceContext) return;
     sourceContext.putImageData(

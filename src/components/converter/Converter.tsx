@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatBytes, triggerDownload } from '../../lib/browser/download';
 import { type LoadedSheet, loadSheetFile } from '../../lib/browser/image';
 import { isEmptyFrame, sliceSheet } from '../../lib/spritesheet/slice';
+import { buildRowTags } from '../../lib/spritesheet/tags';
 import {
   type AnimationTag,
   DEFAULT_GRID,
@@ -100,11 +101,8 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     try {
       return {
         ok: true as const,
-        value: sliceSheet(
-          sheet,
-          { ...grid, skipEmpty: false, frameCount: null },
-          Math.max(20, 1000 / fps),
-        ),
+        // Duration is applied later: changing fps should not re-slice pixels.
+        value: sliceSheet(sheet, { ...grid, skipEmpty: false, frameCount: null }),
       };
     } catch (error) {
       return {
@@ -112,7 +110,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
         message: error instanceof Error ? error.message : 'That grid is not valid.',
       };
     }
-  }, [sheet, grid, fps]);
+  }, [sheet, grid]);
 
   const visibleFrames = useMemo(() => {
     if (!sliced?.ok) return [];
@@ -124,18 +122,14 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   const geometry = sliced?.ok ? sliced.value.geometry : null;
 
   const rowTagList = useMemo<AnimationTag[]>(() => {
-    if (format !== 'aseprite' || rowTags.trim() === '' || !geometry) return [];
-    if (grid.order !== 'row-major' || grid.skipEmpty || excluded.size > 0) return [];
-
-    const names = rowTags.split(',').map((name) => name.trim());
-    const tags: AnimationTag[] = [];
-    for (let row = 0; row < geometry.rows; row++) {
-      const from = row * geometry.columns;
-      const to = Math.min(from + geometry.columns - 1, visibleFrames.length - 1);
-      if (from > to) break;
-      tags.push({ name: names[row] || `row_${row + 1}`, from, to, direction: 'forward' });
-    }
-    return tags;
+    if (format !== 'aseprite' || !geometry) return [];
+    return buildRowTags({
+      names: rowTags,
+      columns: geometry.columns,
+      rows: geometry.rows,
+      frameCount: visibleFrames.length,
+      eligible: grid.order === 'row-major' && !grid.skipEmpty && excluded.size === 0,
+    });
   }, [format, rowTags, geometry, grid.order, grid.skipEmpty, excluded.size, visibleFrames.length]);
 
   const stripFrames = useMemo(() => {
@@ -147,13 +141,14 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
 
   const project = useMemo<SpriteProject | null>(() => {
     if (!sliced?.ok || visibleFrames.length === 0) return null;
+    const durationMs = Math.max(20, 1000 / fps);
     return {
       width: sliced.value.geometry.frameWidth,
       height: sliced.value.geometry.frameHeight,
-      frames: visibleFrames.map((frame, index) => ({ ...frame, index })),
+      frames: visibleFrames.map((frame, index) => ({ ...frame, index, durationMs })),
       tags: rowTagList,
     };
-  }, [sliced, visibleFrames, rowTagList]);
+  }, [sliced, visibleFrames, rowTagList, fps]);
 
   const toggleFrame = useCallback((index: number) => {
     setExcluded((current) => {

@@ -1,0 +1,108 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+---
+<GuidePage
+  title="How to Optimize a GIF for Pixel Art (Smaller Files)"
+  description="Make a sprite GIF smaller without wrecking the art: fewer frames, fewer colors, integer scaling, clean transparency, and when another format wins."
+  heading="How to optimize a GIF"
+  intro="GIF is old and wasteful, but it is still the format that plays everywhere. These are the changes that actually shrink a sprite animation."
+  path="/guides/optimize-gif/"
+  updated="December 2026"
+>
+  <h2>Why GIF files get big</h2>
+  <p>
+    GIF stores each frame as palette indices compressed with LZW. There is no inter-frame
+    video compression, transparency is one bit, and the palette can only hold 256 colors.
+    A long animation with large dimensions and noisy art grows quickly.
+  </p>
+
+  <h2>The biggest wins, in order</h2>
+  <ol>
+    <li>
+      <strong>Crop to the subject.</strong> A 512x512 canvas around a 64x64 character wastes
+      98% of every frame.
+    </li>
+    <li>
+      <strong>Drop empty and duplicate frames.</strong> Exclude cells you do not need, and
+      avoid exporting the same drawing twice.
+    </li>
+    <li>
+      <strong>Keep the dimensions honest.</strong> Scale up only as much as the viewer needs.
+      Doubling a GIF can quadruple its pixels.
+    </li>
+    <li>
+      <strong>Lower the frame rate.</strong> 8-12 fps is plenty for most pixel loops. 30 fps
+      mostly adds frames.
+    </li>
+    <li>
+      <strong>Reduce colors.</strong> Flat pixel art rarely needs 256. Fewer colors can mean
+      smaller frames and cleaner output.
+    </li>
+    <li>
+      <strong>Simplify transparency.</strong> Hard edges compress well; soft shadows become
+      noise after GIF's one-bit alpha.
+    </li>
+  </ol>
+
+  <h2>Pixel-art specifics</h2>
+  <ul>
+    <li>Use one shared palette across frames - per-frame palettes shimmer and often cost more.</li>
+    <li>Turn off dithering. Dither noise defeats LZW and looks wrong on flat sprites.</li>
+    <li>Scale with nearest neighbor, never bilinear, before encoding.</li>
+    <li>Trim the animation to the shortest loop that still reads.</li>
+  </ul>
+
+  <h2>How this converter helps</h2>
+  <p>
+    The <a href="/spritesheet-to-gif/">GIF converter</a> uses one palette for every frame,
+    carries delay rounding between frames so the loop keeps its length, and lets you exclude
+    cells and scale by whole numbers before encoding. Those are the three settings that matter
+    most.
+  </p>
+
+  <h2>When to stop optimizing GIF</h2>
+  <p>
+    If the file is still too large, the format is the problem. WebP is usually smaller with
+    better alpha, and PNG frames are better for editing or engines. See
+    <a href="/guides/gif-vs-webp/">GIF vs WebP</a> for the trade-offs.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Why is my GIF so large?</summary>
+    <p>
+      Dimensions are the usual culprit, followed by frame count and color noise. Shrink the
+      canvas before touching the palette.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does scaling up make the GIF bigger?</summary>
+    <p>Yes, dramatically. A 2x scale is four times the pixels and often 2-4x the file size.</p>
+  </details>
+
+  <details>
+    <summary>Is 30 fps worth it for pixel art?</summary>
+    <p>
+      Rarely. Most sprite loops were drawn at 8-12 fps. Higher rates duplicate frames without
+      adding information.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why does my GIF flicker?</summary>
+    <p>
+      Usually per-frame palettes. A shared palette, as this converter uses, keeps colors
+      stable.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+    <li><a href="/guides/gif-vs-webp/">GIF vs WebP</a></li>
+    <li><a href="/guides/scale-pixel-art/">Scale pixel art without blur</a></li>
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+  </ul>
+</GuidePage>

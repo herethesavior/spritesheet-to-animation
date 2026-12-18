@@ -1,0 +1,40 @@
+# Spritesheet to Animation
+
+> A free, browser-only sprite sheet converter. It slices a sheet into frames and exports animated GIF, Aseprite projects, FLIC, Pixly, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, or ICO. Files are processed locally and never uploaded.
+
+Canonical: https://spritesheet-to-animation.pages.dev/
+
+## What it does
+
+- Splits a sprite sheet by grid, with margins and spacing for packed sheets.
+- Previews the animation and lets you include or exclude individual cells.
+- Encodes in a Web Worker, so nothing leaves the browser.
+- Animated/project outputs: GIF, Aseprite (.aseprite), FLIC (.flc/.fli), Pixly (.anim).
+- Still frame outputs: PNG, WebP, JPEG, BMP, TGA, QOI, PCX, ICO.
+- Supports row-major or column-major order, nearest-neighbor scaling, frame skipping, and per-format options such as GIF looping, JPEG quality, and Aseprite row tags.
+
+## Key pages
+
+- [Converter](https://spritesheet-to-animation.pages.dev/): upload a sheet and convert it.
+- [Spritesheet to GIF](https://spritesheet-to-animation.pages.dev/spritesheet-to-gif/)
+- [Spritesheet to Aseprite](https://spritesheet-to-animation.pages.dev/spritesheet-to-aseprite/)
+- [Spritesheet to FLIC](https://spritesheet-to-animation.pages.dev/spritesheet-to-flc/)
+- [Spritesheet to Pixly](https://spritesheet-to-animation.pages.dev/spritesheet-to-pixly/)
+- [Spritesheet to PNG](https://spritesheet-to-animation.pages.dev/spritesheet-to-png/)
+- [Spritesheet to WebP](https://spritesheet-to-animation.pages.dev/spritesheet-to-webp/)
+- [Spritesheet to JPEG](https://spritesheet-to-animation.pages.dev/spritesheet-to-jpeg/)
+- [Spritesheet to BMP](https://spritesheet-to-animation.pages.dev/spritesheet-to-bmp/)
+- [Spritesheet to TGA](https://spritesheet-to-animation.pages.dev/spritesheet-to-tga/)
+- [Spritesheet to QOI](https://spritesheet-to-animation.pages.dev/spritesheet-to-qoi/)
+- [Spritesheet to PCX](https://spritesheet-to-animation.pages.dev/spritesheet-to-pcx/)
+- [Spritesheet to ICO](https://spritesheet-to-animation.pages.dev/spritesheet-to-ico/)
+- [Spritesheet splitter](https://spritesheet-to-animation.pages.dev/spritesheet-splitter/)
+- [Supported formats](https://spritesheet-to-animation.pages.dev/formats/)
+- [Guides](https://spritesheet-to-animation.pages.dev/guides/)
+
+## Notes
+
+- No account, no upload, no tracking.
+- A sprite sheet is a flattened image, so layer structure cannot be recovered from it.
+- WebP and JPEG are exported as still frames through the browser codec.
+- Source: https://github.com/herethesavior/spritesheet-to-animation (MIT)

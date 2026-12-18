@@ -1,0 +1,77 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to BMP - Export Frames as Bitmaps';
+const description =
+  'Convert sprite sheet cells into uncompressed BMP files, with 32-bit alpha kept. Free, browser-only, zipped download.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to BMP"
+  intro="Uncompressed Windows bitmaps for tools that never learned PNG."
+  format="bmp-frames"
+  path="/spritesheet-to-bmp/"
+>
+  <h2>How to convert a spritesheet to BMP</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and set columns and rows.</li>
+    <li><strong>Choose BMP frames</strong> as the output.</li>
+    <li><strong>Download the ZIP</strong> with one bitmap per frame.</li>
+  </ol>
+
+  <h2>What BMP is good for</h2>
+  <p>
+    BMP is a raw Windows bitmap: a small header followed by pixel rows. It is trivial to read,
+    which makes it handy for debugging pixel data, feeding ancient tools, and testing code that
+    parses image formats. It is also large, since nothing is compressed.
+  </p>
+
+  <h2>Transparency caveat</h2>
+  <p>
+    This export writes 32-bit BMP with an alpha byte. Unfortunately, many BMP readers ignore
+    that fourth byte and show the image as opaque. If transparency must survive, use PNG or TGA
+    instead, or composite the frame onto the background you want.
+  </p>
+
+  <h2>File size</h2>
+  <p>
+    Each frame is roughly <code>width × height × 4</code> bytes before the ZIP compresses it.
+    Flat pixel art compresses well, so the download is usually much smaller than the raw
+    bitmaps.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Does BMP support transparency?</summary>
+    <p>
+      The 32-bit variant has an alpha channel, but support is inconsistent. Treat it as opaque
+      unless you control the reader.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why is the BMP file so large?</summary>
+    <p>
+      It is uncompressed. Every pixel takes its full bytes. The ZIP wrapper reduces the
+      download, but the extracted frames are big.
+    </p>
+  </details>
+
+  <details>
+    <summary>Is the bitmap top-down or bottom-up?</summary>
+    <p>
+      The export uses the standard bottom-up row order, with the origin at the lower left as
+      BMP specifies.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-tga/">Spritesheet to TGA</a></li>
+    <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
+    <li><a href="/spritesheet-to-qoi/">Spritesheet to QOI</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

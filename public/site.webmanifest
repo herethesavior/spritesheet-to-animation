@@ -1,0 +1,17 @@
+{
+  "name": "Spritesheet to Animation",
+  "short_name": "Spritesheet",
+  "description": "Convert sprite sheets to GIF, Aseprite, WebP, FLIC, Pixly, PNG, BMP, TGA, QOI, PCX, JPEG, and ICO in the browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#f7f5f0",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

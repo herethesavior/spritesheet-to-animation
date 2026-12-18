@@ -1,0 +1,80 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to TGA - Export 32-bit Targa Frames';
+const description =
+  'Convert a sprite sheet to 32-bit TGA frames for game pipelines and legacy tools. Free, no upload, one ZIP.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to TGA"
+  intro="32-bit Targa frames with alpha - a long-time favorite of game asset pipelines."
+  format="tga-frames"
+  path="/spritesheet-to-tga/"
+>
+  <h2>How to convert a spritesheet to TGA</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and match the grid.</li>
+    <li><strong>Choose TGA frames</strong> as the output.</li>
+    <li><strong>Download the ZIP</strong> with one Targa file per frame.</li>
+  </ol>
+
+  <h2>What TGA is good for</h2>
+  <p>
+    Truevision Targa is a 1984 format built around a tiny header and raw or run-length encoded
+    pixels. It supports 8, 15, 16, 24, and 32-bit images, with an optional alpha channel. Game
+    engines, texture tools, and DCC software have read it for decades, and it is simple enough
+    to parse by hand.
+  </p>
+
+  <h2>What this export writes</h2>
+  <ul>
+    <li>Uncompressed true-color TGA, 32 bits per pixel (BGRA).</li>
+    <li>Top-left origin.</li>
+    <li>8 alpha bits, so transparency from the sheet survives.</li>
+    <li>No RLE compression; the ZIP wrapper handles the download size.</li>
+  </ul>
+
+  <h2>TGA vs PNG</h2>
+  <p>
+    Both are lossless and keep alpha. PNG compresses much better and is more universal today.
+    TGA wins when a specific tool asks for it, or when you want the simplest possible decoder.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Does TGA support transparency?</summary>
+    <p>Yes, in the 32-bit variant this export writes. The alpha byte is preserved.</p>
+  </details>
+
+  <details>
+    <summary>Is the TGA compressed?</summary>
+    <p>
+      Not in this version. It is uncompressed true-color. RLE TGA is valid but adds little over
+      the ZIP download.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I open TGA in an image viewer?</summary>
+    <p>
+      Many editors and viewers do, but some need a plugin. If a tool refuses it, convert the
+      frames to PNG.
+    </p>
+  </details>
+
+  <details>
+    <summary>Is the image flipped?</summary>
+    <p>No. The header marks a top-left origin, and rows are written top to bottom.</p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-bmp/">Spritesheet to BMP</a></li>
+    <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
+    <li><a href="/spritesheet-to-pcx/">Spritesheet to PCX</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

@@ -21,7 +21,7 @@ const jsonLd = [
     headline: heading,
     description,
     mainEntityOfPage: canonical.href,
-    author: { '@type': 'Person', name: 'Ryan', url: new URL('/about/', site).href },
+    author: { '@type': 'Person', name: 'Ryan Joshua Dela Cruz', url: new URL('/about/', site).href },
     publisher: { '@type': 'Organization', name: 'Spritesheet to Animation' },
     ...(updated ? { dateModified: updated, datePublished: updated } : {}),
   },

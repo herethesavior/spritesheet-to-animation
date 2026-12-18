@@ -1,23 +1,65 @@
 /* ---------- Tokens ---------- */
 :root {
+  color-scheme: light;
   --paper: #f7f5f0;
   --surface: #fffdfa;
+  --surface-soft: #fbf9f5;
   --ink: #16130f;
   --muted: #6f6a62;
+  --prose-ink: #3d3831;
   --line: #e8e2d8;
   --line-strong: #d6cec1;
   --accent: #ff5a1f;
   --accent-hover: #ff7443;
   --accent-soft: #ffe9df;
   --accent-ink: #b93b07;
+  --on-accent: #16130f;
   --ok: #1d6b45;
   --danger: #a3251b;
+  --danger-bg: #fbeae8;
+  --chip: #f1ece3;
+  --code-bg: #f1ece3;
+  --code-block-bg: #16130f;
+  --code-block-ink: #f7f5f0;
+  --checker: #f0ece4;
+  --hero-checker: rgba(22, 19, 15, 0.05);
+  --eyebrow-bg: rgba(255, 253, 250, 0.7);
+  --input-hover: #bfb5a6;
   --radius: 16px;
   --radius-sm: 10px;
   --shadow: 0 1px 2px rgba(22, 19, 15, 0.04), 0 18px 44px -28px rgba(22, 19, 15, 0.28);
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
   --font-mono:
     ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #12100d;
+  --surface: #1b1814;
+  --surface-soft: #171410;
+  --ink: #f4f0e8;
+  --muted: #a9a29a;
+  --prose-ink: #d8d2c9;
+  --line: #2d2822;
+  --line-strong: #433c34;
+  --accent: #ff6b35;
+  --accent-hover: #ff8358;
+  --accent-soft: #2a1a12;
+  --accent-ink: #ff9d74;
+  --on-accent: #17130f;
+  --ok: #7adfa8;
+  --danger: #ff9184;
+  --danger-bg: #3a1a16;
+  --chip: #26211b;
+  --code-bg: #26211b;
+  --code-block-bg: #0b0a08;
+  --code-block-ink: #f0ece4;
+  --checker: #262119;
+  --hero-checker: rgba(255, 255, 255, 0.045);
+  --eyebrow-bg: rgba(27, 24, 20, 0.8);
+  --input-hover: #5a5044;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 18px 44px -28px rgba(0, 0, 0, 0.8);
 }
 
 /* ---------- Reset ---------- */
@@ -28,7 +70,6 @@
 }
 
 html {
-  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -78,7 +119,7 @@ p {
 
 ::selection {
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
 }
 
 /* ---------- Utilities ---------- */
@@ -101,7 +142,7 @@ p {
 
 .checkerboard {
   background-color: var(--surface);
-  background-image: repeating-conic-gradient(#f0ece4 0% 25%, transparent 0% 50%);
+  background-image: repeating-conic-gradient(var(--checker) 0% 25%, transparent 0% 50%);
   background-size: 16px 16px;
 }
 
@@ -170,6 +211,39 @@ p {
   color: var(--ink);
 }
 
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--line-strong);
+  color: var(--accent-ink);
+}
+
+.theme-toggle__moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__moon {
+  display: block;
+}
+
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
@@ -184,8 +258,8 @@ p {
   inset: -60px 0 auto;
   height: 440px;
   background:
-    repeating-conic-gradient(from 0deg, rgba(22, 19, 15, 0.05) 0% 25%, transparent 0% 50%) 0 0 /
-    18px 18px;
+    repeating-conic-gradient(from 0deg, var(--hero-checker) 0% 25%, transparent 0% 50%) 0 0 / 18px
+    18px;
   -webkit-mask-image: radial-gradient(58% 72% at 50% 0%, #000 18%, transparent 76%);
   mask-image: radial-gradient(58% 72% at 50% 0%, #000 18%, transparent 76%);
   pointer-events: none;
@@ -200,7 +274,7 @@ p {
   padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(255, 253, 250, 0.7);
+  background: var(--eyebrow-bg);
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
@@ -385,8 +459,63 @@ p {
   padding: 9px 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--surface);
   transition: border-color 120ms ease;
+}
+
+/* Custom steppers: mobile browsers do not render the native spinners. */
+.number-control {
+  position: relative;
+}
+
+.number-control input[type="number"]::-webkit-outer-spin-button,
+.number-control input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.number-control input[type="number"] {
+  appearance: textfield;
+}
+
+.field .number-control input[type="number"] {
+  padding-right: 68px;
+}
+
+.number-control__buttons {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  bottom: 1px;
+  display: flex;
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.number-control__buttons button {
+  width: 30px;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.number-control__buttons button + button {
+  border-left: 1px solid var(--line);
+}
+
+.number-control__buttons button:hover:not(:disabled) {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.number-control__buttons button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 .field input[type="color"] {
@@ -397,7 +526,7 @@ p {
 .field input[type="number"]:hover,
 .field input[type="text"]:hover,
 .field select:hover {
-  border-color: #bfb5a6;
+  border-color: var(--input-hover);
 }
 
 .field__hint {
@@ -452,7 +581,7 @@ p {
   border: 0;
   border-radius: 12px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--on-accent);
   font-weight: 700;
   letter-spacing: -0.01em;
   cursor: pointer;
@@ -601,7 +730,7 @@ p {
 }
 
 .notice--error {
-  background: #fbeae8;
+  background: var(--danger-bg);
   color: var(--danger);
 }
 
@@ -612,7 +741,7 @@ p {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fbf9f5;
+  background: var(--surface-soft);
 }
 
 .sheet-preview__canvas {
@@ -690,7 +819,7 @@ p {
   padding: 5px 4px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   cursor: pointer;
   transition:
     opacity 120ms ease,
@@ -772,7 +901,7 @@ p {
   min-width: 44px;
   padding: 3px 6px;
   border-radius: 6px;
-  background: #f1ece3;
+  background: var(--chip);
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -954,7 +1083,7 @@ p {
 
 .prose p,
 .prose li {
-  color: #3d3831;
+  color: var(--prose-ink);
 }
 
 .prose ul,
@@ -995,7 +1124,7 @@ p {
 .prose code {
   padding: 2px 5px;
   border-radius: 5px;
-  background: #f1ece3;
+  background: var(--code-bg);
   font-family: var(--font-mono);
   font-size: 0.9em;
 }
@@ -1005,8 +1134,8 @@ p {
   padding: 16px;
   overflow-x: auto;
   border-radius: 12px;
-  background: #16130f;
-  color: #f7f5f0;
+  background: var(--code-block-bg);
+  color: var(--code-block-ink);
 }
 
 .prose pre code {
@@ -1151,6 +1280,20 @@ p {
   .icon-button {
     width: 44px;
     height: 44px;
+  }
+
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .number-control__buttons button {
+    width: 40px;
+    font-size: 17px;
+  }
+
+  .field .number-control input[type="number"] {
+    padding-right: 88px;
   }
 
   .frame-chip {

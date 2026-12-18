@@ -53,15 +53,50 @@ test('mobile workspace screenshot', async ({ page }) => {
   await page.screenshot({ path: 'test-results/workspace-mobile.png', fullPage: true });
 });
 
+test('dark mode toggles and persists', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('dark workspace screenshot', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await openSample(page);
+  await page.screenshot({ path: 'test-results/workspace-dark.png', fullPage: true });
+});
+
 test('number fields can be cleared and retyped', async ({ page }) => {
   await openSample(page);
-  const columns = page.getByLabel('Columns');
+  const columns = page.getByLabel('Columns', { exact: true });
 
   await expect(columns).toHaveValue('4');
   await columns.fill('');
   await expect(columns).toHaveValue('');
   await columns.pressSequentially('2');
   await expect(columns).toHaveValue('2');
+});
+
+test('number fields have stepper buttons on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSample(page);
+  const columns = page.getByLabel('Columns', { exact: true });
+
+  await expect(columns).toHaveValue('4');
+  await page.getByRole('button', { name: 'Increase Columns' }).click();
+  await expect(columns).toHaveValue('5');
+  await page.getByRole('button', { name: 'Decrease Columns' }).click();
+  await expect(columns).toHaveValue('4');
 });
 
 test('animation preview keeps the frame aspect ratio', async ({ page }) => {
@@ -78,8 +113,8 @@ test('animation preview keeps the frame aspect ratio', async ({ page }) => {
   });
 
   await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
-  await page.getByLabel('Columns').fill('1');
-  await page.getByLabel('Rows').fill('4');
+  await page.getByLabel('Columns', { exact: true }).fill('1');
+  await page.getByLabel('Rows', { exact: true }).fill('4');
 
   // 512x64 frames: the rendered canvas must stay 8:1.
   const box = await page.getByLabel('Animation preview').boundingBox();
@@ -121,6 +156,34 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
     const remaining = await overflow();
     expect(remaining, JSON.stringify(await offenders())).toBeLessThanOrEqual(1);
+  });
+}
+
+const formatPages: [string, string][] = [
+  ['/spritesheet-to-gif/', 'gif'],
+  ['/spritesheet-to-aseprite/', 'aseprite'],
+  ['/spritesheet-to-flc/', 'flic'],
+  ['/spritesheet-to-pixly/', 'pixly'],
+  ['/spritesheet-to-png/', 'png-frames'],
+  ['/spritesheet-to-webp/', 'webp-frames'],
+  ['/spritesheet-to-jpeg/', 'jpeg-frames'],
+  ['/spritesheet-to-bmp/', 'bmp-frames'],
+  ['/spritesheet-to-tga/', 'tga-frames'],
+  ['/spritesheet-to-qoi/', 'qoi-frames'],
+  ['/spritesheet-to-pcx/', 'pcx-frames'],
+  ['/spritesheet-to-ico/', 'ico'],
+  ['/spritesheet-splitter/', 'png-frames'],
+];
+
+for (const [path, format] of formatPages) {
+  test(`format page ${path} presets ${format}`, async ({ page }) => {
+    await page.goto(path);
+    await page.locator('[data-hydrated="true"]').waitFor();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+    await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
+    await expect(page.getByLabel('Format')).toHaveValue(format);
   });
 }
 

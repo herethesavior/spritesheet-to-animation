@@ -1,0 +1,94 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to Pixly .anim - Convert Animation Files';
+const description =
+  'Convert a sprite sheet into a Pixly animation: an XML manifest plus its companion PNG sheet, zipped for the Android editor.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to Pixly"
+  intro="Package a sheet as a Pixly animation: XML metadata plus the PNG sheet it reads."
+  format="pixly"
+  path="/spritesheet-to-pixly/"
+>
+  <h2>How to convert a spritesheet to Pixly</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and match the grid to the frames.</li>
+    <li><strong>Choose Pixly</strong> as the output format.</li>
+    <li><strong>Download the ZIP</strong> containing the <code>.anim</code> and its <code>.png</code>.</li>
+    <li>
+      <strong>Extract both files</strong> to the same folder and open the <code>.anim</code>
+      in Pixly.
+    </li>
+  </ol>
+
+  <h2>What is a Pixly .anim file?</h2>
+  <p>
+    Pixly is an Android pixel-art and animation editor. Its <code>.anim</code> format is not a
+    single binary file: it is an XML manifest describing frames, regions, durations, and layer
+    count, with the pixels stored in a separate PNG sheet beside it. The manifest names frames
+    by index and points into regions of the sheet.
+  </p>
+
+  <h2>What is inside the ZIP</h2>
+  <ul>
+    <li><code>animation.anim</code> - the XML manifest.</li>
+    <li><code>animation.png</code> - the companion sheet with every frame.</li>
+  </ul>
+  <p>
+    Keep the two files together and keep their base names matching. Renaming one without the
+    other breaks the reference.
+  </p>
+
+  <h2>Compatibility notes</h2>
+  <ul>
+    <li>Pixly is no longer actively developed, so this export is best-effort.</li>
+    <li>The format requires the legacy spelling <code>totalCollumns</code> and <code>collumn</code>; both are written as expected.</li>
+    <li>Frames are stored bottom-up in the PNG relative to the XML rows, matching how the original tool reads them.</li>
+    <li>The export uses one layer. Layer folders are not representable.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>How do I open a Pixly .anim file?</summary>
+    <p>
+      Extract the ZIP, then open the .anim in Pixly with the .png in the same directory. If the
+      PNG is missing, the animation has no pixels to show.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can Aseprite or LibreSprite open it?</summary>
+    <p>
+      Older Aseprite versions could import Pixly files, but current Aseprite removed that support.
+      LibreSprite still documents Pixly import/export. Either way, keep the PNG beside the .anim.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why is the download a ZIP instead of one file?</summary>
+    <p>
+      Because the format is two files: XML metadata and a PNG sheet. A ZIP keeps them together
+      with matching names.
+    </p>
+  </details>
+
+  <details>
+    <summary>Are frame durations preserved?</summary>
+    <p>
+      Yes, each frame's duration in milliseconds is written to the manifest from the speed you
+      set in the converter.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
+    <li><a href="/spritesheet-to-flc/">Spritesheet to FLIC</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+    <li><a href="/guides/spritesheet-to-aseprite/">Working with sprite projects</a></li>
+  </ul>
+</ToolPage>

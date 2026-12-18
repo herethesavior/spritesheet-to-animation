@@ -33,7 +33,8 @@ const jsonLd = [
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', site).href },
-      { '@type': 'ListItem', position: 2, name: heading, item: canonical.href },
+      { '@type': 'ListItem', position: 2, name: 'Formats', item: new URL('/formats/', site).href },
+      { '@type': 'ListItem', position: 3, name: heading, item: canonical.href },
     ],
   },
 ];
@@ -43,6 +44,8 @@ const jsonLd = [
     <header class="container tool-page__header">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/formats/">Formats</a>
         <span aria-hidden="true">/</span>
         <span>{heading}</span>
       </nav>

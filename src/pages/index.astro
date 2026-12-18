@@ -9,16 +9,16 @@ const description =
 const formats = [
   { ext: '.gif', name: 'Animated GIF', note: 'One looping file', href: '/spritesheet-to-gif/' },
   { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers', href: '/spritesheet-to-aseprite/' },
-  { ext: '.flc', name: 'FLIC', note: 'Retro animation', href: '/formats/' },
-  { ext: '.anim', name: 'Pixly', note: 'Android project', href: '/formats/' },
-  { ext: '.png', name: 'PNG frames', note: 'Lossless, in a ZIP', href: '/spritesheet-splitter/' },
+  { ext: '.flc', name: 'FLIC', note: 'Retro animation', href: '/spritesheet-to-flc/' },
+  { ext: '.anim', name: 'Pixly', note: 'Android project', href: '/spritesheet-to-pixly/' },
+  { ext: '.png', name: 'PNG frames', note: 'Lossless, in a ZIP', href: '/spritesheet-to-png/' },
   { ext: '.webp', name: 'WebP', note: 'Modern, with alpha', href: '/spritesheet-to-webp/' },
-  { ext: '.jpg', name: 'JPEG', note: 'Small still frames', href: '/formats/' },
-  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap', href: '/formats/' },
-  { ext: '.tga', name: 'TGA', note: 'Game pipelines', href: '/formats/' },
-  { ext: '.qoi', name: 'QOI', note: 'Fast lossless', href: '/formats/' },
-  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic', href: '/formats/' },
-  { ext: '.ico', name: 'ICO', note: 'Multi-size icon', href: '/formats/' },
+  { ext: '.jpg', name: 'JPEG', note: 'Small still frames', href: '/spritesheet-to-jpeg/' },
+  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap', href: '/spritesheet-to-bmp/' },
+  { ext: '.tga', name: 'TGA', note: 'Game pipelines', href: '/spritesheet-to-tga/' },
+  { ext: '.qoi', name: 'QOI', note: 'Fast lossless', href: '/spritesheet-to-qoi/' },
+  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic', href: '/spritesheet-to-pcx/' },
+  { ext: '.ico', name: 'ICO', note: 'Multi-size icon', href: '/spritesheet-to-ico/' },
 ];
 
 const site = Astro.site ?? new URL(Astro.url.origin);
@@ -111,6 +111,45 @@ const jsonLd = {
           <p>Pick an animation, a project file, or a frame sequence. The download starts immediately.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="guides">
+    <div class="container">
+      <div class="section__head">
+        <h2>Learn as you go</h2>
+        <p class="section__lead">
+          Short guides for splitting sheets, moving frames into engines, and getting cleaner
+          exports.
+        </p>
+      </div>
+      <div class="guide-list">
+        <article class="guide-card">
+          <span class="meta">Workflow</span>
+          <h2><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></h2>
+          <p>Grid, margins, spacing, and what to do with the frames afterwards.</p>
+          <a class="link-button" href="/guides/how-to-split-a-spritesheet/">Read the guide</a>
+        </article>
+        <article class="guide-card">
+          <span class="meta">Aseprite</span>
+          <h2><a href="/guides/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></h2>
+          <p>Turn a flat sheet into an editable timeline with tags.</p>
+          <a class="link-button" href="/guides/spritesheet-to-aseprite/">Read the guide</a>
+        </article>
+        <article class="guide-card">
+          <span class="meta">Unity</span>
+          <h2><a href="/guides/unity-sprite-sheet/">Use a sheet in Unity</a></h2>
+          <p>Slice by grid and keep pixel art crisp on import.</p>
+          <a class="link-button" href="/guides/unity-sprite-sheet/">Read the guide</a>
+        </article>
+        <article class="guide-card">
+          <span class="meta">Performance</span>
+          <h2><a href="/guides/optimize-gif/">Optimize a GIF</a></h2>
+          <p>Shrink a sprite GIF without wrecking colors or timing.</p>
+          <a class="link-button" href="/guides/optimize-gif/">Read the guide</a>
+        </article>
+      </div>
+      <p style="margin-top: 20px"><a class="link-button" href="/guides/">All guides</a></p>
     </div>
   </section>
 

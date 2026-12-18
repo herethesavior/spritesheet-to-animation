@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-const title = 'Sprite Sheet Guides - Splitting, Aseprite, Formats & Frame Size';
+const title = 'Sprite Sheet Guides - Splitting, Aseprite, Engines & Formats';
 const description =
-  'Practical guides for working with sprite sheets: splitting frames, importing into Aseprite, choosing GIF or WebP, and finding the right frame size.';
+  'Practical guides for sprite sheets: splitting frames, Aseprite timelines, Unity and Godot workflows, frame sizes, GIF optimization, and format choices.';
 const guides = [
   {
     href: '/guides/how-to-split-a-spritesheet/',
     title: 'How to split a spritesheet',
-    description: 'Cut a sheet into frames by grid, margins, and spacing - and know what to do with the output.',
+    description: 'Cut a sheet into frames by grid, margins, and spacing - and what to do with the output.',
     tag: 'Workflow',
   },
   {
@@ -29,6 +29,30 @@ const guides = [
     description: 'Which animation and image format to use for sharing, engines, and pixel art.',
     tag: 'Formats',
   },
+  {
+    href: '/guides/unity-sprite-sheet/',
+    title: 'Use a sprite sheet in Unity',
+    description: 'Slice by grid, build an animation clip, and keep pixel art crisp.',
+    tag: 'Unity',
+  },
+  {
+    href: '/guides/godot-sprite-sheet/',
+    title: 'Use a sprite sheet in Godot 4',
+    description: 'Add frames from a sheet in SpriteFrames and animate with AnimatedSprite2D.',
+    tag: 'Godot',
+  },
+  {
+    href: '/guides/optimize-gif/',
+    title: 'Optimize a GIF',
+    description: 'Shrink a sprite GIF without wrecking its colors, timing, or loop.',
+    tag: 'Performance',
+  },
+  {
+    href: '/guides/scale-pixel-art/',
+    title: 'Scale pixel art without blur',
+    description: 'Nearest-neighbor, whole-number factors, and the right CSS.',
+    tag: 'Craft',
+  },
 ];
 ---
 <BaseLayout title={title} description={description}>
@@ -45,9 +69,9 @@ const guides = [
         the right format.
       </p>
       <p class="section__lead" style="margin-top: 20px">
-        Four guides, each for a different moment: cutting a sheet apart, rebuilding it as an
-        editable Aseprite timeline, working out the frame size, and choosing a format to share
-        or ship. They stay short on purpose - the tool does the work, the guide explains the
+        Eight guides, each for a different moment: cutting a sheet apart, rebuilding it as an
+        editable timeline, getting frames into Unity or Godot, shrinking a GIF, or scaling pixel
+        art cleanly. They stay short on purpose - the tool does the work, the guide explains the
         decision.
       </p>
 
@@ -56,9 +80,13 @@ const guides = [
           guides.map((guide) => (
             <article class="guide-card">
               <span class="meta">{guide.tag}</span>
-              <h2><a href={guide.href}>{guide.title}</a></h2>
+              <h2>
+                <a href={guide.href}>{guide.title}</a>
+              </h2>
               <p>{guide.description}</p>
-              <a class="link-button" href={guide.href}>Read the guide</a>
+              <a class="link-button" href={guide.href}>
+                Read the guide
+              </a>
             </article>
           ))
         }
@@ -67,7 +95,9 @@ const guides = [
       <h2 style="margin-top: 44px">Start with the converter</h2>
       <p class="section__lead">
         If you already have a sheet, the <a href="/">spritesheet converter</a> handles GIF,
-        Aseprite, PNG, WebP, and eight more formats in one place. The <a href="/formats/">format matrix</a> explains what each output preserves, and the <a href="/spritesheet-splitter/">splitter</a> is the fastest way to just get frames out.
+        Aseprite, PNG, WebP, and eight more formats in one place. The
+        <a href="/formats/">format matrix</a> explains what each output preserves, and the
+        <a href="/spritesheet-splitter/">splitter</a> is the fastest way to just get frames out.
       </p>
     </div>
   </section>

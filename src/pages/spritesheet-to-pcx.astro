@@ -1,0 +1,86 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to PCX - 8-bit Indexed Frame Export';
+const description =
+  'Export sprite sheet frames as 8-bit indexed PCX images with a 256-color palette. Free, no upload, zipped.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to PCX"
+  intro="A DOS-era indexed format, still handy for retro tools and palette work."
+  format="pcx-frames"
+  path="/spritesheet-to-pcx/"
+>
+  <h2>How to convert a spritesheet to PCX</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and set columns and rows.</li>
+    <li><strong>Choose PCX frames</strong> as the output.</li>
+    <li>
+      <strong>Pick a background color</strong> for transparent pixels - PCX has no alpha.
+    </li>
+    <li><strong>Download the ZIP</strong> with one PCX per frame.</li>
+  </ol>
+
+  <h2>What PCX is</h2>
+  <p>
+    PCX is a raster format from the 1980s, tied to ZSoft's PC Paintbrush. It stores image data as
+    run-length encoded scanlines with a 128-byte header, and for 8-bit images it ends with a
+    256-color palette. It was a DOS and Windows staple long before PNG.
+  </p>
+
+  <h2>What this export writes</h2>
+  <ul>
+    <li>8-bit indexed, one plane, version 5.</li>
+    <li>Run-length encoding per scanline.</li>
+    <li>A 256-color RGB palette at the end of each file.</li>
+    <li>No alpha channel; transparent pixels are composited onto the background color.</li>
+  </ul>
+
+  <h2>Color reduction</h2>
+  <p>
+    An indexed PCX holds at most 256 colors. Pixel art usually fits exactly; a painted frame
+    with gradients is reduced to the nearest palette, which can band. If exact color matters,
+    use PNG or TGA.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Why did my transparency disappear?</summary>
+    <p>
+      PCX has no alpha channel. Every transparent pixel becomes the Background color you chose
+      before exporting.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why only 256 colors?</summary>
+    <p>
+      The 8-bit indexed variant has a 256-entry palette. That is the most compatible form of
+      PCX and the one this tool writes.
+    </p>
+  </details>
+
+  <details>
+    <summary>Is PCX compressed?</summary>
+    <p>Yes, it uses run-length encoding per scanline. It is still much larger than PNG.</p>
+  </details>
+
+  <details>
+    <summary>What still opens PCX?</summary>
+    <p>
+      ImageMagick, GIMP, IrfanView, Paint.NET with plugins, and many retro and embedded tools.
+      Browsers do not.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-bmp/">Spritesheet to BMP</a></li>
+    <li><a href="/spritesheet-to-tga/">Spritesheet to TGA</a></li>
+    <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

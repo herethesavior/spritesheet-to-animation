@@ -1,0 +1,102 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+---
+<GuidePage
+  title="How to Use a Sprite Sheet in Godot 4 (AnimatedSprite2D)"
+  description="Import a sprite sheet into Godot 4, add frames from the sheet in SpriteFrames, animate with AnimatedSprite2D, and keep pixel art crisp."
+  heading="How to use a sprite sheet in Godot 4"
+  intro="Godot 4 can read a sheet straight into SpriteFrames. The rest is frame counts, FPS, and one texture setting."
+  path="/guides/godot-sprite-sheet/"
+  updated="December 2026"
+>
+  <h2>The quick path: AnimatedSprite2D</h2>
+  <ol>
+    <li>Add an <code>AnimatedSprite2D</code> node to your scene.</li>
+    <li>In its Inspector, create a new <code>SpriteFrames</code> resource.</li>
+    <li>Open the SpriteFrames panel at the bottom of the editor.</li>
+    <li>
+      Click <em>Add frames from sprite sheet</em> (the grid icon), choose your PNG, and set the
+      horizontal and vertical frame counts to match the sheet.
+    </li>
+    <li>Select the frames you want, confirm, and set the animation FPS.</li>
+    <li>Enable <em>Autoplay</em> on the animation if it should loop by itself.</li>
+  </ol>
+
+  <h2>Or split the sheet first</h2>
+  <p>
+    If the sheet has margins, spacing, or a tricky grid, split it with the
+    <a href="/spritesheet-splitter/">spritesheet splitter</a> and add the PNGs as individual
+    frames. It is also the better path when you need the frames in other formats.
+  </p>
+
+  <h2>Keep pixel art crisp</h2>
+  <ul>
+    <li>
+      Set the texture's import <strong>Filter</strong> to <em>Nearest</em> (or set the project's
+      default texture filter to Nearest under Rendering).
+    </li>
+    <li>Disable mipmaps for pixel art.</li>
+    <li>Use a consistent pixels-per-unit scale and integer camera zoom.</li>
+    <li>Turn off texture compression if the art shows artifacts.</li>
+  </ul>
+
+  <h2>Sprite2D + AnimationPlayer instead</h2>
+  <p>
+    For hitboxes, sound events, and frame-precise logic, use a <code>Sprite2D</code> with
+    <code>hframes</code> and <code>vframes</code> set to the grid, then animate the
+    <code>frame</code> property with an <code>AnimationPlayer</code>. AnimatedSprite2D is simpler;
+    AnimationPlayer gives you more control.
+  </p>
+
+  <h2>Common problems</h2>
+
+  <h3>The sprite is blurry</h3>
+  <p>Texture filtering. Switch it to Nearest at the import level or in the project settings.</p>
+
+  <h3>Frames play in the wrong order</h3>
+  <p>
+    The sheet order is left to right, then down. If your sheet is column-major, reorder the
+    frames after import or split it with the column-major option first.
+  </p>
+
+  <h3>Frames are cut off</h3>
+  <p>
+    The horizontal and vertical counts do not match the sheet, or there is padding. Count the
+    cells and check the frame size with the
+    <a href="/guides/spritesheet-frame-size/">frame size guide</a>.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Can Godot import a sprite sheet directly?</summary>
+    <p>
+      Yes. The SpriteFrames editor has "Add frames from sprite sheet", which slices a grid for
+      you. A Sprite2D can also use hframes/vframes.
+    </p>
+  </details>
+
+  <details>
+    <summary>What FPS should I use?</summary>
+    <p>
+      Match the animation's intended speed: 8-12 for character loops, higher for effects. The FPS
+      in SpriteFrames is independent of the game's physics rate.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why does my animation flicker?</summary>
+    <p>
+      Usually an extra empty frame at the end of the sheet or a mismatched frame count. Exclude
+      empty cells before exporting.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
+    <li><a href="/guides/spritesheet-frame-size/">Find the frame size</a></li>
+    <li><a href="/guides/unity-sprite-sheet/">Using a sprite sheet in Unity</a></li>
+  </ul>
+</GuidePage>

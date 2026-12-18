@@ -1,0 +1,105 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to FLIC (FLC/FLI) Converter - Free';
+const description =
+  'Convert a sprite sheet to an Autodesk FLIC animation (.flc or 320x200 .fli). 8-bit indexed, browser-only, no upload.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to FLIC"
+  intro="Turn a sheet into a classic Autodesk animation: .flc for any size, or .fli for the original 320x200 format."
+  format="flic"
+  path="/spritesheet-to-flc/"
+>
+  <h2>How to convert a spritesheet to FLIC</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and set columns and rows until each cell is one frame.</li>
+    <li><strong>Choose FLIC</strong> as the output format.</li>
+    <li>
+      <strong>Pick a variant.</strong> <code>.flc</code> keeps any frame size. <code>.fli</code>
+      is the classic 320x200 format and centers smaller frames on that canvas.
+    </li>
+    <li>
+      <strong>Set a background color</strong> if the art is transparent. FLIC has no alpha
+      channel, so transparent pixels become that color.
+    </li>
+    <li><strong>Download</strong> the animation file.</li>
+  </ol>
+
+  <h2>FLI vs FLC</h2>
+  <table>
+    <thead>
+      <tr><th></th><th>FLI (.fli)</th><th>FLC (.flc)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Origin</td><td>Autodesk Animator, 1989</td><td>Animator Pro, 1991</td></tr>
+      <tr><td>Size</td><td>Fixed 320x200</td><td>Any size</td></tr>
+      <tr><td>Timing</td><td>Jiffies (1/70 s)</td><td>Milliseconds, per frame</td></tr>
+      <tr><td>Compression</td><td>Byte-run and delta chunks</td><td>Extra word-based delta chunks</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Both are 8-bit indexed animation containers. If an old player only knows FLI, use
+    <code>.fli</code>; otherwise <code>.flc</code> is the better default.
+  </p>
+
+  <h2>What FLIC cannot carry</h2>
+  <ul>
+    <li><strong>Transparency.</strong> There is no alpha channel. The background color replaces it.</li>
+    <li><strong>More than 256 colors.</strong> Frames are quantized to one shared palette.</li>
+    <li><strong>Layer structure.</strong> A FLIC is a rendered animation, not an editable project.</li>
+    <li><strong>Exact timing.</strong> FLI timing is quantized to 1/70 s; FLC uses milliseconds.</li>
+  </ul>
+
+  <h2>When FLIC is still useful</h2>
+  <p>
+    Retro players, DOS-era tools, animation archives, emulators, and testing old decoders.
+    For modern sharing, GIF or WebP is a better fit.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>What is a FLIC file?</summary>
+    <p>
+      A family of 8-bit indexed animation formats from Autodesk Animator, identified by the
+      .fli and .flc extensions. The format is chunk-based, so old players can skip data they
+      do not understand.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why did my transparent background change color?</summary>
+    <p>
+      FLIC has no alpha. Open the Background color option and pick the color you want behind
+      the sprite before exporting.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why is the FLIC file large?</summary>
+    <p>
+      This export writes each frame as a full compressed image rather than a delta from the
+      previous one. It is valid and universally decodable, but larger than an optimized
+      Animator Pro file.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I convert FLIC back to a spritesheet?</summary>
+    <p>
+      Not with this tool yet. It converts sheets into FLIC, not the other way around. GIF is
+      the more practical animated format for modern use.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+    <li><a href="/spritesheet-to-pixly/">Spritesheet to Pixly</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+    <li><a href="/guides/gif-vs-webp/">GIF vs WebP</a></li>
+  </ul>
+</ToolPage>

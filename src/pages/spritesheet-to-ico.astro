@@ -1,0 +1,87 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to ICO - Multi-size Icon Export';
+const description =
+  'Turn a sprite sheet frame into a Windows ICO with 16-256 px sizes, or every frame into a ZIP of icons. Free.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to ICO"
+  intro="One icon file with every size Windows asks for, from 16 to 256 pixels."
+  format="ico"
+  path="/spritesheet-to-ico/"
+>
+  <h2>How to convert a spritesheet to ICO</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and set the grid.</li>
+    <li><strong>Choose ICO icon</strong> as the output.</li>
+    <li>
+      <strong>Download.</strong> One frame gives you a single .ico; several frames give you a
+      ZIP with one icon per frame.
+    </li>
+  </ol>
+
+  <h2>What ICO is</h2>
+  <p>
+    ICO is a Windows icon container. It holds several images of the same subject at different
+    sizes, and Windows picks the best one for a taskbar, desktop shortcut, file list, or
+    Alt-Tab switcher. Since Windows Vista, entries can be PNG-compressed, which is what this
+    export writes.
+  </p>
+
+  <h2>Sizes included</h2>
+  <p>
+    Every icon contains 16, 24, 32, 48, 64, 128, and 256 px square entries. Smaller sizes are
+    downscaled with nearest-neighbor sampling so pixel art stays crisp.
+  </p>
+
+  <h2>Where ICO is used</h2>
+  <ul>
+    <li>Windows application, shortcut, and installer icons.</li>
+    <li>Favicons (though SVG or PNG is more common today).</li>
+    <li>File-type icons in desktop apps and game launchers.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Is ICO animated?</summary>
+    <p>
+      No. Each frame becomes its own icon file. Animated cursors and icons use a different
+      format (ANI).
+    </p>
+  </details>
+
+  <details>
+    <summary>Does the icon keep transparency?</summary>
+    <p>
+      Yes. Entries are PNG-encoded, so alpha is preserved, including soft edges.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why are there multiple files in the ZIP?</summary>
+    <p>
+      ICO holds sizes of one image, not a sequence of frames. With several frames selected,
+      each frame gets its own multi-size icon and the ZIP keeps them together.
+    </p>
+  </details>
+
+  <details>
+    <summary>What frame should I use for a favicon?</summary>
+    <p>
+      Pick the frame you want, exclude the rest, and download the single .ico. A 32px or 64px
+      source works well; the container includes the smaller sizes.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
+    <li><a href="/spritesheet-to-webp/">Spritesheet to WebP</a></li>
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

@@ -1,0 +1,92 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to JPEG - Convert Frames to JPG Online';
+const description =
+  'Export sprite sheet frames as JPEG images with a quality setting and a background color for transparency. Free, no upload.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to JPEG"
+  intro="Small, opaque frame files for previews, thumbnails, and places that only accept JPG."
+  format="jpeg-frames"
+  path="/spritesheet-to-jpeg/"
+>
+  <h2>How to convert a spritesheet to JPEG</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and set the grid.</li>
+    <li><strong>Choose JPEG frames</strong> as the output.</li>
+    <li>
+      <strong>Set quality and background.</strong> JPEG has no transparency, so transparent
+      pixels are composited onto the background color.
+    </li>
+    <li><strong>Download the ZIP</strong> with one JPG per frame.</li>
+  </ol>
+
+  <h2>JPEG is lossy</h2>
+  <p>
+    JPEG throws away detail to make files small. Around hard pixel-art edges that shows up as
+    ringing and muddy colors, especially at low quality. At 90% or higher the damage is small,
+    but it is never zero. Keep a PNG original for anything you intend to edit or archive.
+  </p>
+
+  <h2>Transparency becomes the background</h2>
+  <p>
+    A JPEG has three channels, not four. Every transparent pixel must become some color. The
+    Background option controls which: white by default, black or a matching page color often
+    looks better.
+  </p>
+
+  <h2>When to use JPEG</h2>
+  <ul>
+    <li>Quick previews and thumbnails.</li>
+    <li>Documents, emails, and forms that reject PNG.</li>
+    <li>Places where a smaller file matters more than perfect pixels.</li>
+  </ul>
+  <p>
+    Do not use it as a source format for pixel art, game engines, or anything that needs alpha.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Why is the transparent background white?</summary>
+    <p>
+      White is the default composite color. Change Background before exporting to match the
+      surface the image will sit on.
+    </p>
+  </details>
+
+  <details>
+    <summary>Is JPEG good for pixel art?</summary>
+    <p>
+      No. It blurs hard edges and shifts flat colors. PNG is the right default; use JPEG only
+      when something requires it.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does quality change the file size?</summary>
+    <p>
+      Yes. Higher quality keeps more detail and makes larger files. 85-95% is the usual sweet
+      spot for previews.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I export just one frame?</summary>
+    <p>
+      Yes. Exclude the other cells in the preview; when one remains, the button downloads a
+      single JPG.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
+    <li><a href="/spritesheet-to-webp/">Spritesheet to WebP</a></li>
+    <li><a href="/spritesheet-to-bmp/">Spritesheet to BMP</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

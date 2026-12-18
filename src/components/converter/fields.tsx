@@ -46,27 +46,58 @@ export function NumberField({
     if (next !== value) onChange(next);
   };
 
+  const current = draft.trim() !== '' && Number.isFinite(Number(draft)) ? Number(draft) : value;
+
+  const nudge = (direction: 1 | -1) => {
+    const next = Math.min(
+      max ?? Number.POSITIVE_INFINITY,
+      Math.max(min, current + direction * step),
+    );
+    setDraft(String(next));
+    onChange(next);
+  };
+
   return (
     <div className="field">
       <label htmlFor={id}>
         {label}
         {suffix ? <span className="field__suffix"> ({suffix})</span> : null}
       </label>
-      <input
-        id={id}
-        type="number"
-        inputMode="numeric"
-        value={draft}
-        min={min}
-        max={max}
-        step={step}
-        onChange={(event) => {
-          const raw = event.currentTarget.value;
-          setDraft(raw);
-          commit(raw);
-        }}
-        onBlur={settle}
-      />
+      <div className="number-control">
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          value={draft}
+          min={min}
+          max={max}
+          step={step}
+          onChange={(event) => {
+            const raw = event.currentTarget.value;
+            setDraft(raw);
+            commit(raw);
+          }}
+          onBlur={settle}
+        />
+        <div className="number-control__buttons">
+          <button
+            type="button"
+            aria-label={`Decrease ${label}`}
+            disabled={current <= min}
+            onClick={() => nudge(-1)}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label={`Increase ${label}`}
+            disabled={max !== undefined && current >= max}
+            onClick={() => nudge(1)}
+          >
+            +
+          </button>
+        </div>
+      </div>
       {hint ? <p className="field__hint">{hint}</p> : null}
     </div>
   );

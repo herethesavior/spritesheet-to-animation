@@ -1,0 +1,79 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to QOI - Fast Lossless Frame Export';
+const description =
+  'Convert sprite sheet frames to Quite OK Image files: lossless, fast to decode, and tiny to implement. Browser-only, no upload.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to QOI"
+  intro="Lossless frames in the format built for fast, dependency-free decoding."
+  format="qoi-frames"
+  path="/spritesheet-to-qoi/"
+>
+  <h2>How to convert a spritesheet to QOI</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and set the grid.</li>
+    <li><strong>Choose QOI frames</strong> as the output.</li>
+    <li><strong>Download the ZIP</strong> with one .qoi per frame.</li>
+  </ol>
+
+  <h2>What QOI is</h2>
+  <p>
+    Quite OK Image is a lossless RGBA format published in 2021 with a deliberately tiny
+    specification. A decoder fits in a few hundred lines, needs no external library, and runs
+    fast. The format uses a 64-entry color index plus simple run-length and delta opcodes.
+  </p>
+
+  <h2>When to use QOI</h2>
+  <ul>
+    <li>Game engines or tools where embedding a decoder should be trivial.</li>
+    <li>Asset pipelines that want lossless frames without a PNG dependency.</li>
+    <li>Fast loading on constrained hardware.</li>
+  </ul>
+
+  <h2>QOI vs PNG</h2>
+  <p>
+    QOI usually produces larger files than PNG because its compression is simpler. In exchange
+    it decodes faster and is far easier to implement. If size is the priority, use PNG; if
+    decode simplicity is, QOI makes sense.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Does QOI keep transparency?</summary>
+    <p>Yes. QOI is lossless RGBA, so the sheet's alpha survives.</p>
+  </details>
+
+  <details>
+    <summary>Is QOI smaller than PNG?</summary>
+    <p>
+      Usually not. PNG's DEFLATE compresses flat pixel art better. QOI trades some size for
+      speed and simplicity.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can browsers display QOI?</summary>
+    <p>
+      Not natively. It is an interchange format for tools and engines; convert to PNG or WebP
+      for the web.
+    </p>
+  </details>
+
+  <details>
+    <summary>Is the export lossless?</summary>
+    <p>Yes. The exact RGBA values are preserved.</p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
+    <li><a href="/spritesheet-to-tga/">Spritesheet to TGA</a></li>
+    <li><a href="/spritesheet-to-bmp/">Spritesheet to BMP</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

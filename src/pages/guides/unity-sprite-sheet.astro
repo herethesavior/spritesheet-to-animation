@@ -1,0 +1,111 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+---
+<GuidePage
+  title="How to Use a Sprite Sheet in Unity (Pixel Art Setup)"
+  description="Import a sprite sheet into Unity, slice it by grid, build an animation clip, and fix blurry pixel art with the right import settings."
+  heading="How to use a sprite sheet in Unity"
+  intro="Unity can slice a sheet itself - the part that usually goes wrong is the import settings. Here is the whole path from PNG to a crisp animation."
+  path="/guides/unity-sprite-sheet/"
+  updated="December 2026"
+>
+  <h2>Option 1: slice the sheet inside Unity</h2>
+  <ol>
+    <li>Drop the PNG into your <code>Assets</code> folder and select it.</li>
+    <li>
+      In the Inspector, set <strong>Texture Type</strong> to <em>Sprite (2D and UI)</em> and
+      <strong>Sprite Mode</strong> to <em>Multiple</em>. Apply.
+    </li>
+    <li>Open the <strong>Sprite Editor</strong>.</li>
+    <li>
+      Choose <em>Slice</em>, then <em>Grid By Cell Size</em>. Enter the frame width and height
+      in pixels. If the sheet has a border or gaps, use the Offset and Padding fields.
+    </li>
+    <li>Pick a pivot (Bottom or Center is usually right for characters), press <em>Slice</em>, then the Slice menu, and Apply.</li>
+  </ol>
+  <p>
+    Every cell becomes its own sprite asset with an index suffix, ready to drag into the
+    project.
+  </p>
+
+  <h2>Option 2: split the sheet first</h2>
+  <p>
+    Use the <a href="/spritesheet-splitter/">spritesheet splitter</a> when the sheet is packed
+    with margins, when you want predictable file names, or when you need the frames in another
+    format anyway. Import the resulting PNGs as separate sprites and skip the Sprite Editor.
+  </p>
+
+  <h2>Build the animation</h2>
+  <ol>
+    <li>Select the sliced sprites in the Project window.</li>
+    <li>Drag them into the Scene view or Hierarchy: Unity creates a GameObject with a Sprite Renderer.</li>
+    <li>Open <em>Window &gt; Animation &gt; Animation</em> and create a clip.</li>
+    <li>Key each frame by dragging sprites onto the timeline, or use the sprite animation workflow your Unity version provides.</li>
+    <li>Set the clip sample rate to match the frame rate you want, and preview it.</li>
+  </ol>
+
+  <h2>Pixel-perfect import settings</h2>
+  <ul>
+    <li><strong>Filter Mode: Point (no filter)</strong> - anything else blurs the art.</li>
+    <li><strong>Compression: None</strong> - compression artifacts are very visible on flat colors.</li>
+    <li><strong>Generate Mip Maps: off</strong> - mipmaps soften sprites at small sizes.</li>
+    <li><strong>Pixels Per Unit</strong> consistent across every sprite in the project.</li>
+    <li><strong>Wrap Mode: Clamp</strong>.</li>
+    <li>For a camera that respects pixels, use the 2D Pixel Perfect Camera (URP or the 2D package).</li>
+  </ul>
+
+  <h2>Common problems</h2>
+
+  <h3>The sprite looks blurry</h3>
+  <p>
+    Filter Mode or compression. Set both to Point and None, disable mipmaps, and check that
+    the sprite is not being scaled by a non-integer transform.
+  </p>
+
+  <h3>Frames are offset or cut off</h3>
+  <p>
+    The sheet has padding or a margin that the slice settings do not match. Enter the offset
+    and padding, or split the sheet first with the correct values.
+  </p>
+
+  <h3>The character jitters between frames</h3>
+  <p>
+    Inconsistent pivots, or frames trimmed to different sizes. Use one pivot for every slice and
+    keep frames untrimmed. The splitter exports full-size frames for this reason.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Does Unity support sprite sheets?</summary>
+    <p>
+      Yes. Import the image as a Multiple sprite and slice it by grid, by count, or
+      automatically.
+    </p>
+  </details>
+
+  <details>
+    <summary>What Pixels Per Unit should I use?</summary>
+    <p>
+      Pick one and stay consistent. A common choice is the tile or character size, for example
+      32 for 32-pixel art. It only has to match across assets.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I import an animated GIF into Unity?</summary>
+    <p>
+      Unity treats GIFs as static textures (the first frame). Convert the animation to frames or
+      a sprite sheet first - the <a href="/spritesheet-to-gif/">GIF page</a> covers the reverse
+      direction.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
+    <li><a href="/guides/spritesheet-frame-size/">Find the frame size</a></li>
+    <li><a href="/guides/godot-sprite-sheet/">Using a sprite sheet in Godot</a></li>
+  </ul>
+</GuidePage>

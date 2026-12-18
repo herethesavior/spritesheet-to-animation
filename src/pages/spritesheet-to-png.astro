@@ -1,0 +1,98 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to PNG - Extract Every Frame Losslessly';
+const description =
+  'Convert a sprite sheet to PNG frames with transparency preserved, packed in a ZIP. Free, browser-only, nothing uploaded.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to PNG"
+  intro="Export every cell as a lossless PNG with transparency intact, ready for an engine or an editor."
+  format="png-frames"
+  path="/spritesheet-to-png/"
+>
+  <h2>How to convert a spritesheet to PNG</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and set columns and rows.</li>
+    <li><strong>Add margins or spacing</strong> in Advanced if the frames are packed with gaps.</li>
+    <li><strong>Choose PNG frames</strong> as the output.</li>
+    <li><strong>Download the ZIP</strong> with one numbered PNG per frame.</li>
+  </ol>
+
+  <h2>Why PNG is the default</h2>
+  <ul>
+    <li><strong>Lossless.</strong> Pixels come out exactly as they went in.</li>
+    <li><strong>Full alpha.</strong> Soft edges and shadows survive.</li>
+    <li><strong>Universal.</strong> Every engine, editor, and browser reads it.</li>
+  </ul>
+  <p>
+    For pixel art, PNG is almost always the right intermediate format. Convert to GIF when you
+    need one shareable animation, or to WebP when file size matters more than exactness.
+  </p>
+
+  <h2>What you get</h2>
+  <ul>
+    <li>One PNG per selected cell, numbered in playback order.</li>
+    <li>Every frame at the original cell size, untrimmed, so alignment is preserved.</li>
+    <li>Transparent pixels stay transparent.</li>
+  </ul>
+
+  <h2>Getting a single frame</h2>
+  <p>
+    Click the frames you do not want in the sheet preview or the frame strip. When one frame
+    remains, the button changes to <em>Download 1 PNG</em> and gives you that file directly
+    instead of a ZIP.
+  </p>
+
+  <h2>PNG vs the other outputs</h2>
+  <table>
+    <thead><tr><th>Output</th><th>Use it for</th></tr></thead>
+    <tbody>
+      <tr><td>PNG frames</td><td>Editing, engines, archival, further processing</td></tr>
+      <tr><td>GIF</td><td>One looping animation to share</td></tr>
+      <tr><td>Aseprite</td><td>An editable timeline with tags</td></tr>
+      <tr><td>WebP frames</td><td>Smaller files with alpha</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Does the PNG keep transparency?</summary>
+    <p>Yes. PNG frames keep the sheet's alpha channel exactly.</p>
+  </details>
+
+  <details>
+    <summary>Are the frames trimmed to their content?</summary>
+    <p>
+      No. Every frame keeps the full cell size, which keeps sprites aligned with each other.
+      Trim them in an editor if you need tight bounds.
+    </p>
+  </details>
+
+  <details>
+    <summary>Is the PNG sequence animated?</summary>
+    <p>
+      No. It is a ZIP of still images. Use the GIF export for one animated file, or an APNG
+      tool later if you need animated PNG.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why is my ZIP missing the empty cells?</summary>
+    <p>
+      If "Skip empty cells" is on, fully transparent cells are dropped. Turn it off to keep
+      every cell in the sequence.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+    <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
+    <li><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></li>
+  </ul>
+</ToolPage>

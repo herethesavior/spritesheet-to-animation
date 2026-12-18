@@ -1,0 +1,76 @@
+name: Bug report
+description: Something broke, crashed, or exported a bad file.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For security issues, use the private advisory link instead of this form.
+  - type: input
+    id: page
+    attributes:
+      label: Page or URL
+      placeholder: https://... or local path
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: Export format
+      options:
+        - Not format-specific
+        - GIF
+        - Aseprite
+        - FLIC
+        - Pixly
+        - PNG frames
+        - WebP frames
+        - JPEG frames
+        - BMP frames
+        - TGA frames
+        - QOI frames
+        - PCX frames
+        - ICO
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the exact error text if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Upload ...
+        3. Choose ...
+        4. See ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Chrome 161 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample sheet
+      description: Drag in a sheet that reproduces it, if you can share it.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?

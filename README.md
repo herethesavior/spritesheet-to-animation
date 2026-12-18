@@ -1,29 +1,41 @@
 # Spritesheet to Animation
 
-Turn one sprite sheet into an animation, an editable sprite project, or a sequence of image files - in the browser, with no upload.
+Convert sprite sheets into **GIF, Aseprite, WebP, FLIC, Pixly, PNG, BMP, TGA, QOI, PCX, JPEG, and ICO** - entirely in the browser, with no upload.
 
-In development. The converter exports **animated GIF**, **Aseprite**, **FLIC**, **Pixly**, and frame sequences as **PNG, WebP, JPEG, BMP, TGA, QOI, PCX, ICO**.
+[![CI](https://github.com/herethesavior/spritesheet-to-animation/actions/workflows/ci.yml/badge.svg)](https://github.com/herethesavior/spritesheet-to-animation/actions/workflows/ci.yml)
+
+All 12 format families are implemented and tested. The site is not deployed yet; the Cloudflare Pages setup is documented below.
 
 ## Why
 
 Most "spritesheet to GIF" tools only do GIF. This one covers the whole output matrix:
 
-| Output | Kind | Status |
-| --- | --- | --- |
-| GIF | animated | ✅ |
-| Aseprite (`.ase`, `.aseprite`) | animation project | ✅ |
-| FLIC (`.flc`, `.fli`) | animated | ✅ |
-| Pixly (`.anim`) | animation project (ZIP with PNG sheet) | ✅ |
-| PNG | frame sequence | ✅ |
-| WebP | frame sequence | ✅ |
-| JPEG | frame sequence | ✅ |
-| BMP | frame sequence | ✅ |
-| TGA | frame sequence | ✅ |
-| QOI | frame sequence | ✅ |
-| PCX | frame sequence | ✅ |
-| ICO | multi-size icon | ✅ |
+| Output | Kind |
+| --- | --- |
+| GIF | animated |
+| Aseprite (`.ase`, `.aseprite`) | animation project with tags |
+| FLIC (`.flc`, `.fli`) | animated |
+| Pixly (`.anim`) | animation project (ZIP with PNG sheet) |
+| PNG | frame sequence |
+| WebP | frame sequence |
+| JPEG | frame sequence |
+| BMP | frame sequence |
+| TGA | frame sequence |
+| QOI | frame sequence |
+| PCX | frame sequence |
+| ICO | multi-size icon |
 
-Every conversion runs locally in a Web Worker. There is no backend, no account, and no upload endpoint.
+Every conversion runs locally in a Web Worker. There is no backend, no account, and no upload endpoint. Animated and project formats produce one file; still formats produce one file per frame inside a ZIP.
+
+## The converter
+
+- Upload, paste, or drag a sheet (PNG, JPG, WebP, GIF, BMP, AVIF).
+- Set columns and rows, with margins and spacing for packed sheets.
+- Preview the animation, click cells to include or exclude them, reorder by row or column.
+- Pick an output format and the options that format actually supports.
+- Export with progress and cancel.
+
+Input is capped at 8192 px per side and 16 megapixels so it stays stable in a browser tab.
 
 ## Development
 
@@ -45,38 +57,58 @@ Open http://localhost:4321.
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Browser tests (Playwright) |
 | `npm run check:links` | Verify internal links in the built site |
+| `npm run check:budget` | Enforce the JS/CSS size budget |
 | `npm run lint` | Biome lint + format check |
 
 ## Architecture
 
 ```text
 src/
-  lib/spritesheet/   grid math, slicing, frame model, scaling
-  lib/encoders/      GIF, PNG, ZIP, and the remaining format writers
+  lib/spritesheet/   grid math, slicing, scaling, tags, project prep
+  lib/encoders/      one writer per format
   lib/workers/       typed worker protocol + client
   workers/           the encoder worker
   components/        React converter island
-  pages/             Astro pages
+  pages/             Astro pages (tools, formats, guides)
   styles/            design tokens and global CSS
-tests/               unit tests and fixtures
+tests/               unit tests and independent decoders
 e2e/                 Playwright tests
+docs/formats.md      format matrix and manual release checklist
 ```
 
 The core is pure TypeScript with no DOM dependency, so every encoder is testable in Node and runs unchanged in a worker.
 
 ## Deployment
 
-The site is a static build, deployed on **Cloudflare Pages** from this GitHub repository.
+The site is a static build meant for **Cloudflare Pages**, from this GitHub repository.
 
-1. In the Cloudflare dashboard, create a Pages project and connect
-   `herethesavior/spritesheet-to-animation`.
-2. Framework preset: Astro (or none).
-3. Build command: `npm run build`
-4. Build output directory: `dist`
-5. Environment: set `NODE_VERSION` to `22` or newer.
+Dashboard path:
 
-When a custom domain is connected, update `site` in `astro.config.mjs` and the
-sitemap URL in `public/robots.txt`.
+1. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git.
+2. Choose `herethesavior/spritesheet-to-animation`.
+3. Framework preset: Astro (or none).
+4. Build command: `npm run build`
+5. Build output directory: `dist`
+6. Set `NODE_VERSION` to `22` or newer.
+
+CLI alternative:
+
+```sh
+npx wrangler login
+npx wrangler pages project create spritesheet-to-animation --production-branch main
+npm run build
+npx wrangler pages deploy dist --project-name spritesheet-to-animation
+```
+
+When a custom domain is connected, update `site` in `astro.config.mjs`. The sitemap and robots.txt follow it automatically.
+
+## Documentation
+
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Format support and verification](docs/formats.md)
 
 ## License
 

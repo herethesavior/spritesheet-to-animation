@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatBytes, triggerDownload } from '../../lib/browser/download';
 import { type LoadedSheet, loadSheetFile } from '../../lib/browser/image';
 import { isEmptyFrame, sliceSheet } from '../../lib/spritesheet/slice';
-import { DEFAULT_GRID, type GridSettings, type SpriteProject } from '../../lib/spritesheet/types';
+import { DEFAULT_GRID, type AnimationTag, type GridSettings, type SpriteProject } from '../../lib/spritesheet/types';
 import { encodeProject } from '../../lib/workers/client';
 import type { ExportFormat } from '../../lib/workers/protocol';
 import { AnimationPreview } from './AnimationPreview';
@@ -27,6 +27,10 @@ export default function Converter() {
   const [format, setFormat] = useState<ExportFormat>(DEFAULT_FORMAT);
   const [scale, setScale] = useState(1);
   const [loop, setLoop] = useState(true);
+  const [quality, setQuality] = useState(90);
+  const [background, setBackground] = useState('#ffffff');
+  const [flicVariant, setFlicVariant] = useState<'flc' | 'fli'>('flc');
+  const [rowTags, setRowTags] = useState('');
   const [excluded, setExcluded] = useState<ReadonlySet<number>>(() => new Set());
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -108,6 +112,23 @@ export default function Converter() {
     );
   }, [sliced, excluded, grid.skipEmpty]);
 
+  const geometry = sliced?.ok ? sliced.value.geometry : null;
+
+  const rowTagList = useMemo<AnimationTag[]>(() => {
+    if (format !== 'aseprite' || rowTags.trim() === '' || !geometry) return [];
+    if (grid.order !== 'row-major' || grid.skipEmpty || excluded.size > 0) return [];
+
+    const names = rowTags.split(',').map((name) => name.trim());
+    const tags: AnimationTag[] = [];
+    for (let row = 0; row < geometry.rows; row++) {
+      const from = row * geometry.columns;
+      const to = Math.min(from + geometry.columns - 1, visibleFrames.length - 1);
+      if (from > to) break;
+      tags.push({ name: names[row] || `row_${row + 1}`, from, to, direction: 'forward' });
+    }
+    return tags;
+  }, [format, rowTags, geometry, grid.order, grid.skipEmpty, excluded.size, visibleFrames.length]);
+
   const stripFrames = useMemo(() => {
     if (!sliced?.ok) return [];
     return grid.skipEmpty
@@ -121,9 +142,9 @@ export default function Converter() {
       width: sliced.value.geometry.frameWidth,
       height: sliced.value.geometry.frameHeight,
       frames: visibleFrames.map((frame, index) => ({ ...frame, index })),
-      tags: [],
+      tags: rowTagList,
     };
-  }, [sliced, visibleFrames]);
+  }, [sliced, visibleFrames, rowTagList]);
 
   const toggleFrame = useCallback((index: number) => {
     setExcluded((current) => {
@@ -138,9 +159,20 @@ export default function Converter() {
     if (!project) return;
     setExportState({ kind: 'encoding', progress: 0, label: 'Starting encoder…' });
     try {
-      const result = await encodeProject(format, project, { scale, loop }, (progress, label) => {
-        setExportState({ kind: 'encoding', progress, label });
-      });
+      const result = await encodeProject(
+        format,
+        project,
+        {
+          scale,
+          loop,
+          quality: quality / 100,
+          background: hexToRgb(background),
+          flicVariant,
+        },
+        (progress, label) => {
+          setExportState({ kind: 'encoding', progress, label });
+        },
+      );
       const blob = new Blob([result.data], { type: result.mimeType });
       const url = URL.createObjectURL(blob);
       if (lastUrlRef.current) URL.revokeObjectURL(lastUrlRef.current);
@@ -153,7 +185,7 @@ export default function Converter() {
         message: error instanceof Error ? error.message : 'Encoding failed.',
       });
     }
-  }, [project, format, scale, loop]);
+  }, [project, format, scale, loop, quality, background, flicVariant]);
 
   const onDrop = (event: DragEvent<HTMLElement>) => {
     event.preventDefault();
@@ -161,7 +193,6 @@ export default function Converter() {
     void loadFile(event.dataTransfer.files[0]);
   };
 
-  const geometry = sliced?.ok ? sliced.value.geometry : null;
   const activeFormat = getFormat(format);
   const frameCount = visibleFrames.length;
   const busy = exportState.kind === 'encoding';
@@ -304,6 +335,65 @@ export default function Converter() {
                   onChange={setScale}
                 />
               </div>
+
+              {activeFormat.hasQuality ? (
+                <NumberField
+                  label="Quality"
+                  suffix="%"
+                  value={quality}
+                  min={1}
+                  max={100}
+                  onChange={setQuality}
+                />
+              ) : null}
+
+              {activeFormat.needsBackground ? (
+                <div className="field">
+                  <label htmlFor="background-color">Background</label>
+                  <input
+                    id="background-color"
+                    type="color"
+                    value={background}
+                    onChange={(event) => setBackground(event.currentTarget.value)}
+                  />
+                  <p className="field__hint">
+                    Used for transparent pixels in formats without alpha.
+                  </p>
+                </div>
+              ) : null}
+
+              {format === 'flic' ? (
+                <div className="field">
+                  <label htmlFor="flic-variant">FLIC variant</label>
+                  <select
+                    id="flic-variant"
+                    value={flicVariant}
+                    onChange={(event) =>
+                      setFlicVariant(event.currentTarget.value as 'flc' | 'fli')
+                    }
+                  >
+                    <option value="flc">FLC - any size (.flc)</option>
+                    <option value="fli">FLI - 320×200 (.fli)</option>
+                  </select>
+                  <p className="field__hint">FLI centers smaller frames on a 320×200 canvas.</p>
+                </div>
+              ) : null}
+
+              {format === 'aseprite' ? (
+                <div className="field">
+                  <label htmlFor="row-tags">Row tag names</label>
+                  <input
+                    id="row-tags"
+                    type="text"
+                    value={rowTags}
+                    onChange={(event) => setRowTags(event.currentTarget.value)}
+                    placeholder="idle, walk, jump"
+                  />
+                  <p className="field__hint">
+                    One tag per row, comma separated. Leave blank for none.
+                  </p>
+                </div>
+              ) : null}
 
               <details className="advanced">
                 <summary>Advanced</summary>
@@ -464,4 +554,11 @@ function SpriteMark() {
       <rect x="23" y="23" width="12" height="12" rx="1.5" fill="currentColor" />
     </svg>
   );
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!match) return [255, 255, 255];
+  const value = Number.parseInt(match[1], 16);
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 }

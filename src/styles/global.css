@@ -372,6 +372,8 @@ p {
 }
 
 .field input[type="number"],
+.field input[type="text"],
+.field input[type="color"],
 .field select {
   width: 100%;
   min-height: 42px;
@@ -382,7 +384,13 @@ p {
   transition: border-color 120ms ease;
 }
 
+.field input[type="color"] {
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
 .field input[type="number"]:hover,
+.field input[type="text"]:hover,
 .field select:hover {
   border-color: #bfb5a6;
 }

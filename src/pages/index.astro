@@ -2,23 +2,23 @@
 import Converter from '../components/converter/Converter';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const title = 'Spritesheet to Animation Converter - GIF, PNG & More';
+const title = 'Spritesheet to Animation Converter - GIF, Aseprite, PNG';
 const description =
-  'Turn a sprite sheet into an animated GIF or a ZIP of PNG frames. Free, fast, no upload, no sign-up. Aseprite, WebP, and more formats on the way.';
+  'Convert a sprite sheet to GIF, Aseprite, WebP, FLIC, PNG, BMP, TGA, QOI, PCX, JPEG, ICO, or Pixly - free, fast, and without uploading your art.';
 
 const formats = [
-  { ext: '.gif', name: 'Animated GIF', note: 'One looping file', ready: true },
-  { ext: '.png', name: 'PNG frames', note: 'Lossless, in a ZIP', ready: true },
-  { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers', ready: false },
-  { ext: '.webp', name: 'WebP', note: 'Still or animated', ready: false },
-  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap', ready: false },
-  { ext: '.tga', name: 'TGA', note: 'Game pipelines', ready: false },
-  { ext: '.qoi', name: 'QOI', note: 'Fast lossless', ready: false },
-  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic', ready: false },
-  { ext: '.ico', name: 'ICO', note: 'Multi-size icon', ready: false },
-  { ext: '.jpg', name: 'JPEG', note: 'Small still frames', ready: false },
-  { ext: '.flc', name: 'FLIC', note: 'Retro animation', ready: false },
-  { ext: '.anim', name: 'Pixly', note: 'Android project', ready: false },
+  { ext: '.gif', name: 'Animated GIF', note: 'One looping file' },
+  { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers' },
+  { ext: '.flc', name: 'FLIC', note: 'Retro animation' },
+  { ext: '.anim', name: 'Pixly', note: 'Android project' },
+  { ext: '.png', name: 'PNG frames', note: 'Lossless, in a ZIP' },
+  { ext: '.webp', name: 'WebP', note: 'Modern, with alpha' },
+  { ext: '.jpg', name: 'JPEG', note: 'Small still frames' },
+  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap' },
+  { ext: '.tga', name: 'TGA', note: 'Game pipelines' },
+  { ext: '.qoi', name: 'QOI', note: 'Fast lossless' },
+  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic' },
+  { ext: '.ico', name: 'ICO', note: 'Multi-size icon' },
 ];
 
 const jsonLd = {
@@ -31,7 +31,15 @@ const jsonLd = {
   browserRequirements: 'Requires JavaScript',
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   description,
-  featureList: ['Spritesheet to GIF', 'Spritesheet to PNG frames'],
+  featureList: [
+    'Spritesheet to GIF',
+    'Spritesheet to Aseprite',
+    'Spritesheet to WebP',
+    'Spritesheet to FLIC',
+    'Spritesheet to PNG frames',
+    'Spritesheet to BMP, TGA, QOI, PCX, JPEG and ICO',
+    'Spritesheet to Pixly .anim',
+  ],
 };
 ---
 
@@ -41,8 +49,8 @@ const jsonLd = {
       <p class="hero__eyebrow">Free · Browser-only · Open source</p>
       <h1>Spritesheet to <em>Animation</em></h1>
       <p class="hero__lead">
-        Turn one sprite sheet into a looping GIF or a folder of lossless PNG frames.
-        Pixel-perfect, private, and fast - right in your browser.
+        Turn one sprite sheet into a looping GIF, an editable Aseprite project, or a folder
+        of frame images - 12 formats, pixel-perfect, in your browser.
       </p>
       <div class="hero__badges">
         <span class="badge">No upload</span>
@@ -58,8 +66,8 @@ const jsonLd = {
       <div class="section__head">
         <h2>One sheet, every format</h2>
         <p class="section__lead">
-          Start with GIF or a PNG sequence. Aseprite projects, WebP, BMP, TGA, QOI, PCX,
-          ICO, JPEG, FLIC, and Pixly animations are being added in verified batches.
+          GIF, Aseprite, FLIC, Pixly, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO.
+          Animated formats come out as one file; still formats come out as a ZIP of frames.
         </p>
       </div>
       <div class="format-grid">
@@ -69,7 +77,7 @@ const jsonLd = {
               <span class="format-card__ext">{format.ext}</span>
               <span>
                 <strong>{format.name}</strong>
-                <em>{format.ready ? format.note : `${format.note} · soon`}</em>
+                <em>{format.note}</em>
               </span>
             </div>
           ))
@@ -134,10 +142,19 @@ const jsonLd = {
           </p>
         </details>
         <details>
-          <summary>Which formats can I export right now?</summary>
+          <summary>Which formats can I export?</summary>
           <p>
-            Animated GIF and a ZIP of PNG frames. Aseprite, WebP, BMP, TGA, QOI, PCX, ICO,
-            JPEG, FLIC, and Pixly exports are in progress.
+            Animated: GIF, Aseprite (.aseprite), FLIC (.flc or .fli), Pixly (.anim), and
+            WebP frames. Still frames: PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO. Multi-file
+            outputs are packed into one ZIP.
+          </p>
+        </details>
+        <details>
+          <summary>Can I convert a spritesheet to Aseprite?</summary>
+          <p>
+            Yes. The Aseprite export creates an editable project with one frame per cell, the
+            original grid as the document grid, and optional row-based animation tags such as
+            idle, walk, and jump.
           </p>
         </details>
         <details>

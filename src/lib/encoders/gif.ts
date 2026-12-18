@@ -1,6 +1,7 @@
-import { applyPalette, GIFEncoder, quantize } from 'gifenc';
+import { applyPalette, GIFEncoder } from 'gifenc';
 import { scaleFrame } from '../spritesheet/transform';
-import type { Frame, SpriteProject } from '../spritesheet/types';
+import type { SpriteProject } from '../spritesheet/types';
+import { buildSharedPalette } from './palette';
 import { assertFrames, type EncodedFile, type ProgressFn } from './types';
 
 export interface GifOptions {
@@ -10,48 +11,6 @@ export interface GifOptions {
   maxColors?: number;
   loop?: boolean;
   onProgress?: ProgressFn;
-}
-
-/** Pixels sampled when building the shared palette. Keeps memory bounded. */
-const MAX_PALETTE_SAMPLES = 1_500_000;
-
-/**
- * Build one palette for every frame. A shared palette avoids the color
- * flicker you get when each frame quantizes independently.
- */
-function buildSharedPalette(frames: Frame[], maxColors: number): number[][] {
-  const totalPixels = frames.reduce((sum, frame) => sum + frame.width * frame.height, 0);
-  const step = Math.max(1, Math.ceil(totalPixels / MAX_PALETTE_SAMPLES));
-
-  if (step === 1) {
-    const all = new Uint8ClampedArray(totalPixels * 4);
-    let offset = 0;
-    for (const frame of frames) {
-      all.set(frame.data, offset);
-      offset += frame.data.length;
-    }
-    return quantize(all, maxColors, { format: 'rgba4444', oneBitAlpha: true });
-  }
-
-  const sampled = new Uint8ClampedArray(Math.ceil(totalPixels / step) * 4);
-  let destination = 0;
-  let seen = 0;
-  for (const frame of frames) {
-    for (let pixel = 0; pixel < frame.data.length; pixel += 4) {
-      if (seen % step === 0) {
-        sampled[destination++] = frame.data[pixel];
-        sampled[destination++] = frame.data[pixel + 1];
-        sampled[destination++] = frame.data[pixel + 2];
-        sampled[destination++] = frame.data[pixel + 3];
-      }
-      seen++;
-    }
-  }
-
-  return quantize(sampled.subarray(0, destination), maxColors, {
-    format: 'rgba4444',
-    oneBitAlpha: true,
-  });
 }
 
 /**
@@ -68,7 +27,7 @@ export function encodeGif(project: SpriteProject, options: GifOptions = {}): Enc
   const width = frames[0].width;
   const height = frames[0].height;
 
-  const palette = buildSharedPalette(frames, maxColors);
+  const palette = buildSharedPalette(frames, { maxColors });
   const transparentIndex = palette.findIndex((color) => color.length > 3 && color[3] === 0);
   const hasTransparency = transparentIndex >= 0;
 

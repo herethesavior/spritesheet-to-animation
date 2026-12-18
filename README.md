@@ -2,26 +2,26 @@
 
 Turn one sprite sheet into an animation, an editable sprite project, or a sequence of image files - in the browser, with no upload.
 
-In development. The converter currently exports **animated GIF** and **ZIP of PNG frames**; the remaining formats are being added in verified batches.
+In development. The converter exports **animated GIF**, **Aseprite**, **FLIC**, **Pixly**, and frame sequences as **PNG, WebP, JPEG, BMP, TGA, QOI, PCX, ICO**.
 
 ## Why
 
-Most "spritesheet to GIF" tools only do GIF. This one is built to cover the whole output matrix:
+Most "spritesheet to GIF" tools only do GIF. This one covers the whole output matrix:
 
 | Output | Kind | Status |
 | --- | --- | --- |
 | GIF | animated | ✅ |
+| Aseprite (`.ase`, `.aseprite`) | animation project | ✅ |
+| FLIC (`.flc`, `.fli`) | animated | ✅ |
+| Pixly (`.anim`) | animation project (ZIP with PNG sheet) | ✅ |
 | PNG | frame sequence | ✅ |
-| Aseprite (`.ase`, `.aseprite`) | animation project | planned |
-| WebP | still / animated | planned |
-| BMP | frame sequence | planned |
-| TGA | frame sequence | planned |
-| QOI | frame sequence | planned |
-| PCX | frame sequence | planned |
-| ICO | multi-size icon | planned |
-| JPEG | frame sequence | planned |
-| FLIC (`.flc`, `.fli`) | animated | planned |
-| Pixly (`.anim`) | animation project | planned |
+| WebP | frame sequence | ✅ |
+| JPEG | frame sequence | ✅ |
+| BMP | frame sequence | ✅ |
+| TGA | frame sequence | ✅ |
+| QOI | frame sequence | ✅ |
+| PCX | frame sequence | ✅ |
+| ICO | multi-size icon | ✅ |
 
 Every conversion runs locally in a Web Worker. There is no backend, no account, and no upload endpoint.
 

@@ -1,13 +1,31 @@
 import type { SpriteProject } from '../spritesheet/types';
 
-/** Formats the worker can currently produce. */
-export type ExportFormat = 'gif' | 'png-frames';
+/** Every output the worker can produce. */
+export type ExportFormat =
+  | 'gif'
+  | 'aseprite'
+  | 'flic'
+  | 'pixly'
+  | 'png-frames'
+  | 'webp-frames'
+  | 'jpeg-frames'
+  | 'bmp-frames'
+  | 'tga-frames'
+  | 'qoi-frames'
+  | 'pcx-frames'
+  | 'ico';
 
 export interface EncodeOptions {
   /** Integer nearest-neighbor scale. */
   scale: number;
   /** GIF loop flag. */
   loop: boolean;
+  /** 0-1, for JPEG and lossy WebP. */
+  quality: number;
+  /** For formats without alpha (JPEG, PCX, FLIC). */
+  background: [number, number, number];
+  /** FLIC variant: general FLC or classic 320x200 FLI. */
+  flicVariant: 'flc' | 'fli';
 }
 
 export interface EncodeRequest {

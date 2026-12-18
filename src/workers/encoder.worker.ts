@@ -1,7 +1,18 @@
+import { encodeAseprite } from '../lib/encoders/aseprite';
+import { encodeBmp } from '../lib/encoders/bmp';
+import { encodeWithCanvas } from '../lib/encoders/canvas';
+import { encodeFlic } from '../lib/encoders/flic';
 import { encodeGif } from '../lib/encoders/gif';
+import { encodeIco } from '../lib/encoders/ico';
+import { encodePcx } from '../lib/encoders/pcx';
+import { encodePixlyFiles } from '../lib/encoders/pixly';
 import { encodePngFrames } from '../lib/encoders/png';
+import { encodeQoi } from '../lib/encoders/qoi';
+import { encodeTga } from '../lib/encoders/tga';
+import type { EncodedFile } from '../lib/encoders/types';
 import { zipFiles } from '../lib/encoders/zip';
 import { scaleFrame } from '../lib/spritesheet/transform';
+import type { SpriteProject } from '../lib/spritesheet/types';
 import type { EncodeRequest, EncodeResponse } from '../lib/workers/protocol';
 
 const scope = self as unknown as {
@@ -25,31 +36,139 @@ function sendDone(base: { id: number; name: string; mimeType: string }, data: Ui
   );
 }
 
-scope.onmessage = (event) => {
+function sendProgress(id: number, progress: number, label?: string): void {
+  scope.postMessage({ id, kind: 'progress', progress, label });
+}
+
+/** One file stays as-is; several are packed into a ZIP. */
+function bundle(files: EncodedFile[], zipName: string): EncodedFile {
+  return files.length === 1 ? files[0] : zipFiles(files, { name: zipName });
+}
+
+function renumber(project: SpriteProject, frames: SpriteProject['frames']): SpriteProject {
+  return { ...project, frames: frames.map((frame, index) => ({ ...frame, index })) };
+}
+
+scope.onmessage = async (event) => {
   const { id, format, project, options } = event.data;
 
   try {
-    if (format === 'gif') {
-      const file = encodeGif(project, {
-        scale: options.scale,
-        loop: options.loop,
-        onProgress: (progress, label) =>
-          scope.postMessage({ id, kind: 'progress', progress, label }),
-      });
-      sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
-      return;
-    }
+    const scaled = renumber(
+      project,
+      project.frames.map((frame) => scaleFrame(frame, options.scale)),
+    );
 
-    if (format === 'png-frames') {
-      const frames = encodePngFrames(
-        project.frames.map((frame) => scaleFrame(frame, options.scale)),
-      );
-      const zip = zipFiles(frames, { name: 'frames.zip' });
-      sendDone({ id, name: zip.name, mimeType: zip.mimeType }, zip.data);
-      return;
-    }
+    switch (format) {
+      case 'gif': {
+        const file = encodeGif(scaled, {
+          loop: options.loop,
+          onProgress: (progress, label) => sendProgress(id, progress, label),
+        });
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
 
-    scope.postMessage({ id, kind: 'error', message: `Unknown export format: ${String(format)}` });
+      case 'aseprite': {
+        const file = encodeAseprite(scaled);
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'flic': {
+        const file = encodeFlic(scaled, {
+          variant: options.flicVariant,
+          background: options.background,
+        });
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'pixly': {
+        const file = encodePixlyFiles(scaled);
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'png-frames': {
+        const file = bundle(encodePngFrames(scaled.frames), 'png-frames.zip');
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'bmp-frames': {
+        const file = bundle(
+          scaled.frames.map((frame) => encodeBmp(frame)),
+          'bmp-frames.zip',
+        );
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'tga-frames': {
+        const file = bundle(
+          scaled.frames.map((frame) => encodeTga(frame)),
+          'tga-frames.zip',
+        );
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'qoi-frames': {
+        const file = bundle(
+          scaled.frames.map((frame) => encodeQoi(frame)),
+          'qoi-frames.zip',
+        );
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'pcx-frames': {
+        const file = bundle(
+          scaled.frames.map((frame) => encodePcx(frame, { background: options.background })),
+          'pcx-frames.zip',
+        );
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'ico': {
+        const file = bundle(
+          scaled.frames.map((frame) => encodeIco(frame)),
+          'ico-frames.zip',
+        );
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'webp-frames':
+      case 'jpeg-frames': {
+        const mimeType = format === 'webp-frames' ? 'image/webp' : 'image/jpeg';
+        const files: EncodedFile[] = [];
+        for (let index = 0; index < scaled.frames.length; index++) {
+          files.push(
+            await encodeWithCanvas(scaled.frames[index], mimeType, {
+              quality: options.quality,
+              background: options.background,
+            }),
+          );
+          sendProgress(
+            id,
+            (index + 1) / scaled.frames.length,
+            `Encoding frame ${index + 1} of ${scaled.frames.length}`,
+          );
+        }
+        const file = bundle(files, `${format}.zip`);
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      default:
+        scope.postMessage({
+          id,
+          kind: 'error',
+          message: `Unknown export format: ${String(format)}`,
+        });
+    }
   } catch (error) {
     scope.postMessage({
       id,

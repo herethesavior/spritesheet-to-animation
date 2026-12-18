@@ -1,37 +1,194 @@
-import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { expect, type Page, test } from '@playwright/test';
+import { unzipSync } from 'fflate';
 
-test('loads a sample sheet and downloads a GIF', async ({ page }) => {
+async function openSample(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+  await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
+  await expect(page.getByText('8 frames', { exact: false })).toBeVisible();
+}
+
+async function download(page: Page, button: RegExp): Promise<{ name: string; data: Buffer }> {
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: button }).click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  if (!path) throw new Error('Download has no path');
+  return { name: download.suggestedFilename(), data: readFileSync(path) };
+}
+
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
+
+function startsWith(data: Uint8Array, bytes: number[], offset = 0): boolean {
+  return bytes.every((byte, index) => data[offset + index] === byte);
+}
+
+function entries(data: Buffer): Record<string, Uint8Array> {
+  return unzipSync(data);
+}
+
+test('home page renders without runtime errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
   await page.goto('/');
   await page.locator('[data-hydrated="true"]').waitFor();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Spritesheet to Animation');
   await page.screenshot({ path: 'test-results/home.png', fullPage: true });
-
-  await page.getByRole('button', { name: 'Try a sample sheet' }).click();
-  await expect(page.getByRole('heading', { name: 'Export' })).toBeVisible();
-  await expect(page.getByText('8 frames', { exact: false })).toBeVisible();
-  await page.screenshot({ path: 'test-results/workspace.png', fullPage: true });
-
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: /Download GIF/ }).click();
-  const download = await downloadPromise;
-
-  expect(download.suggestedFilename()).toBe('animation.gif');
-  expect(await download.path()).toBeTruthy();
   expect(errors).toEqual([]);
 });
 
-test('exports a ZIP of PNG frames', async ({ page }) => {
-  await page.goto('/');
-  await page.locator('[data-hydrated="true"]').waitFor();
-  await page.getByRole('button', { name: 'Try a sample sheet' }).click();
-  await page.getByLabel('Format').selectOption('png-frames');
-
-  const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: /Download 8 PNGs/ }).click();
-  const download = await downloadPromise;
-
-  expect(download.suggestedFilename()).toBe('frames.zip');
-  expect(await download.path()).toBeTruthy();
+test('workspace screenshot', async ({ page }) => {
+  await openSample(page);
+  await page.screenshot({ path: 'test-results/workspace.png', fullPage: true });
 });
+
+const cases: {
+  id: string;
+  button: RegExp;
+  filename: RegExp;
+  verify: (data: Buffer) => void;
+}[] = [
+  {
+    id: 'gif',
+    button: /Download GIF/,
+    filename: /^animation\.gif$/,
+    verify: (data) => expect(startsWith(data, [0x47, 0x49, 0x46, 0x38, 0x39, 0x61])).toBe(true),
+  },
+  {
+    id: 'aseprite',
+    button: /Download \.aseprite/,
+    filename: /^animation\.aseprite$/,
+    verify: (data) => expect(startsWith(data, [0xe0, 0xa5], 4)).toBe(true),
+  },
+  {
+    id: 'flic',
+    button: /Download FLIC/,
+    filename: /^animation\.flc$/,
+    verify: (data) => expect(startsWith(data, [0x12, 0xaf], 4)).toBe(true),
+  },
+  {
+    id: 'pixly',
+    button: /Download \.anim/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files).sort()).toEqual(['animation.anim', 'animation.png']);
+      const xml = new TextDecoder().decode(files['animation.anim']);
+      expect(xml).toContain('<PixlyAnimation version="1.5">');
+      expect(startsWith(files['animation.png'], PNG_MAGIC)).toBe(true);
+    },
+  },
+  {
+    id: 'png-frames',
+    button: /Download 8 PNGs/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files)).toHaveLength(8);
+      for (const file of Object.values(files)) expect(startsWith(file, PNG_MAGIC)).toBe(true);
+    },
+  },
+  {
+    id: 'webp-frames',
+    button: /Download 8 WebPs/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files)).toHaveLength(8);
+      for (const file of Object.values(files)) {
+        expect(new TextDecoder().decode(file.subarray(0, 4))).toBe('RIFF');
+        expect(new TextDecoder().decode(file.subarray(8, 12))).toBe('WEBP');
+      }
+    },
+  },
+  {
+    id: 'jpeg-frames',
+    button: /Download 8 JPGs/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files)).toHaveLength(8);
+      for (const file of Object.values(files)) {
+        expect(file[0]).toBe(0xff);
+        expect(file[1]).toBe(0xd8);
+      }
+    },
+  },
+  {
+    id: 'bmp-frames',
+    button: /Download 8 BMPs/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files)).toHaveLength(8);
+      for (const file of Object.values(files)) {
+        expect(new TextDecoder().decode(file.subarray(0, 2))).toBe('BM');
+      }
+    },
+  },
+  {
+    id: 'tga-frames',
+    button: /Download 8 TGAs/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files)).toHaveLength(8);
+      for (const file of Object.values(files)) {
+        expect(file[2]).toBe(2); // uncompressed true-color
+        expect(file[16]).toBe(32); // BGRA
+      }
+    },
+  },
+  {
+    id: 'qoi-frames',
+    button: /Download 8 QOIs/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files)).toHaveLength(8);
+      for (const file of Object.values(files)) {
+        expect(new TextDecoder().decode(file.subarray(0, 4))).toBe('qoif');
+      }
+    },
+  },
+  {
+    id: 'pcx-frames',
+    button: /Download 8 PCXs/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files)).toHaveLength(8);
+      for (const file of Object.values(files)) {
+        expect(file[0]).toBe(0x0a); // PCX manufacturer
+        expect(file[file.length - 769]).toBe(0x0c); // palette marker
+      }
+    },
+  },
+  {
+    id: 'ico',
+    button: /Download 8 ICOs/,
+    filename: /\.zip$/,
+    verify: (data) => {
+      const files = entries(data);
+      expect(Object.keys(files)).toHaveLength(8);
+      for (const file of Object.values(files)) {
+        expect(startsWith(file, [0x00, 0x00, 0x01, 0x00])).toBe(true);
+      }
+    },
+  },
+];
+
+for (const testCase of cases) {
+  test(`exports ${testCase.id}`, async ({ page }) => {
+    await openSample(page);
+    await page.getByLabel('Format').selectOption(testCase.id);
+    const result = await download(page, testCase.button);
+
+    expect(result.name).toMatch(testCase.filename);
+    expect(result.data.length).toBeGreaterThan(0);
+    testCase.verify(result.data);
+  });
+}

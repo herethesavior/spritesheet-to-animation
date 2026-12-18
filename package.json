@@ -29,6 +29,9 @@
     "check:links": "node scripts/check-links.mjs",
     "check:budget": "node scripts/check-budget.mjs",
     "audit:seo": "node scripts/audit-seo.mjs",
+    "audit:live": "node scripts/audit-live.mjs",
+    "generate:assets": "node scripts/generate-assets.mjs",
+    "generate:og": "node scripts/generate-og.mjs",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write ."

@@ -16,6 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   JSON-LD, word count, duplicates, and sitemap coverage on the built site.
 - Automatic Cloudflare Pages deploy job in CI, gated on the
   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+- Dark mode with a persisted toggle, system-preference default, and a no-flash
+  head script.
+- Per-format landing pages for all twelve format families.
+- Four new guides (Unity, Godot, GIF optimization, pixel-art scaling) and the
+  Aseprite guide retargeted to animation tags.
+- `llms.txt`, a web app manifest, and `npm run audit:live` for crawling the
+  deployed site.
+- Edge-case tests for 1x1 and fully transparent frames.
+- A redesigned 1200x630 social preview rendered from the browser engine, with
+  `og:image` dimensions and alt text.
 
 ### Fixed
 
@@ -28,6 +38,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Corrected format capability claims (WebP is a still-frame export, ICO and
   Pixly carry alpha in their PNG payloads).
 - Guides hub and privacy page content expanded for clarity.
+- Mobile number fields now have stepper buttons, since browsers hide the
+  native spinners on touch devices.
+- The select chevron is inset from the input border and theme-aware.
+- The old Aseprite guide URL redirects to the retargeted tags guide.
+- The SEO audit now flags missing spaces around inline elements.
 
 ## [0.1.0] - 2026-12-19
 

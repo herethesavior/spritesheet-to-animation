@@ -2,3 +2,7 @@
 # default. Google Search Console verification expects the file itself to
 # answer 200 at the exact .html URL, so rewrite it.
 /google215ab8f5d7e62e8a.html /google215ab8f5d7e62e8a 200
+
+# The old Aseprite guide was retargeted to avoid overlapping with the
+# /spritesheet-to-aseprite/ converter page.
+/guides/spritesheet-to-aseprite/ /guides/aseprite-animation-tags/ 301

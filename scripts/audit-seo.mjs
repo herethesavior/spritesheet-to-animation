@@ -41,6 +41,31 @@ function visibleText(html) {
     .trim();
 }
 
+/**
+ * Astro collapses whitespace between text and inline elements when they sit on
+ * different lines, which renders as "onGitHubunder". Flag those joins.
+ */
+function findSpacingIssues(html) {
+  const patterns = [
+    /([A-Za-z0-9.,;:!?])<(a|code|em|strong)[ >]/g,
+    /<\/(a|code|em|strong)>([A-Za-z])/g,
+  ];
+  const issues = new Set();
+
+  for (const pattern of patterns) {
+    for (const match of html.matchAll(pattern)) {
+      const snippet = html
+        .slice(Math.max(0, match.index - 25), match.index + 45)
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      issues.add(snippet);
+    }
+  }
+
+  return [...issues];
+}
+
 function pagePath(file) {
   const path = `/${relative(dist, file).split(sep).join('/')}`;
   if (path === '/index.html') return '/';
@@ -71,6 +96,7 @@ const pages = files.map((file) => {
     robots: first(html, /<meta name="robots" content="([^"]*)"/),
     jsonLd: (html.match(/application\/ld\+json/g) || []).length,
     words: text.split(/\s+/).filter(Boolean).length,
+    spacing: findSpacingIssues(html),
   };
 });
 
@@ -123,6 +149,9 @@ for (const page of pages) {
     failures.push(`${page.path}: duplicate title (${sameTitle.join(', ')})`);
   if (sameDescription.length > 1)
     failures.push(`${page.path}: duplicate description (${sameDescription.join(', ')})`);
+  for (const issue of page.spacing) {
+    failures.push(`${page.path}: missing space near "${issue}"`);
+  }
 
   if (page.canonical) {
     const canonicalPath = new URL(page.canonical).pathname;

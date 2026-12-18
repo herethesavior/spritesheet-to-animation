@@ -8,7 +8,7 @@ async function openSample(page: Page): Promise<void> {
   await page.goto('/');
   await page.locator('[data-hydrated="true"]').waitFor();
   await page.getByRole('button', { name: 'Try a sample sheet' }).click();
-  await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
   await expect(page.getByText('8 frames', { exact: false })).toBeVisible();
 }
 
@@ -112,7 +112,7 @@ test('animation preview keeps the frame aspect ratio', async ({ page }) => {
     buffer: PNG.sync.write(png),
   });
 
-  await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
   await page.getByLabel('Columns', { exact: true }).fill('1');
   await page.getByLabel('Rows', { exact: true }).fill('4');
 
@@ -153,7 +153,9 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     expect(await overflow()).toBeLessThanOrEqual(1);
 
     await page.getByRole('button', { name: 'Try a sample sheet' }).click();
-    await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Export', exact: true, level: 2 }),
+    ).toBeVisible();
     const remaining = await overflow();
     expect(remaining, JSON.stringify(await offenders())).toBeLessThanOrEqual(1);
   });
@@ -182,7 +184,9 @@ for (const [path, format] of formatPages) {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
     await page.getByRole('button', { name: 'Try a sample sheet' }).click();
-    await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Export', exact: true, level: 2 }),
+    ).toBeVisible();
     await expect(page.getByLabel('Format')).toHaveValue(format);
   });
 }

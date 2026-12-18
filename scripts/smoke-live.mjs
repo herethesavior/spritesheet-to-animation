@@ -16,6 +16,14 @@ try {
   await page.getByRole('heading', { name: 'Export', level: 2 }).waitFor();
   await page.getByText('8 frames', { exact: false }).waitFor();
 
+  // The deployed build must let a number field be cleared and retyped.
+  const columns = page.getByLabel('Columns');
+  await columns.fill('');
+  if ((await columns.inputValue()) !== '') {
+    throw new Error('Number field did not clear');
+  }
+  await columns.fill('4');
+
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /Download GIF/ }).click();
   const download = await downloadPromise;

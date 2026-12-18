@@ -92,9 +92,7 @@ export function encodeFlic(project: SpriteProject, options: FlicOptions = {}): E
   const variant = options.variant ?? 'flc';
   const background = options.background ?? [255, 255, 255];
   const frames =
-    variant === 'fli'
-      ? project.frames.map((frame) => padToFli(frame, background))
-      : project.frames;
+    variant === 'fli' ? project.frames.map((frame) => padToFli(frame, background)) : project.frames;
   const width = frames[0].width;
   const height = frames[0].height;
   const flattened = frames.map((frame) => flattenFrame(frame, background));
@@ -111,8 +109,7 @@ export function encodeFlic(project: SpriteProject, options: FlicOptions = {}): E
   writer.u16(height);
   writer.u16(8); // depth
   writer.u16(3); // flags
-  const averageDuration =
-    frames.reduce((sum, frame) => sum + frame.durationMs, 0) / frames.length;
+  const averageDuration = frames.reduce((sum, frame) => sum + frame.durationMs, 0) / frames.length;
   writer.u32(
     variant === 'fli'
       ? Math.max(1, Math.round((averageDuration * 70) / 1000)) // jiffies

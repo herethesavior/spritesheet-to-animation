@@ -1,0 +1,176 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to GIF Converter - Free & No Upload';
+const description =
+  'Convert a sprite sheet to a looping animated GIF in your browser. Set rows, columns, speed and transparency. Free, no sign-up, nothing uploaded.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to GIF"
+  intro="Turn a grid of sprite frames into one looping GIF. Adjust the grid, preview the timing, and download - all on your device."
+  format="gif"
+  path="/spritesheet-to-gif/"
+>
+  <h2>How to convert a spritesheet to GIF</h2>
+  <ol>
+    <li>
+      <strong>Drop your sheet.</strong> PNG, JPG, WebP, GIF, or BMP. It is decoded in the tab
+      and never uploaded.
+    </li>
+    <li>
+      <strong>Match the grid.</strong> Set columns and rows until each cell holds one frame.
+      If the sheet has a border or gaps between frames, open <em>Advanced</em> and add
+      margins and spacing.
+    </li>
+    <li>
+      <strong>Check the order and speed.</strong> Frames play left to right, then the next
+      row. 8-12 fps suits most pixel-art loops; effects often look better at 15-24.
+    </li>
+    <li>
+      <strong>Download the GIF.</strong> Transparent pixels stay transparent, and the file
+      loops forever.
+    </li>
+  </ol>
+
+  <h2>GIF settings that actually matter</h2>
+
+  <h3>Speed</h3>
+  <p>
+    GIF stores delays in hundredths of a second, so speeds like 12 fps cannot be stored
+    exactly. The converter carries the rounding error from frame to frame, which keeps the
+    total loop length correct instead of drifting faster or slower.
+  </p>
+
+  <h3>Color and transparency</h3>
+  <p>
+    A GIF has at most 256 colors and one-bit transparency: a pixel is either fully visible or
+    fully invisible. This tool builds one shared palette for every frame, which avoids the
+    color flicker you get when each frame is quantized separately. Pixel art usually fits in
+    256 colors; painted art with gradients may lose some shades.
+  </p>
+
+  <h3>Scale</h3>
+  <p>
+    A 32x32 sprite is a speck on a modern screen. Scale by a whole number (2x, 3x, 4x) with
+    nearest-neighbor sampling so each pixel becomes a clean square. Fractional scaling makes
+    pixel art blurry and uneven.
+  </p>
+
+  <h3>Frame order</h3>
+  <p>
+    Row-major is the default: left to right, then down. Vertical strips and column-packed
+    sheets can switch to column-major in Advanced.
+  </p>
+
+  <h2>GIF vs the alternatives</h2>
+  <table>
+    <thead>
+      <tr><th>Format</th><th>Best for</th><th>Trade-off</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>GIF</td>
+        <td>Sharing anywhere, chat, READMEs, social</td>
+        <td>256 colors, hard transparency</td>
+      </tr>
+      <tr>
+        <td>PNG frames</td>
+        <td>Editing, game engines, further processing</td>
+        <td>Not one animation file</td>
+      </tr>
+      <tr>
+        <td>WebP frames</td>
+        <td>Smaller files with full alpha</td>
+        <td>One file per frame here</td>
+      </tr>
+      <tr>
+        <td>Aseprite</td>
+        <td>Editing the animation with tags and layers</td>
+        <td>A project file, not a shareable image</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Common problems</h2>
+
+  <h3>The GIF plays too fast or too slow</h3>
+  <p>
+    The sheet itself has no timing information; the speed is whatever you choose. If the
+    animation came from a game, check its animation FPS. For a walk cycle, 8-12 fps is a good
+    starting point.
+  </p>
+
+  <h3>Colors flicker or shift between frames</h3>
+  <p>
+    This happens when each frame gets its own palette. Here every frame shares one palette, so
+    colors stay stable. If a shade still shifts, the sheet has more than 256 unique colors and
+    the palette is merging nearby ones.
+  </p>
+
+  <h3>Transparent edges look jagged</h3>
+  <p>
+    GIF transparency is all-or-nothing. Soft anti-aliased edges must become either solid or
+    invisible. For clean pixel art the result is exact; for glow effects it will be harsh. Use
+    WebP frames or a solid background color if you need smooth edges.
+  </p>
+
+  <h3>Only part of the animation appears</h3>
+  <p>
+    Check the grid overlay: a wrong row count clips the last frames, and a cell you clicked is
+    excluded. The frame count under the export button tells you how many frames will play.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>How do I make a GIF from a spritesheet for free?</summary>
+    <p>
+      Drop the sheet above, set the columns and rows, choose a speed, and press Download GIF.
+      There is no account, payment, or watermark.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I convert an FNF spritesheet to GIF?</summary>
+    <p>
+      Yes, if you have the PNG. Friday Night Funkin sheets usually ship as PNG + XML; open the
+      XML to read the frame width and height, then enter those values in the grid controls.
+      This converter does not read XML atlases yet.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does the GIF keep transparency?</summary>
+    <p>
+      Yes, for fully transparent pixels. Semi-transparent pixels are thresholded because GIF
+      only supports one-bit alpha.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I convert just one row of a sheet?</summary>
+    <p>
+      Set the grid so one row is selected (for example 8 columns x 1 row), or click cells to
+      exclude them. The preview shows the remaining sequence.
+    </p>
+  </details>
+
+  <details>
+    <summary>Is there a file size limit?</summary>
+    <p>
+      Sheets up to 8192 px on a side and 64 megapixels are accepted. Very large frames and
+      high scale factors produce large GIFs, so scale down if the file gets unwieldy.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/spritesheet-to-webp/">Spritesheet to WebP</a></li>
+    <li><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

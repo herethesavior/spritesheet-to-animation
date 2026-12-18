@@ -1,0 +1,145 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet Splitter - Extract Frames as PNG, WebP & More';
+const description =
+  'Split a sprite sheet into individual frames. Set columns, rows, margins and spacing, preview the animation, and download PNG, WebP, BMP, TGA, QOI, PCX, ICO and more.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet Splitter"
+  intro="Cut a sheet into individual frames, preview the animation, and download the sequence as PNG, WebP, BMP, TGA, QOI, PCX, ICO, or one animated file."
+  format="png-frames"
+  path="/spritesheet-splitter/"
+>
+  <h2>How to split a spritesheet into frames</h2>
+  <ol>
+    <li><strong>Drop the sheet.</strong> PNG, JPG, WebP, GIF, or BMP.</li>
+    <li>
+      <strong>Set the grid.</strong> Enter columns and rows, or work out the cell size from
+      the sheet dimensions. If frames have a border or gaps, add margins and spacing.
+    </li>
+    <li>
+      <strong>Check the overlay.</strong> Every cell should contain exactly one frame. Click a
+      cell to leave it out; click again to bring it back.
+    </li>
+    <li>
+      <strong>Pick an output.</strong> PNG for lossless frames, WebP for smaller files, or an
+      animated format such as GIF if you want one file.
+    </li>
+    <li><strong>Download.</strong> Multi-file exports arrive as a ZIP.</li>
+  </ol>
+
+  <h2>How to work out the frame size</h2>
+  <p>
+    For a sheet with no margins or spacing, each frame is simply:
+  </p>
+  <pre><code>frameWidth  = sheetWidth  / columns
+frameHeight = sheetHeight / rows</code></pre>
+  <p>
+    With a margin around the sheet and a gap between cells:
+  </p>
+  <pre><code>frameWidth  = (sheetWidth  - left - right  - gapX * (columns - 1)) / columns
+frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code></pre>
+  <p>
+    If the numbers do not divide evenly, the leftover pixels are reported under the preview.
+    Common frame sizes are 16, 24, 32, 48, 64, 96, 128, and 256 px.
+  </p>
+
+  <h2>Output formats</h2>
+  <table>
+    <thead>
+      <tr><th>Format</th><th>Use it when</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>PNG</td><td>You need lossless pixels or an engine import</td><td>ZIP of one file per frame</td></tr>
+      <tr><td>WebP</td><td>You want smaller files with alpha</td><td>Lossy by default; PNG is safer for exact pixel art</td></tr>
+      <tr><td>JPEG</td><td>You need small opaque previews</td><td>No transparency</td></tr>
+      <tr><td>BMP / TGA</td><td>An old pipeline wants uncompressed images</td><td>Large files</td></tr>
+      <tr><td>QOI</td><td>You want fast lossless frames</td><td>Small, simple decoder</td></tr>
+      <tr><td>PCX</td><td>A DOS-era tool needs 8-bit indexed images</td><td>256-color palette, no alpha</td></tr>
+      <tr><td>ICO</td><td>You need an app or favicon icon</td><td>Multi-size 16-256 px</td></tr>
+      <tr><td>GIF / Aseprite / FLIC / Pixly</td><td>You want one animation or project file</td><td>See the format pages</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Using the frames in a game engine</h2>
+
+  <h3>Unity</h3>
+  <p>
+    Import the sheet, set Sprite Mode to <em>Multiple</em>, open the Sprite Editor, and use
+    Slice &gt; Grid by Cell Size with the frame size. If you already split the frames, import
+    them as separate sprites instead.
+  </p>
+
+  <h3>Godot 4</h3>
+  <p>
+    Create an <code>AnimatedSprite2D</code>, open the SpriteFrames panel, and use
+    <em>Add frames from sprite sheet</em>. Set the horizontal and vertical frame counts to
+    match the grid.
+  </p>
+
+  <h3>GameMaker</h3>
+  <p>
+    Import the individual PNGs as frames of one sprite, or bring the strip into the sprite
+    editor and set the frame size there. The ZIP export keeps the frames numbered in order.
+  </p>
+
+  <h3>Scratch</h3>
+  <p>
+    Each Scratch costume is one image. Upload the exported PNGs as costumes and they play in
+    order.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>How do I split a spritesheet into individual images?</summary>
+    <p>
+      Drop it above, set columns and rows so each cell is one sprite, then download the frames.
+      PNG is the safest default because it is lossless and keeps transparency.
+    </p>
+  </details>
+
+  <details>
+    <summary>What if my spritesheet has padding or gaps?</summary>
+    <p>
+      Open Advanced and enter the margin on each side plus the horizontal and vertical spacing.
+      The grid overlay updates so you can confirm each cell fits before downloading.
+    </p>
+  </details>
+
+  <details>
+    <summary>How do I know the frame width and height?</summary>
+    <p>
+      Divide the sheet size by the number of columns and rows. If the sheet came with a JSON or
+      XML atlas, the frame size is usually in the metadata. A sprite editor such as Aseprite
+      also shows the grid when you import the sheet.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I split an animated GIF into a spritesheet?</summary>
+    <p>
+      Not yet. This tool starts from a sheet image. If you upload a GIF, only its first frame is
+      read.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I get a JSON atlas with the frames?</summary>
+    <p>
+      Not in this version. The ZIP contains the frames only. Atlas export is on the roadmap.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+    <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
+    <li><a href="/spritesheet-to-webp/">Spritesheet to WebP</a></li>
+    <li><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

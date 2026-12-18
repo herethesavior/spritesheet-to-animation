@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Privacy - Spritesheet to Animation';
+const description =
+  'Your sprite sheets never leave your browser. No uploads, no accounts, no cloud storage.';
+---
+<BaseLayout title={title} description={description}>
+  <article class="guide-page">
+    <header class="container guide-page__header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Privacy</span>
+      </nav>
+      <h1>Privacy</h1>
+      <p class="hero__lead">Short version: your art stays on your device.</p>
+      <p class="meta">Effective December 19, 2026</p>
+    </header>
+
+    <div class="container prose">
+      <h2>Your files</h2>
+      <p>
+        Sprite sheets are decoded, sliced, and encoded in your browser tab. They are never
+        uploaded to a server, stored in a database, or shared with a third party. Closing the
+        tab discards them.
+      </p>
+
+      <h2>Accounts</h2>
+      <p>There are none. No sign-up, no email, no profile.</p>
+
+      <h2>Cookies and analytics</h2>
+      <p>
+        This site does not set advertising or tracking cookies. If privacy-friendly analytics
+        are enabled in the future, they will report aggregate page views without cookies or
+        cross-site tracking.
+      </p>
+
+      <h2>Hosting</h2>
+      <p>
+        The site is served by Cloudflare Pages. Like any web host, Cloudflare processes standard
+        request data (IP address, user agent, requested URL) to deliver the site and protect it
+        from abuse. That data is not linked to your sprite files, which never reach the server.
+      </p>
+
+      <h2>Downloads</h2>
+      <p>
+        Exported files are generated in memory and saved by your browser. Nothing is retained
+        by this site.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Privacy questions or concerns can be raised in the
+        <a href="https://github.com/herethesavior/spritesheet-to-animation/issues" rel="noopener">GitHub issue tracker</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

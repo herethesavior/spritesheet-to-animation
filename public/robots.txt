@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://spritesheet-to-animation.pages.dev/sitemap-index.xml

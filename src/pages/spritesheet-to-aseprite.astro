@@ -1,0 +1,114 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to Aseprite - Convert Frames & Tags Free';
+const description =
+  'Convert a sprite sheet into an editable Aseprite project with one frame per cell, the original grid, and row-based animation tags. Free and in your browser.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to Aseprite"
+  intro="Rebuild a sprite sheet as an editable Aseprite timeline: frames, durations, grid, and optional tags for each animation row."
+  format="aseprite"
+  path="/spritesheet-to-aseprite/"
+>
+  <h2>How to convert a spritesheet to Aseprite</h2>
+  <ol>
+    <li>
+      <strong>Drop the sheet.</strong> The converter reads the pixel grid directly in your
+      browser.
+    </li>
+    <li>
+      <strong>Set columns and rows.</strong> Each cell becomes one frame, in reading order.
+      Use margins and spacing if the sheet has padding.
+    </li>
+    <li>
+      <strong>Set the frame speed.</strong> Aseprite stores a duration per frame in
+      milliseconds, so 12 fps becomes about 83 ms per frame.
+    </li>
+    <li>
+      <strong>Name your rows (optional).</strong> Type <code>idle, walk, jump</code> and each
+      row becomes an animation tag in the exported file.
+    </li>
+    <li>
+      <strong>Download and open.</strong> Double-click the <code>.aseprite</code> file in
+      Aseprite or LibreSprite.
+    </li>
+  </ol>
+
+  <h2>What the exported Aseprite file contains</h2>
+  <ul>
+    <li>One RGBA image layer named <em>Frames</em>.</li>
+    <li>One frame per selected cell, with the chosen duration.</li>
+    <li>The document grid set to the frame size, matching the source sheet.</li>
+    <li>Optional animation tags spanning each row, with forward playback.</li>
+  </ul>
+  <p>
+    A spritesheet is a flattened image, so the original layers cannot be recovered. What you
+    get is an editable timeline, which is usually what you want when the source is a sheet.
+  </p>
+
+  <h2>Animation tags, explained</h2>
+  <p>
+    Aseprite tags mark a range of frames as one animation. They are how you tell the timeline
+    that frames 0-3 are idle and 4-9 are a walk cycle, and they are what many game exporters
+    read when generating JSON or a sheet with animation metadata.
+  </p>
+  <p>
+    The row-tag field creates one tag per row, in order, using the names you provide. Missing
+    names fall back to <code>row_1</code>, <code>row_2</code>, and so on. Tags are only
+    generated for row-major order with no excluded or skipped frames, because a tag has to
+    map cleanly to a contiguous frame range.
+  </p>
+
+  <h2>Aseprite import vs this converter</h2>
+  <p>
+    Aseprite's own <em>File &gt; Import Sprite Sheet</em> also cuts a sheet into frames. This
+    tool is useful when you are already in a browser, want the grid and row tags set in one
+    step, or want to batch the same conversion across many sheets. For full control of frame
+    rectangles and padding, Aseprite's importer is still the native tool.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Can Aseprite open a spritesheet directly?</summary>
+    <p>
+      Yes, through <em>File &gt; Import Sprite Sheet</em>. It asks for the frame width, height,
+      offset, and padding. This converter does the same job and also writes row tags.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does this preserve layers from the original sheet?</summary>
+    <p>
+      No. A PNG spritesheet has no layer information. The export is a single layer with many
+      frames, which can then be edited or split as you like.
+    </p>
+  </details>
+
+  <details>
+    <summary>Will the tags survive if I edit the file in Aseprite?</summary>
+    <p>
+      Yes. Tags are stored in the file and behave like tags you create by hand. Renaming,
+      reordering, or changing the loop direction is done in Aseprite's timeline.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does it export .ase or .aseprite?</summary>
+    <p>
+      Both extensions are the same format. The download is named <code>animation.aseprite</code>;
+      rename it to <code>.ase</code> if a tool expects that.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/guides/spritesheet-to-aseprite/">Guide: spritesheet to Aseprite</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

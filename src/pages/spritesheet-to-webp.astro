@@ -1,0 +1,91 @@
+---
+import ToolPage from '../layouts/ToolPage.astro';
+
+const title = 'Spritesheet to WebP Converter - Frames with Alpha';
+const description =
+  'Convert a sprite sheet to WebP images, one file per frame, with alpha and quality control. Free, browser-only, nothing uploaded.';
+---
+<ToolPage
+  title={title}
+  description={description}
+  heading="Spritesheet to WebP"
+  intro="Export every sprite frame as a WebP image with transparency and a quality setting you control."
+  format="webp-frames"
+  path="/spritesheet-to-webp/"
+>
+  <h2>How to convert a spritesheet to WebP</h2>
+  <ol>
+    <li><strong>Drop the sheet</strong> and set the grid until each cell is one frame.</li>
+    <li><strong>Choose WebP</strong> as the output format.</li>
+    <li><strong>Set quality</strong> if you want smaller files. 90% is a good default.</li>
+    <li><strong>Download the ZIP</strong> with one WebP per frame.</li>
+  </ol>
+
+  <h2>WebP vs PNG vs GIF</h2>
+  <table>
+    <thead>
+      <tr><th>Format</th><th>Alpha</th><th>Size</th><th>Best for</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>WebP</td><td>Full 8-bit</td><td>Small for photos and smooth art</td><td>Web assets with transparency</td></tr>
+      <tr><td>PNG</td><td>Full 8-bit</td><td>Larger, lossless</td><td>Pixel-exact art and engine imports</td></tr>
+      <tr><td>GIF</td><td>1-bit</td><td>Large for its quality</td><td>Sharing one looping animation</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Animated WebP</h2>
+  <p>
+    WebP can hold an animation, but this converter currently exports a sequence of still WebP
+    files, not one animated WebP. If you need a single animated file today, use the GIF export.
+    Animated WebP is planned.
+  </p>
+
+  <h2>Pixel-art tips</h2>
+  <ul>
+    <li>WebP is lossy by default through the browser encoder. For exact pixel colors, PNG is the safer choice.</li>
+    <li>Scale by whole numbers before exporting if the art needs to be larger; nearest-neighbor keeps edges crisp.</li>
+    <li>Transparency is preserved, so the frames drop straight onto any background.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Does this make an animated WebP?</summary>
+    <p>
+      Not yet. It exports one still WebP per frame inside a ZIP. GIF is the animated option in
+      this version.
+    </p>
+  </details>
+
+  <details>
+    <summary>Is WebP always smaller than PNG?</summary>
+    <p>
+      No. WebP usually wins on photos and smooth gradients, but flat pixel art can compress
+      better as PNG, especially losslessly. Compare both exports for your own art.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does WebP keep transparency?</summary>
+    <p>
+      Yes, both lossy and lossless WebP support alpha. The exported frames keep the sheet's
+      transparent pixels.
+    </p>
+  </details>
+
+  <details>
+    <summary>Which browsers can open WebP?</summary>
+    <p>
+      Every current major browser supports WebP, and most operating systems preview it
+      natively.
+    </p>
+  </details>
+
+  <h2>Related</h2>
+  <ul class="related">
+    <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/guides/gif-vs-webp/">Guide: GIF vs WebP</a></li>
+    <li><a href="/formats/">All supported formats</a></li>
+  </ul>
+</ToolPage>

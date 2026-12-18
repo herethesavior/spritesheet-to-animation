@@ -1,6 +1,7 @@
 // @ts-check
 
 import react from '@astrojs/react';
+import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
@@ -8,7 +9,7 @@ export default defineConfig({
   // Replace with the custom domain once it is chosen.
   site: 'https://spritesheet-to-animation.pages.dev',
   output: 'static',
-  integrations: [react()],
+  integrations: [react(), sitemap()],
   build: {
     inlineStylesheets: 'auto',
   },

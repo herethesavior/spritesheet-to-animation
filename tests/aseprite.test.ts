@@ -50,8 +50,8 @@ describe('encodeAseprite', () => {
   });
 
   it('rejects an empty project', () => {
-    expect(() =>
-      encodeAseprite({ width: 2, height: 2, frames: [], tags: [] }),
-    ).toThrow(/No frames/);
+    expect(() => encodeAseprite({ width: 2, height: 2, frames: [], tags: [] })).toThrow(
+      /No frames/,
+    );
   });
 });

@@ -6,7 +6,7 @@ import Header from '../components/Header.astro';
 interface Props {
   title: string;
   description: string;
-  jsonLd?: Record<string, unknown> | null;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[] | null;
 }
 
 const { title, description, jsonLd = null } = Astro.props;

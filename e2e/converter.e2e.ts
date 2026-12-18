@@ -45,6 +45,25 @@ test('workspace screenshot', async ({ page }) => {
   await page.screenshot({ path: 'test-results/workspace.png', fullPage: true });
 });
 
+test('content pages screenshot', async ({ page }) => {
+  await page.goto('/spritesheet-to-gif/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({
+    path: 'test-results/tool-page.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
+
+  await page.goto('/guides/how-to-split-a-spritesheet/');
+  await page.waitForTimeout(150);
+  await page.screenshot({
+    path: 'test-results/guide.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
+});
+
 const cases: {
   id: string;
   button: RegExp;

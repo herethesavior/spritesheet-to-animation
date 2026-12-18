@@ -1,0 +1,127 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+---
+<GuidePage
+  title="How to Split a Spritesheet into Frames (Free Tool)"
+  description="Split a sprite sheet into individual frames: set the grid, margins and spacing, check the preview, and export PNG, WebP, BMP, TGA or animated GIF."
+  heading="How to split a spritesheet into frames"
+  intro="A spritesheet is one image holding many frames. Splitting it is the first step before editing, re-timing, or importing the art into an engine."
+  path="/guides/how-to-split-a-spritesheet/"
+  updated="December 2026"
+>
+  <p>
+    Every spritesheet is a rectangle of pixels cut into a grid. The only things that can go
+    wrong are the grid, the gaps between cells, and the order of the frames. This guide covers
+    all three, plus what to do with the frames once you have them.
+  </p>
+
+  <h2>1. Identify the grid</h2>
+  <p>
+    Count the frames across and down, or measure one cell. If the sheet is 256 px wide with
+    32 px sprites, that is 8 columns. If it is 4 rows tall at the same cell size, that is 4
+    rows. The full animation is usually read left to right, then the next row.
+  </p>
+  <p>
+    A quick sanity check: <code>columns × frameWidth</code> should equal the sheet width (plus
+    any margins). If it does not, the cell size or the column count is wrong.
+  </p>
+
+  <h2>2. Account for margins and spacing</h2>
+  <p>
+    Packed sheets often have a border and a gap between sprites. Both are part of the image,
+    not part of any frame. Enter them separately:
+  </p>
+  <pre><code>left/right/top/bottom = the outer border
+spacingX / spacingY   = the gap between neighbouring cells</code></pre>
+  <p>
+    Without those values, every frame is slightly offset and the animation jitters. The grid
+    overlay in the converter is the fastest way to confirm the fit.
+  </p>
+
+  <h2>3. Decide the frame order</h2>
+  <p>
+    Row-major (left to right, then down) is the norm for animation sheets. Column-major
+    appears in vertical strips and some texture atlases. If your animation plays in the wrong
+    order, this is the setting to change.
+  </p>
+
+  <h2>4. Choose an output</h2>
+  <ul>
+    <li><strong>PNG frames</strong> for editing, archiving, or importing into an engine.</li>
+    <li><strong>GIF</strong> for a quick shareable preview of the animation.</li>
+    <li><strong>Aseprite</strong> if you want to keep editing the timeline with tags.</li>
+    <li><strong>WebP</strong> when you want smaller files with alpha.</li>
+  </ul>
+  <p>
+    The <a href="/spritesheet-splitter/">spritesheet splitter</a> covers the frame formats,
+    and the <a href="/spritesheet-to-gif/">GIF converter</a> covers the animated one.
+  </p>
+
+  <h2>Common problems</h2>
+
+  <h3>Frames are cut off at the bottom or right</h3>
+  <p>
+    The sheet has a margin or spacing that is not accounted for, or the row/column count is
+    one too high. Check the remainder shown under the preview: leftover pixels on the right or
+    bottom usually mean the grid is slightly off.
+  </p>
+
+  <h3>Some frames are empty</h3>
+  <p>
+    A grid cell with no artwork is usually a partially filled last row. Exclude those cells, or
+    turn on "skip empty cells". Keep in mind that a deliberately blank frame (a blink, an
+    explosion gap) would also be skipped.
+  </p>
+
+  <h3>The animation order is scrambled</h3>
+  <p>
+    Switch between row-major and column-major. Some packs also store rows right-to-left or
+    bottom-up, in which case you can reverse the frames after export.
+  </p>
+
+  <h2>What to do with the frames</h2>
+  <p>
+    Individual frames are easy to edit, repack, or feed to an engine. Common next steps:
+  </p>
+  <ul>
+    <li>Import them as an animation in Aseprite or Godot.</li>
+    <li>Zip them for an asset pipeline or a client.</li>
+    <li>Re-export them as a GIF for a devlog or README.</li>
+    <li>Generate a JSON atlas (on the roadmap).</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>How do I split a spritesheet into individual images for free?</summary>
+    <p>
+      Open the <a href="/spritesheet-splitter/">spritesheet splitter</a>, drop the sheet, set
+      columns and rows, and download the frames as a ZIP. Everything runs in the browser.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I split a spritesheet with uneven frames?</summary>
+    <p>
+      A regular grid assumes equal cells. For tightly packed sprites of different sizes, you
+      need auto-detection by transparent gaps or an atlas JSON - neither is in this version
+      yet.
+    </p>
+  </details>
+
+  <details>
+    <summary>What is the best frame size?</summary>
+    <p>
+      Whatever the art uses: 16, 32, 64, and 128 px are the most common. See
+      <a href="/guides/spritesheet-frame-size/">finding the frame size</a> for the math.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does splitting reduce quality?</summary>
+    <p>
+      No. Frames are copied pixel for pixel. PNG output is lossless; JPEG and WebP are the only
+      lossy options.
+    </p>
+  </details>
+</GuidePage>

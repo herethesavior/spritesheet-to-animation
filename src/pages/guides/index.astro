@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const title = 'Sprite Sheet Guides - Splitting, Aseprite, Formats & Frame Size';
+const description =
+  'Practical guides for working with sprite sheets: splitting frames, importing into Aseprite, choosing GIF or WebP, and finding the right frame size.';
+const guides = [
+  {
+    href: '/guides/how-to-split-a-spritesheet/',
+    title: 'How to split a spritesheet',
+    description: 'Cut a sheet into frames by grid, margins, and spacing - and know what to do with the output.',
+    tag: 'Workflow',
+  },
+  {
+    href: '/guides/spritesheet-to-aseprite/',
+    title: 'Spritesheet to Aseprite',
+    description: 'Rebuild a sheet as an editable timeline with frames, durations, and row tags.',
+    tag: 'Aseprite',
+  },
+  {
+    href: '/guides/spritesheet-frame-size/',
+    title: 'Find the frame size',
+    description: 'Work out cell width and height from the sheet, the grid, or an atlas file.',
+    tag: 'Math',
+  },
+  {
+    href: '/guides/gif-vs-webp/',
+    title: 'GIF vs WebP',
+    description: 'Which animation and image format to use for sharing, engines, and pixel art.',
+    tag: 'Formats',
+  },
+];
+---
+<BaseLayout title={title} description={description}>
+  <section class="section" style="padding-top: 24px">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Guides</span>
+      </nav>
+      <h1 class="page-title">Sprite sheet guides</h1>
+      <p class="hero__lead">
+        Short, practical guides for splitting sheets, moving frames between tools, and picking
+        the right format.
+      </p>
+
+      <div class="guide-list">
+        {
+          guides.map((guide) => (
+            <article class="guide-card">
+              <span class="meta">{guide.tag}</span>
+              <h2><a href={guide.href}>{guide.title}</a></h2>
+              <p>{guide.description}</p>
+              <a class="link-button" href={guide.href}>Read the guide</a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

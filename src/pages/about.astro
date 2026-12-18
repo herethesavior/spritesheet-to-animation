@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'About Spritesheet to Animation';
+const description =
+  'A free, browser-only spritesheet converter for GIF, Aseprite, WebP, FLIC, Pixly, PNG, BMP, TGA, QOI, PCX, JPEG, and ICO - with no uploads and no accounts.';
+---
+<BaseLayout title={title} description={description}>
+  <article class="guide-page">
+    <header class="container guide-page__header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>About</span>
+      </nav>
+      <h1>About</h1>
+      <p class="hero__lead">
+        A small, focused tool for turning sprite sheets into the formats people actually need.
+      </p>
+    </header>
+
+    <div class="container prose">
+      <h2>What this is</h2>
+      <p>
+        Spritesheet to Animation cuts a sprite sheet into frames and exports them as an
+        animation, a sprite project, or a sequence of images. It covers animated GIF, Aseprite
+        projects, FLIC, Pixly animations, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO.
+      </p>
+
+      <h2>Why it exists</h2>
+      <p>
+        Most spritesheet converters do one thing: sheet to GIF. Artists often need the frames
+        themselves, an editable Aseprite timeline, or a legacy format that an old tool still
+        requires. Doing all of that in one place, without an account or an upload, is the
+        point.
+      </p>
+
+      <h2>Privacy</h2>
+      <p>
+        Every conversion runs in your browser, in a Web Worker. Your files are never sent to a
+        server. There are no accounts, no cloud storage, and no ads at launch.
+      </p>
+
+      <h2>How it is built</h2>
+      <p>
+        Astro for the static pages, a React island for the converter, and a pure TypeScript
+        encoder core. Heavy encoding runs off the main thread. The encoders are written from
+        public format specifications and verified with independent decoders in the test suite.
+      </p>
+
+      <h2>Who made it</h2>
+      <p>
+        Built by Ryan, a developer who makes tools for pixel artists and game developers. The
+        source is open on
+        <a href="https://github.com/herethesavior/spritesheet-to-animation" rel="noopener">GitHub</a>
+        under the MIT license.
+      </p>
+
+      <h2>Support</h2>
+      <p>
+        Found a bug or need a format? Open an issue on GitHub. Requests that come with a
+        sample file are much easier to fix.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

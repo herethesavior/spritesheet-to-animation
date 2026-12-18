@@ -1,0 +1,184 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Supported Formats - GIF, Aseprite, WebP, FLIC, PNG & More';
+const description =
+  'Every spritesheet export format this converter supports: animated GIF, Aseprite, FLIC, Pixly, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO.';
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL('/formats/', site);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical.href,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', site).href },
+      { '@type': 'ListItem', position: 2, name: 'Formats', item: canonical.href },
+    ],
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <article class="guide-page">
+    <header class="container guide-page__header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Formats</span>
+      </nav>
+      <h1>Supported spritesheet formats</h1>
+      <p class="hero__lead">
+        One converter, twelve format families. Animated and project formats produce a single
+        file; still-image formats produce one file per frame inside a ZIP.
+      </p>
+    </header>
+
+    <div class="container prose">
+      <h2>The short version</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Format</th>
+            <th>Extension</th>
+            <th>You get</th>
+            <th>Animation</th>
+            <th>Alpha</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>GIF</td><td>.gif</td><td>One animated file</td><td>Yes</td><td>1-bit</td></tr>
+          <tr><td>Aseprite</td><td>.ase, .aseprite</td><td>Editable project</td><td>Yes + tags</td><td>Full</td></tr>
+          <tr><td>FLIC</td><td>.flc, .fli</td><td>One animated file</td><td>Yes</td><td>None</td></tr>
+          <tr><td>Pixly</td><td>.anim + .png</td><td>Project ZIP</td><td>Yes</td><td>None</td></tr>
+          <tr><td>PNG</td><td>.png</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
+          <tr><td>WebP</td><td>.webp</td><td>Frame sequence ZIP</td><td>No (yet)</td><td>Full</td></tr>
+          <tr><td>JPEG</td><td>.jpg, .jpeg</td><td>Frame sequence ZIP</td><td>No</td><td>None</td></tr>
+          <tr><td>BMP</td><td>.bmp</td><td>Frame sequence ZIP</td><td>No</td><td>32-bit kept</td></tr>
+          <tr><td>TGA</td><td>.tga</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
+          <tr><td>QOI</td><td>.qoi</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
+          <tr><td>PCX</td><td>.pcx</td><td>Frame sequence ZIP</td><td>No</td><td>None</td></tr>
+          <tr><td>ICO</td><td>.ico</td><td>Multi-size icon</td><td>No</td><td>1-bit</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Animated and project formats</h2>
+
+      <h3>GIF (.gif)</h3>
+      <p>
+        The universal option: one looping file that plays in chat, browsers, READMEs, and
+        social posts. Limited to 256 colors and one-bit transparency. A shared palette across
+        frames prevents flicker. <a href="/spritesheet-to-gif/">Open the GIF converter</a>.
+      </p>
+
+      <h3>Aseprite (.ase, .aseprite)</h3>
+      <p>
+        An editable project rather than a flat image: one frame per cell, per-frame durations,
+        the source grid, and optional row tags such as idle, walk, and jump. Both extensions are
+        the same format. <a href="/spritesheet-to-aseprite/">Open the Aseprite converter</a>.
+      </p>
+
+      <h3>FLIC (.flc, .fli)</h3>
+      <p>
+        A 1990s Autodesk animation format still used by retro players and emulators. It is
+        8-bit indexed, so colors are quantized to a 256-color palette and transparency is
+        flattened onto a background. FLC supports any size; classic FLI is fixed at 320x200,
+        so smaller frames are centered on that canvas.
+      </p>
+
+      <h3>Pixly (.anim)</h3>
+      <p>
+        The Android pixel-art app stores animations as an XML manifest plus a companion PNG
+        sheet. The export is a ZIP containing both files, including the format's legacy
+        <code>totalCollumns</code> spelling. Pixly is no longer actively developed, so this is
+        best-effort.
+      </p>
+
+      <h2>Frame image formats</h2>
+
+      <h3>PNG (.png)</h3>
+      <p>
+        Lossless with full alpha and the safest default for pixel art. The export is a ZIP with
+        one PNG per frame, numbered in playback order.
+        <a href="/spritesheet-splitter/">Open the splitter</a>.
+      </p>
+
+      <h3>WebP (.webp)</h3>
+      <p>
+        Modern compression with full alpha. The browser encoder is lossy by default, so use
+        the quality control and compare against PNG for flat pixel art. One still WebP per
+        frame; animated WebP is not exported yet.
+        <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
+      </p>
+
+      <h3>JPEG (.jpg, .jpeg)</h3>
+      <p>
+        Small opaque files for previews and thumbnails. There is no transparency, so
+        transparent pixels are composited onto the background color you choose. Avoid it for
+        crisp pixel art if quality matters.
+      </p>
+
+      <h3>BMP (.bmp)</h3>
+      <p>
+        Uncompressed Windows bitmap. Useful for old tools that cannot read PNG. Files are much
+        larger, and 32-bit BMP support varies between readers.
+      </p>
+
+      <h3>TGA (.tga)</h3>
+      <p>
+        32-bit Targa with alpha, a long-standing favorite in game asset pipelines and old
+        engines. Uncompressed output keeps it universally readable.
+      </p>
+
+      <h3>QOI (.qoi)</h3>
+      <p>
+        Quite OK Image: lossless, simple to decode, and fast. A good choice when a lightweight
+        decoder is easier to embed than libpng.
+      </p>
+
+      <h3>PCX (.pcx)</h3>
+      <p>
+        A DOS-era indexed format. The export is 8-bit with a 256-color palette, so
+        transparency becomes the chosen background color.
+      </p>
+
+      <h3>ICO (.ico)</h3>
+      <p>
+        A Windows icon container with the selected frame rendered at 16, 24, 32, 48, 64, 128,
+        and 256 px. One ICO per frame when the sheet has several.
+      </p>
+
+      <h2>Choosing an output</h2>
+      <ul>
+        <li><strong>To share an animation:</strong> GIF.</li>
+        <li><strong>To edit it later:</strong> Aseprite.</li>
+        <li><strong>To feed a game engine or image editor:</strong> PNG frames.</li>
+        <li><strong>To hit a specific legacy tool:</strong> whatever that tool reads: FLIC, PCX, TGA, BMP, QOI, or Pixly.</li>
+      </ul>
+
+      <h2>Not supported yet</h2>
+      <ul>
+        <li>Animated WebP and APNG (GIF is the animated web format today).</li>
+        <li>Reading animated GIFs or other animations as input; this tool starts from a sheet.</li>
+        <li>JSON/XML atlas import and export.</li>
+        <li>Native MP4/WebM video export.</li>
+      </ul>
+
+      <h2>Related</h2>
+      <ul class="related">
+        <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+        <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
+        <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+        <li><a href="/spritesheet-to-webp/">Spritesheet to WebP</a></li>
+        <li><a href="/guides/">Guides</a></li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

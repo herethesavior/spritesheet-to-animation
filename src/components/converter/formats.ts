@@ -117,8 +117,7 @@ export const FORMATS: FormatDefinition[] = [
     extension: 'ico',
     group: 'Frame images',
     description: 'Multi-size Windows icon (16-256px) for each frame.',
-    buttonLabel: (count) =>
-      count === 1 ? 'Download .ico' : `Download ${count} ICOs (ZIP)`,
+    buttonLabel: (count) => (count === 1 ? 'Download .ico' : `Download ${count} ICOs (ZIP)`),
   },
 ];
 

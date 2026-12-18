@@ -1,0 +1,58 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  path: string;
+  updated?: string;
+}
+
+const { title, description, heading, intro, path, updated } = Astro.props;
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(path, site);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: heading,
+    description,
+    mainEntityOfPage: canonical.href,
+    author: { '@type': 'Person', name: 'Ryan', url: new URL('/about/', site).href },
+    publisher: { '@type': 'Organization', name: 'Spritesheet to Animation' },
+    ...(updated ? { dateModified: updated, datePublished: updated } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', site).href },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: new URL('/guides/', site).href },
+      { '@type': 'ListItem', position: 3, name: heading, item: canonical.href },
+    ],
+  },
+];
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <article class="guide-page">
+    <header class="container guide-page__header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/guides/">Guides</a>
+        <span aria-hidden="true">/</span>
+        <span>{heading}</span>
+      </nav>
+      <h1>{heading}</h1>
+      <p class="hero__lead">{intro}</p>
+      {updated ? <p class="meta">Last updated {updated}</p> : null}
+    </header>
+
+    <div class="container prose">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>

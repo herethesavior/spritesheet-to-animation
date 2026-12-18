@@ -1,0 +1,98 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+---
+<GuidePage
+  title="How to Find Spritesheet Frame Size and Grid"
+  description="Work out the frame width, height, rows and columns of a sprite sheet - including margins, spacing, non-square frames, and metadata from JSON or XML atlases."
+  heading="How to find spritesheet frame size"
+  intro="Frame size is the one number that makes a sheet usable. It is usually simple arithmetic, with a few traps."
+  path="/guides/spritesheet-frame-size/"
+  updated="December 2026"
+>
+  <h2>The basic formula</h2>
+  <p>For a sheet with no border and no gaps:</p>
+  <pre><code>frameWidth  = sheetWidth  / columns
+frameHeight = sheetHeight / rows</code></pre>
+  <p>
+    Example: a 512x128 sheet with 8 columns and 2 rows gives 64x64 frames.
+  </p>
+
+  <h2>With margins and spacing</h2>
+  <pre><code>frameWidth  = (sheetWidth  - left - right  - gapX * (columns - 1)) / columns
+frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code></pre>
+  <p>
+    If the result is not a whole number, the grid does not fit exactly. Either the counts are
+    wrong, or the sheet has a border you have not accounted for. The converter reports leftover
+    pixels rather than silently cropping them.
+  </p>
+
+  <h2>Common frame sizes</h2>
+  <table>
+    <thead><tr><th>Size</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td>8x8</td><td>Tiny items, early-console style</td></tr>
+      <tr><td>16x16</td><td>Classic tiles and small characters</td></tr>
+      <tr><td>24x24</td><td>Small icons</td></tr>
+      <tr><td>32x32</td><td>Very common for indie characters</td></tr>
+      <tr><td>48x48</td><td>Characters with more detail</td></tr>
+      <tr><td>64x64</td><td>Bosses, HD pixel art, effects</td></tr>
+      <tr><td>128x128+</td><td>Large effects, painted frames</td></tr>
+    </tbody>
+  </table>
+  <p>
+    These are conventions, not rules. Engines care about consistency, not the number.
+  </p>
+
+  <h2>Reading the size from the metadata</h2>
+  <p>If the sheet shipped with an atlas file, use it:</p>
+  <ul>
+    <li><strong>Aseprite JSON:</strong> each frame has <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code>, plus <code>duration</code> and optional tags.</li>
+    <li><strong>TexturePacker / Phaser JSON:</strong> frame entries have <code>frame</code> rectangles, sometimes with <code>sourceSize</code> for trimmed frames.</li>
+    <li><strong>Sparrow / FNF XML:</strong> <code>SubTexture</code> entries carry <code>width</code>, <code>height</code>, and sometimes <code>frameX</code>/<code>frameY</code> for trimming.</li>
+  </ul>
+  <p>
+    Trimmed frames are the trap: the stored rectangle can be smaller than the real frame. Use
+    the source size when it is available, or the animation will jitter.
+  </p>
+
+  <h2>Non-square frames</h2>
+  <p>
+    Nothing requires square cells. A 48x32 character or a 64x16 UI strip is fine; set width
+    and height separately. Just remember that rows and columns divide each dimension
+    independently.
+  </p>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>Half a pixel?</strong> The sheet has an odd border or gap. Try adding a 1 px margin.</li>
+    <li><strong>Frames drift?</strong> Spacing is probably present but not entered.</li>
+    <li><strong>One row is shorter?</strong> The last row is partially filled; exclude the empty cells.</li>
+    <li><strong>Everything is offset?</strong> The sheet has a top-left margin.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>What is the standard spritesheet size?</summary>
+    <p>
+      There is no standard. Powers of two (256, 512, 1024, 2048) are common for textures, and
+      frame sizes are usually powers of two as well, but an engine can use anything.
+    </p>
+  </details>
+
+  <details>
+    <summary>How do I know how many frames a sheet has?</summary>
+    <p>
+      Columns times rows, minus empty cells. The converter shows the count after you set the
+      grid.
+    </p>
+  </details>
+
+  <details>
+    <summary>What if frames are different sizes?</summary>
+    <p>
+      That is a packed atlas, not a regular grid. You need the atlas metadata or an
+      auto-detecting splitter; a fixed grid will not fit it.
+    </p>
+  </details>
+</GuidePage>

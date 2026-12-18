@@ -44,6 +44,7 @@ Open http://localhost:4321.
 | `npm run check` | Astro + TypeScript diagnostics |
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Browser tests (Playwright) |
+| `npm run check:links` | Verify internal links in the built site |
 | `npm run lint` | Biome lint + format check |
 
 ## Architecture

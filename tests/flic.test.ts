@@ -85,7 +85,15 @@ describe('encodeFlic', () => {
     const big: SpriteProject = {
       width: 400,
       height: 10,
-      frames: [{ index: 0, width: 400, height: 10, durationMs: 100, data: new Uint8ClampedArray(400 * 10 * 4) }],
+      frames: [
+        {
+          index: 0,
+          width: 400,
+          height: 10,
+          durationMs: 100,
+          data: new Uint8ClampedArray(400 * 10 * 4),
+        },
+      ],
       tags: [],
     };
     expect(() => encodeFlic(big, { variant: 'fli' })).toThrow(/320x200/);

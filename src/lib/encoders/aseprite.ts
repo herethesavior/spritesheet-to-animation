@@ -37,10 +37,7 @@ function directionCode(direction: TagDirection): number {
  *
  * Spec: https://github.com/aseprite/aseprite/blob/main/docs/ase-file-specs.md
  */
-export function encodeAseprite(
-  project: SpriteProject,
-  options: AsepriteOptions = {},
-): EncodedFile {
+export function encodeAseprite(project: SpriteProject, options: AsepriteOptions = {}): EncodedFile {
   assertFrames(project.frames);
   const tags = options.tags ?? project.tags;
   const writer = new ByteWriter(HEADER_SIZE * 2 + project.frames.length * 256);
@@ -131,7 +128,11 @@ export function encodeAseprite(
     writer.zeros(5);
     writer.u16(frame.width);
     writer.u16(frame.height);
-    writer.bytes(zlibSync(new Uint8Array(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength), { level: 6 }));
+    writer.bytes(
+      zlibSync(new Uint8Array(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength), {
+        level: 6,
+      }),
+    );
     writer.patchU32(celStart, writer.length - celStart);
 
     writer.patchU32(frameStart, writer.length - frameStart);

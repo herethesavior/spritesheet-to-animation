@@ -36,10 +36,7 @@ export function scaleFrame(frame: Frame, scale: number): Frame {
 }
 
 /** Composite an RGBA frame over an opaque background. */
-export function flattenFrame(
-  frame: Frame,
-  background: [number, number, number],
-): Frame {
+export function flattenFrame(frame: Frame, background: [number, number, number]): Frame {
   const data = new Uint8ClampedArray(frame.data.length);
   for (let offset = 0; offset < frame.data.length; offset += 4) {
     const alpha = frame.data[offset + 3] / 255;

@@ -3,7 +3,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatBytes, triggerDownload } from '../../lib/browser/download';
 import { type LoadedSheet, loadSheetFile } from '../../lib/browser/image';
 import { isEmptyFrame, sliceSheet } from '../../lib/spritesheet/slice';
-import { DEFAULT_GRID, type AnimationTag, type GridSettings, type SpriteProject } from '../../lib/spritesheet/types';
+import {
+  type AnimationTag,
+  DEFAULT_GRID,
+  type GridSettings,
+  type SpriteProject,
+} from '../../lib/spritesheet/types';
 import { encodeProject } from '../../lib/workers/client';
 import type { ExportFormat } from '../../lib/workers/protocol';
 import { AnimationPreview } from './AnimationPreview';
@@ -20,11 +25,15 @@ type ExportState =
 
 const MAX_GRID_FIELD = 256;
 
-export default function Converter() {
+interface ConverterProps {
+  initialFormat?: ExportFormat;
+}
+
+export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterProps) {
   const [sheet, setSheet] = useState<LoadedSheet | null>(null);
   const [grid, setGrid] = useState<GridSettings>(DEFAULT_GRID);
   const [fps, setFps] = useState(12);
-  const [format, setFormat] = useState<ExportFormat>(DEFAULT_FORMAT);
+  const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [scale, setScale] = useState(1);
   const [loop, setLoop] = useState(true);
   const [quality, setQuality] = useState(90);
@@ -368,9 +377,7 @@ export default function Converter() {
                   <select
                     id="flic-variant"
                     value={flicVariant}
-                    onChange={(event) =>
-                      setFlicVariant(event.currentTarget.value as 'flc' | 'fli')
-                    }
+                    onChange={(event) => setFlicVariant(event.currentTarget.value as 'flc' | 'fli')}
                   >
                     <option value="flc">FLC - any size (.flc)</option>
                     <option value="fli">FLI - 320×200 (.fli)</option>

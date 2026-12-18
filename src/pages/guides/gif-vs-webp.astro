@@ -1,0 +1,106 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+---
+<GuidePage
+  title="GIF vs WebP for Pixel Art Animations"
+  description="Compare GIF and WebP for sprite animations: transparency, colors, file size, animation support, and which one to use for sharing, engines, and pixel art."
+  heading="GIF vs WebP"
+  intro="Both are web image formats. They disagree on almost everything that matters for sprite art."
+  path="/guides/gif-vs-webp/"
+  updated="December 2026"
+>
+  <h2>Quick answer</h2>
+  <ul>
+    <li><strong>Sharing one animation:</strong> GIF, because it animates everywhere.</li>
+    <li><strong>Pixel-exact frames with alpha:</strong> PNG first, WebP if file size matters.</li>
+    <li><strong>Engine import:</strong> PNG frames, not GIF or WebP.</li>
+  </ul>
+
+  <h2>Side by side</h2>
+  <table>
+    <thead>
+      <tr><th></th><th>GIF</th><th>WebP</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Colors</td><td>256 per frame</td><td>Millions</td></tr>
+      <tr><td>Transparency</td><td>1-bit</td><td>Full 8-bit alpha</td></tr>
+      <tr><td>Animation</td><td>Yes, universally</td><td>Yes, in modern browsers</td></tr>
+      <tr><td>Typical size</td><td>Large</td><td>Smaller, especially lossy</td></tr>
+      <tr><td>Tool support</td><td>Universal</td><td>Modern editors and engines</td></tr>
+      <tr><td>Pixel-art fidelity</td><td>Exact if under 256 colors</td><td>Lossy by default; lossless is supported but not universal</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Transparency</h2>
+  <p>
+    GIF has one transparent color: a pixel is visible or it is not. WebP stores real alpha, so
+    soft edges, shadows, and glows survive. For hard-edged pixel art the difference is often
+    invisible; for anti-aliased art it is large.
+  </p>
+
+  <h2>Colors</h2>
+  <p>
+    A GIF palette holds at most 256 colors. Most sprite art fits, but gradients and painted
+    effects do not. When the palette is too small, nearby shades merge and banding appears.
+    WebP has no such limit.
+  </p>
+
+  <h2>File size</h2>
+  <p>
+    GIF is old and inefficient. WebP usually produces smaller files at equal quality, and much
+    smaller files at high quality. For pixel art the gap narrows because flat colors compress
+    well in both - always test rather than assume.
+  </p>
+
+  <h2>Animation</h2>
+  <p>
+    GIF animation is supported by every browser, chat client, and image viewer. Animated WebP
+    works in modern browsers but is less universally accepted and is rejected by some tools.
+  </p>
+  <p>
+    This site currently exports an <strong>animated GIF</strong> and <strong>still WebP
+    frames</strong>. It does not yet write an animated WebP; GIF is the animated option here.
+  </p>
+
+  <h2>Pixel-art specifics</h2>
+  <ul>
+    <li>Scale by whole numbers before encoding. A 32 px sprite at 4x reads much better than at native size.</li>
+    <li>Prefer a shared palette across frames so colors do not shimmer.</li>
+    <li>If your art has soft edges, GIF will harden them. WebP or PNG keeps them.</li>
+    <li>For archival or engine use, keep a PNG sequence regardless of what you share.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+
+  <details>
+    <summary>Is WebP better than GIF?</summary>
+    <p>
+      Technically, yes for quality and size. Practically, GIF is still the format that plays
+      everywhere without thinking about it.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does WebP support animation?</summary>
+    <p>
+      Yes, the format does. This converter does not export animated WebP yet; it exports still
+      WebP frames and an animated GIF.
+    </p>
+  </details>
+
+  <details>
+    <summary>Why does my GIF look worse than the original?</summary>
+    <p>
+      Two reasons: 256 colors and one-bit transparency. Check the palette first, then the
+      alpha edges.
+    </p>
+  </details>
+
+  <details>
+    <summary>Which format should I use in a game engine?</summary>
+    <p>
+      Neither as an animation container. Engines usually prefer a sprite sheet plus metadata,
+      or individual PNG frames. Use GIF for human-facing previews.
+    </p>
+  </details>
+</GuidePage>

@@ -7,18 +7,18 @@ const description =
   'Convert a sprite sheet to GIF, Aseprite, WebP, FLIC, PNG, BMP, TGA, QOI, PCX, JPEG, ICO, or Pixly - free, fast, and without uploading your art.';
 
 const formats = [
-  { ext: '.gif', name: 'Animated GIF', note: 'One looping file' },
-  { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers' },
-  { ext: '.flc', name: 'FLIC', note: 'Retro animation' },
-  { ext: '.anim', name: 'Pixly', note: 'Android project' },
-  { ext: '.png', name: 'PNG frames', note: 'Lossless, in a ZIP' },
-  { ext: '.webp', name: 'WebP', note: 'Modern, with alpha' },
-  { ext: '.jpg', name: 'JPEG', note: 'Small still frames' },
-  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap' },
-  { ext: '.tga', name: 'TGA', note: 'Game pipelines' },
-  { ext: '.qoi', name: 'QOI', note: 'Fast lossless' },
-  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic' },
-  { ext: '.ico', name: 'ICO', note: 'Multi-size icon' },
+  { ext: '.gif', name: 'Animated GIF', note: 'One looping file', href: '/spritesheet-to-gif/' },
+  { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers', href: '/spritesheet-to-aseprite/' },
+  { ext: '.flc', name: 'FLIC', note: 'Retro animation', href: '/formats/' },
+  { ext: '.anim', name: 'Pixly', note: 'Android project', href: '/formats/' },
+  { ext: '.png', name: 'PNG frames', note: 'Lossless, in a ZIP', href: '/spritesheet-splitter/' },
+  { ext: '.webp', name: 'WebP', note: 'Modern, with alpha', href: '/spritesheet-to-webp/' },
+  { ext: '.jpg', name: 'JPEG', note: 'Small still frames', href: '/formats/' },
+  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap', href: '/formats/' },
+  { ext: '.tga', name: 'TGA', note: 'Game pipelines', href: '/formats/' },
+  { ext: '.qoi', name: 'QOI', note: 'Fast lossless', href: '/formats/' },
+  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic', href: '/formats/' },
+  { ext: '.ico', name: 'ICO', note: 'Multi-size icon', href: '/formats/' },
 ];
 
 const jsonLd = {
@@ -55,7 +55,7 @@ const jsonLd = {
       <div class="hero__badges">
         <span class="badge">No upload</span>
         <span class="badge">No account</span>
-        <span class="badge">Works offline once loaded</span>
+        <span class="badge">MIT licensed</span>
       </div>
       <Converter client:load />
     </div>
@@ -73,13 +73,13 @@ const jsonLd = {
       <div class="format-grid">
         {
           formats.map((format) => (
-            <div class="format-card">
+            <a class="format-card" href={format.href}>
               <span class="format-card__ext">{format.ext}</span>
               <span>
                 <strong>{format.name}</strong>
                 <em>{format.note}</em>
               </span>
-            </div>
+            </a>
           ))
         }
       </div>

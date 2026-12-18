@@ -36,11 +36,7 @@ export async function encodeWithCanvas(
     mimeType === 'image/jpeg' ? flattenFrame(frame, options.background ?? [255, 255, 255]) : frame;
 
   context.putImageData(
-    new ImageData(
-      new Uint8ClampedArray(prepared.data),
-      prepared.width,
-      prepared.height,
-    ),
+    new ImageData(new Uint8ClampedArray(prepared.data), prepared.width, prepared.height),
     0,
     0,
   );
@@ -56,8 +52,7 @@ export async function encodeWithCanvas(
 
   const extension = mimeType === 'image/jpeg' ? 'jpg' : 'webp';
   return {
-    name:
-      options.name ?? `frame_${String(frame.index).padStart(3, '0')}.${extension}`,
+    name: options.name ?? `frame_${String(frame.index).padStart(3, '0')}.${extension}`,
     mimeType,
     data: new Uint8Array(await blob.arrayBuffer()),
   };

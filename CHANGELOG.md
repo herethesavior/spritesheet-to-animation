@@ -45,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Search-console sitemap discovery: `/sitemap.xml` is now published at the
+  conventional location (the URL set, or the index when it grows), robots.txt
+  advertises it, and the SEO and live audits validate its structure and content
+  type. Previously only `/sitemap-index.xml` existed and `/sitemap.xml` was a
+  404, which consoles report as "Sitemap could not be read".
 - Aseprite export: the frame header now writes the real chunk count in the
   legacy field. LibreSprite reads only that field, and Aseprite ignored the
   new field when it was smaller than 0xFFFF, so both apps read past the frame

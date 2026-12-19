@@ -1,5 +1,5 @@
-import UPNG from 'upng-js';
 import type { SpriteProject } from '../spritesheet/types';
+import { encodePngBytes } from './png';
 import { zipFiles } from './zip';
 
 export interface PixlyOptions {
@@ -39,14 +39,7 @@ export function encodePixlyFiles(project: SpriteProject, options: PixlyOptions =
     }
   });
 
-  const png = new Uint8Array(
-    UPNG.encode(
-      [sheet.buffer.slice(sheet.byteOffset, sheet.byteOffset + sheet.byteLength) as ArrayBuffer],
-      sheetWidth,
-      sheetHeight,
-      0,
-    ),
-  );
+  const png = encodePngBytes(sheetWidth, sheetHeight, sheet);
 
   const lines = [
     '<PixlyAnimation version="1.5">',

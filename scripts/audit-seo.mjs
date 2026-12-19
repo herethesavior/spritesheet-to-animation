@@ -132,6 +132,12 @@ const sitemapFile = join(dist, 'sitemap-0.xml');
 const sitemap = existsSync(sitemapFile) ? readFileSync(sitemapFile, 'utf8') : '';
 const sitemapUrls = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]));
 
+const sitemapIndexFile = join(dist, 'sitemap-index.xml');
+const sitemapIndex = existsSync(sitemapIndexFile) ? readFileSync(sitemapIndexFile, 'utf8') : '';
+const sitemapChildren = [...sitemapIndex.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+const sitemapXmlFile = join(dist, 'sitemap.xml');
+const sitemapXml = existsSync(sitemapXmlFile) ? readFileSync(sitemapXmlFile, 'utf8') : '';
+
 const failures = [];
 const warnings = [];
 
@@ -287,6 +293,33 @@ for (const url of sitemapUrls) {
   if (!pagePaths.has(path)) failures.push(`sitemap: ${url} has no built page`);
 }
 if (sitemapUrls.size === 0) failures.push('sitemap: no URLs found in dist/sitemap-0.xml');
+
+// Both public entry points must exist: /sitemap.xml for consoles and the
+// index that robots.txt used to reference.
+if (!sitemap.startsWith('<?xml')) failures.push('sitemap: sitemap-0.xml is missing or not XML');
+if (!sitemapIndex.startsWith('<?xml'))
+  failures.push('sitemap: sitemap-index.xml is missing or not XML');
+if (!sitemapXml.startsWith('<?xml'))
+  failures.push('sitemap: /sitemap.xml is missing or not XML (run npm run build)');
+for (const child of sitemapChildren) {
+  const path = localPath(child);
+  if (!path) failures.push(`sitemap index: ${child} is not on ${site}`);
+  else if (!existsSync(join(dist, path.replace(/^\//, ''))))
+    failures.push(`sitemap index: ${child} was not built`);
+}
+for (const url of sitemapUrls) {
+  if (!url.startsWith(`${site}/`)) failures.push(`sitemap: ${url} is not on ${site}`);
+}
+if (sitemapXml.includes('<sitemapindex')) {
+  for (const child of sitemapChildren) {
+    if (!sitemapXml.includes(`<loc>${child}</loc>`))
+      failures.push(`sitemap.xml: index is missing ${child}`);
+  }
+} else if (sitemapXml) {
+  for (const url of sitemapUrls) {
+    if (!sitemapXml.includes(`<loc>${url}</loc>`)) failures.push(`sitemap.xml: missing ${url}`);
+  }
+}
 
 console.log('');
 if (failures.length > 0) {

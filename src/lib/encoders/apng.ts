@@ -1,5 +1,5 @@
-import UPNG from 'upng-js';
 import type { SpriteProject } from '../spritesheet/types';
+import { encodePngBytes } from './png';
 import { assertFrames, type EncodedFile } from './types';
 
 export interface ApngOptions {
@@ -89,12 +89,9 @@ function readChunks(png: Uint8Array): PngChunk[] {
  * frames must all be compatible with the chunks before the first IDAT.
  */
 function encodeFramePng(project: SpriteProject, index: number): Uint8Array {
-  const frame = project.frames[index];
-  const rgba = frame.data.buffer.slice(
-    frame.data.byteOffset,
-    frame.data.byteOffset + frame.data.byteLength,
-  ) as ArrayBuffer;
-  return new Uint8Array(UPNG.encode([rgba], project.width, project.height, 0, undefined, true));
+  return encodePngBytes(project.width, project.height, project.frames[index].data, {
+    forbidPlte: true,
+  });
 }
 
 /**

@@ -3,7 +3,7 @@ import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 import { encodePng, encodePngFrames } from '../src/lib/encoders/png';
 import { zipFiles } from '../src/lib/encoders/zip';
-import { solidFrame } from './helpers';
+import { makeImage, solidFrame } from './helpers';
 
 describe('encodePng', () => {
   it('round-trips pixels through a real PNG decoder', () => {
@@ -14,6 +14,22 @@ describe('encodePng', () => {
     expect(decoded.width).toBe(3);
     expect(decoded.height).toBe(3);
     expect([...decoded.data.subarray(0, 4)]).toEqual([12, 34, 56, 200]);
+  });
+
+  it('does not truncate incompressible frames', () => {
+    // Noisy art is the worst case for UPNG's fixed output buffer.
+    let seed = 12345;
+    const image = makeImage(32, 32, () => {
+      seed = (seed * 1103515245 + 12345) >>> 0;
+      const value = seed >>> 24;
+      return [value, (value * 7) & 255, (value * 13) & 255, 255];
+    });
+    const frame = { index: 0, width: 32, height: 32, data: image.data, durationMs: 100 };
+
+    const decoded = PNG.sync.read(Buffer.from(encodePng(frame).data));
+    expect(decoded.width).toBe(32);
+    expect(decoded.height).toBe(32);
+    expect([...decoded.data]).toEqual([...frame.data]);
   });
 
   it('names frames in sequence', () => {

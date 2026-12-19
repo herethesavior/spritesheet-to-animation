@@ -61,7 +61,7 @@ test('the soldier sample loads as a 5x1 grid and auto-detects back to it', async
 
   await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
   await expect(page.getByText('4 frames · 96×96px')).toBeVisible();
-  await expect(page.getByLabel('Skip empty cells')).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Skip empty cells' })).toBeChecked();
   await expect(page.getByLabel('Rows', { exact: true })).toHaveValue('1');
 
   // An empty fifth cell and gaps inside the poses must not suggest four rows.
@@ -81,6 +81,27 @@ test('a single image loads as a 1x1 grid', async ({ page }) => {
   await expect(page.getByLabel('Columns', { exact: true })).toHaveValue('1');
   await expect(page.getByLabel('Rows', { exact: true })).toHaveValue('1');
   await expect(page.getByText('1 frame · 32×32px')).toBeVisible();
+});
+
+test('skipping empty cells locks the empty cell in the sheet preview', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.getByRole('button', { name: 'Try the soldier' }).click();
+  await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
+  await expect(page.getByText('4 frames · 96×96px')).toBeVisible();
+
+  const canvas = page.locator('.sheet-preview__canvas');
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('Sheet preview has no box');
+
+  // The fifth cell is empty and locked: clicking it must change nothing.
+  await canvas.click({ position: { x: box.width * 0.9, y: box.height / 2 } });
+  await expect(page.getByText('4 frames · 96×96px')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Skip empty cells' })).toBeChecked();
+
+  // A drawn cell still toggles.
+  await canvas.click({ position: { x: box.width * 0.1, y: box.height / 2 } });
+  await expect(page.getByText('3 frames · 96×96px')).toBeVisible();
 });
 
 test('tool pages offer a sample output download', async ({ page }) => {

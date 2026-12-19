@@ -28,6 +28,7 @@ type ExportState =
   | { kind: 'error'; message: string };
 
 const MAX_GRID_FIELD = 256;
+const NO_CELLS: ReadonlySet<number> = new Set();
 
 /** Bundled demo sheets and the settings each one reads best with. */
 const SAMPLES = [
@@ -270,14 +271,27 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     }
   }, [sheet, grid]);
 
+  const emptyCells = useMemo(() => {
+    if (!grid.skipEmpty || !sliced?.ok) return NO_CELLS;
+    const empty = new Set<number>();
+    for (const frame of sliced.value.frames) {
+      if (isEmptyFrame(frame.data)) empty.add(frame.index);
+    }
+    return empty;
+  }, [sliced, grid.skipEmpty]);
+
   const visibleFrames = useMemo(() => {
     if (!sliced?.ok) return [];
     return sliced.value.frames.filter(
-      (frame) => !excluded.has(frame.index) && !(grid.skipEmpty && isEmptyFrame(frame.data)),
+      (frame) => !excluded.has(frame.index) && !(grid.skipEmpty && emptyCells.has(frame.index)),
     );
-  }, [sliced, excluded, grid.skipEmpty]);
+  }, [sliced, excluded, grid.skipEmpty, emptyCells]);
 
   const geometry = sliced?.ok ? sliced.value.geometry : null;
+
+  // Cells the current settings will never include: the preview marks them
+  // unselected and ignores clicks, matching the skip-empty control.
+  const lockedCells = grid.skipEmpty ? emptyCells : NO_CELLS;
 
   // Excluded cells belong to the sprite the user clicked, not to a sequence
   // position. When the grid's shape or ordering changes, carry each exclusion
@@ -324,9 +338,9 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   const stripFrames = useMemo(() => {
     if (!sliced?.ok) return [];
     return grid.skipEmpty
-      ? sliced.value.frames.filter((frame) => !isEmptyFrame(frame.data))
+      ? sliced.value.frames.filter((frame) => !emptyCells.has(frame.index))
       : sliced.value.frames;
-  }, [sliced, grid.skipEmpty]);
+  }, [sliced, grid.skipEmpty, emptyCells]);
 
   // Ping-pong mirrors the sequence for animated image formats; the preview
   // and every export read the same expanded list.
@@ -545,9 +559,13 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 geometry={geometry}
                 order={grid.order}
                 excluded={excluded}
+                locked={lockedCells}
                 onToggle={toggleFrame}
               />
-              <p className="field__hint">Click a cell or a frame below to include or exclude it.</p>
+              <p className="field__hint">
+                Click a cell or a frame below to include or exclude it.
+                {grid.skipEmpty ? ' Empty cells stay excluded while Skip empty cells is on.' : ''}
+              </p>
               {geometry && (geometry.remainderX > 0 || geometry.remainderY > 0) ? (
                 <p className="field__hint field__hint--warn">
                   {geometry.remainderX}px left on the right, {geometry.remainderY}px at the bottom.

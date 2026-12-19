@@ -11,6 +11,8 @@ interface SheetPreviewProps {
   geometry: GridGeometry | null;
   order: GridSettings['order'];
   excluded: ReadonlySet<number>;
+  /** Cells the current settings will never include (empty cells when skipped). */
+  locked: ReadonlySet<number>;
   onToggle: (index: number) => void;
 }
 
@@ -18,7 +20,14 @@ interface SheetPreviewProps {
  * The uploaded sheet with a numbered grid overlay. Clicking a cell includes
  * or excludes that frame.
  */
-export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: SheetPreviewProps) {
+export function SheetPreview({
+  sheet,
+  geometry,
+  order,
+  excluded,
+  locked,
+  onToggle,
+}: SheetPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scaledRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
@@ -113,7 +122,8 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
         const y = (geometry.originY + row * geometry.strideY) * scaleY;
         const width = geometry.frameWidth * scaleX;
         const height = geometry.frameHeight * scaleY;
-        const isExcluded = excluded.has(index);
+        const isLocked = locked.has(index);
+        const isExcluded = excluded.has(index) || isLocked;
 
         if (isExcluded) {
           context.fillStyle = 'rgba(22, 19, 15, 0.55)';
@@ -123,7 +133,7 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
         context.strokeStyle = isExcluded ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 90, 31, 0.95)';
         context.strokeRect(x + line / 2, y + line / 2, width - line, height - line);
 
-        if (hovered === index) {
+        if (hovered === index && !isLocked) {
           context.fillStyle = 'rgba(255, 90, 31, 0.16)';
           context.fillRect(x, y, width, height);
           context.strokeStyle = 'rgba(255, 90, 31, 1)';
@@ -152,7 +162,7 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
         }
       }
     }
-  }, [sheet, geometry, order, excluded, availableWidth, hovered]);
+  }, [sheet, geometry, order, excluded, locked, availableWidth, hovered]);
 
   function hitTest(event: MouseEvent<HTMLCanvasElement>): number | null {
     if (!geometry) return null;
@@ -176,7 +186,7 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
 
   function handleClick(event: MouseEvent<HTMLCanvasElement>): void {
     const index = hitTest(event);
-    if (index !== null) onToggle(index);
+    if (index !== null && !locked.has(index)) onToggle(index);
   }
 
   function handleMove(event: MouseEvent<HTMLCanvasElement>): void {
@@ -190,12 +200,15 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
         <canvas
           ref={canvasRef}
           className="sheet-preview__canvas"
+          style={{ cursor: hovered !== null && locked.has(hovered) ? 'not-allowed' : 'crosshair' }}
           onClick={handleClick}
           onMouseMove={handleMove}
           onMouseLeave={() => setHovered(null)}
           aria-label={
             geometry
-              ? `Sprite sheet with ${geometry.cells} numbered cells. Click a cell to include or exclude it.`
+              ? `Sprite sheet with ${geometry.cells} numbered cells.${
+                  locked.size > 0 ? ' Empty cells are excluded while the skip option is on.' : ''
+                } Click a cell to include or exclude it.`
               : 'Uploaded sprite sheet.'
           }
           role="img"

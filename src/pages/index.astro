@@ -124,6 +124,7 @@ const jsonLd = {
                 width="128"
                 height="64"
                 loading="lazy"
+                decoding="async"
               />
               <span class="example__arrow" aria-hidden="true">→</span>
               <img
@@ -133,6 +134,7 @@ const jsonLd = {
                 width="32"
                 height="32"
                 loading="lazy"
+                decoding="async"
               />
             </div>
             <figcaption>
@@ -149,11 +151,21 @@ const jsonLd = {
                 width="480"
                 height="96"
                 loading="lazy"
+                decoding="async"
+              />
+              <span class="example__arrow" aria-hidden="true">→</span>
+              <img
+                class="example__gif example__gif--soldier"
+                src="/samples/soldier-idle.gif"
+                alt="The soldier idle exported as a looping animated GIF of four frames"
+                width="96"
+                height="96"
+                loading="lazy"
+                decoding="async"
               />
             </div>
             <figcaption>
-              A five-frame idle with an empty last cell. Auto-detect still reads it as 5
-              columns × 1 row.
+              Five frames, one empty - auto-detect still reads 5 columns × 1 row.
             </figcaption>
           </figure>
         </div>
@@ -161,11 +173,14 @@ const jsonLd = {
           <div class="example__media">
             <img
               class="example__sheet"
-              src="/samples/mira-walk.png"
+              src="/samples/mira-walk-640.png"
+              srcset="/samples/mira-walk-320.png 320w, /samples/mira-walk-640.png 640w"
+              sizes="256px"
               alt="Mira's 5 by 5 walk-cycle sprite sheet, 25 frames of 256 by 256 pixels"
-              width="1280"
-              height="1280"
+              width="640"
+              height="640"
               loading="lazy"
+              decoding="async"
             />
             <span class="example__arrow" aria-hidden="true">→</span>
             <img
@@ -175,6 +190,7 @@ const jsonLd = {
               width="128"
               height="128"
               loading="lazy"
+              decoding="async"
             />
           </div>
           <figcaption>

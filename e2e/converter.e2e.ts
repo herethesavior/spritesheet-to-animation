@@ -60,7 +60,8 @@ test('the soldier sample loads as a 5x1 grid and auto-detects back to it', async
   await page.getByRole('button', { name: 'Try the soldier' }).click();
 
   await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
-  await expect(page.getByText('5 frames · 96×96px')).toBeVisible();
+  await expect(page.getByText('4 frames · 96×96px')).toBeVisible();
+  await expect(page.getByLabel('Skip empty cells')).toBeChecked();
   await expect(page.getByLabel('Rows', { exact: true })).toHaveValue('1');
 
   // An empty fifth cell and gaps inside the poses must not suggest four rows.

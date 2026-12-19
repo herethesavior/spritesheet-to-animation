@@ -725,6 +725,12 @@ button:active {
   height: 96px;
 }
 
+/* The soldier's 96px frames are shown larger so the idle reads. */
+.example__gif--soldier {
+  width: 128px;
+  height: 128px;
+}
+
 .example__strip {
   width: min(512px, 100%);
   height: auto;

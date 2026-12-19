@@ -31,9 +31,16 @@ const MAX_GRID_FIELD = 256;
 
 /** Bundled demo sheets and the settings each one reads best with. */
 const SAMPLES = [
-  { label: 'Try the slime', file: 'slime.png', columns: 4, rows: 2, fps: 12 },
-  { label: 'Try the soldier', file: 'soldier-idle.png', columns: 5, rows: 1, fps: 8 },
-  { label: 'Try Mira', file: 'mira-walk.png', columns: 5, rows: 5, fps: 24 },
+  { label: 'Try the slime', file: 'slime.png', columns: 4, rows: 2, fps: 12, skipEmpty: false },
+  {
+    label: 'Try the soldier',
+    file: 'soldier-idle.png',
+    columns: 5,
+    rows: 1,
+    fps: 8,
+    skipEmpty: true,
+  },
+  { label: 'Try Mira', file: 'mira-walk.png', columns: 5, rows: 5, fps: 24, skipEmpty: false },
 ] as const;
 
 interface ConverterProps {
@@ -116,13 +123,18 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     (
       request: number,
       loaded: RgbaImage,
-      overrides?: { columns: number; rows: number; fps: number },
+      overrides?: { columns: number; rows: number; fps: number; skipEmpty?: boolean },
     ): boolean => {
       if (request !== loadRequestRef.current) return false;
 
       setSheet(loaded);
       if (overrides) {
-        setGrid({ ...DEFAULT_GRID, columns: overrides.columns, rows: overrides.rows });
+        setGrid({
+          ...DEFAULT_GRID,
+          columns: overrides.columns,
+          rows: overrides.rows,
+          skipEmpty: overrides.skipEmpty ?? DEFAULT_GRID.skipEmpty,
+        });
         setFps(overrides.fps);
       } else {
         const detected = detectGrid(loaded);
@@ -144,7 +156,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     async (
       file: File | undefined,
       request?: number,
-      overrides?: { columns: number; rows: number; fps: number },
+      overrides?: { columns: number; rows: number; fps: number; skipEmpty?: boolean },
     ): Promise<boolean> => {
       if (!file) return false;
       const activeRequest = request ?? beginLoad();
@@ -179,6 +191,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
           columns: sample.columns,
           rows: sample.rows,
           fps: sample.fps,
+          skipEmpty: sample.skipEmpty,
         });
       } catch (error) {
         if (request === loadRequestRef.current) {

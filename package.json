@@ -33,6 +33,7 @@
     "generate:assets": "node scripts/generate-assets.mjs",
     "generate:og": "node scripts/generate-og.mjs",
     "generate:examples": "node scripts/generate-examples.mjs",
+    "optimize:samples": "node scripts/optimize-sample-images.mjs",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write ."

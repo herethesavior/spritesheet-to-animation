@@ -17,6 +17,8 @@ export interface FormatDefinition {
   hasQuality?: boolean;
   /** The format stores a loop count. */
   hasLoop?: boolean;
+  /** The format can mirror the sequence (forward then backward). */
+  hasPingPong?: boolean;
 }
 
 export const FORMATS: FormatDefinition[] = [
@@ -28,6 +30,7 @@ export const FORMATS: FormatDefinition[] = [
     description: 'One looping animation. 256 colors, 1-bit transparency.',
     buttonLabel: () => 'Download GIF',
     hasLoop: true,
+    hasPingPong: true,
   },
   {
     id: 'apng',
@@ -38,6 +41,7 @@ export const FORMATS: FormatDefinition[] = [
       'One animated PNG. Lossless with full alpha; the first frame works as a still PNG.',
     buttonLabel: () => 'Download APNG',
     hasLoop: true,
+    hasPingPong: true,
   },
   {
     id: 'webp-animated',
@@ -48,6 +52,7 @@ export const FORMATS: FormatDefinition[] = [
     buttonLabel: () => 'Download animated WebP',
     hasQuality: true,
     hasLoop: true,
+    hasPingPong: true,
   },
   {
     id: 'aseprite',

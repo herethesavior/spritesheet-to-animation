@@ -63,6 +63,37 @@ test('tool pages offer a sample output download', async ({ page }) => {
   );
 });
 
+test('auto-detect restores the grid from transparent gaps', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.getByRole('button', { name: 'Try Mira' }).click();
+
+  await page.getByLabel('Columns', { exact: true }).fill('2');
+  await page.getByLabel('Rows', { exact: true }).fill('2');
+  await page.getByRole('button', { name: 'Auto-detect' }).click();
+
+  await expect(page.getByLabel('Columns', { exact: true })).toHaveValue('5');
+  await expect(page.getByLabel('Rows', { exact: true })).toHaveValue('5');
+});
+
+test('frame size readout follows the grid', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.getByRole('button', { name: 'Try Mira' }).click();
+
+  await expect(page.getByText('Frame size: 256 × 256 px')).toBeVisible();
+});
+
+test('ping-pong mirrors the animated sequence', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.getByRole('button', { name: 'Try the slime' }).click();
+
+  await expect(page.getByText('8 frames · 32×32px')).toBeVisible();
+  await page.getByLabel('Ping-pong').check();
+  await expect(page.getByText('14 frames · 32×32px')).toBeVisible();
+});
+
 test('workspace screenshot', async ({ page }) => {
   await openSample(page);
   await page.screenshot({ path: 'test-results/workspace.png', fullPage: true });
@@ -146,8 +177,6 @@ test('animation preview keeps the frame aspect ratio', async ({ page }) => {
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   test(`no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    await page.locator('[data-hydrated="true"]').waitFor();
 
     const overflow = () =>
       page.evaluate(
@@ -171,8 +200,21 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
           .slice(0, 8);
       });
 
-    expect(await overflow()).toBeLessThanOrEqual(1);
+    // Every page type, not just the converter.
+    for (const path of [
+      '/',
+      '/spritesheet-splitter/',
+      '/spritesheet-to-png/',
+      '/formats/',
+      '/guides/spritesheet-frame-size/',
+    ]) {
+      await page.goto(path);
+      expect(await overflow(), `${path} at ${width}px`).toBeLessThanOrEqual(1);
+    }
 
+    // The workspace itself must also fit after loading a sheet.
+    await page.goto('/');
+    await page.locator('[data-hydrated="true"]').waitFor();
     await page.getByRole('button', { name: 'Try the slime' }).click();
     await expect(
       page.getByRole('heading', { name: 'Export', exact: true, level: 2 }),

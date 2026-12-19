@@ -78,14 +78,41 @@ try {
   await convert('pcx-frames', join(samples, 'slime-pcx-frames.zip'));
   await convert('ico', join(samples, 'slime-ico-frames.zip'));
 
-  // Mira's walk cycle, shown in the home page "How it works" figure.
+  // Mira's walk for the home page figure, as an animated WebP. It is
+  // prepared at display size (128 px frames) so the preview stays light;
+  // the full-resolution sheet remains the bundled sample.
+  const miraSheet = PNG.sync.read(await readFile(join(samples, 'mira-walk.png')));
+  const previewSize = 640;
+  const preview = new PNG({ width: previewSize, height: previewSize });
+  for (let y = 0; y < previewSize; y++) {
+    for (let x = 0; x < previewSize; x++) {
+      const sourceX = Math.floor((x * miraSheet.width) / previewSize);
+      const sourceY = Math.floor((y * miraSheet.height) / previewSize);
+      const source = (sourceY * miraSheet.width + sourceX) * 4;
+      const destination = (y * previewSize + x) * 4;
+      preview.data[destination] = miraSheet.data[source];
+      preview.data[destination + 1] = miraSheet.data[source + 1];
+      preview.data[destination + 2] = miraSheet.data[source + 2];
+      preview.data[destination + 3] = miraSheet.data[source + 3];
+    }
+  }
+
   await page.goto(base);
   await page.locator('[data-hydrated="true"]').waitFor();
-  await page.getByRole('button', { name: 'Try Mira' }).click();
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'mira-preview.png',
+    mimeType: 'image/png',
+    buffer: PNG.sync.write(preview),
+  });
+  await page.getByLabel('Columns', { exact: true }).fill('5');
+  await page.getByLabel('Rows', { exact: true }).fill('5');
+  await page.getByLabel(/^Speed/).fill('24');
+  await page.getByLabel('Format').selectOption('webp-animated');
+  await page.getByLabel(/^Quality/).fill('70');
   const miraDownload = page.waitForEvent('download');
   await page.locator('.button--full').click();
-  await (await miraDownload).saveAs(join(samples, 'mira-walk.gif'));
-  console.log(`wrote ${join(samples, 'mira-walk.gif')}`);
+  await (await miraDownload).saveAs(join(samples, 'mira-walk.webp'));
+  console.log(`wrote ${join(samples, 'mira-walk.webp')}`);
 
   const zipEntries = async (file) =>
     Object.entries(unzipSync(await readFile(file)))

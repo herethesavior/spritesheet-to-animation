@@ -1,6 +1,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatBytes, triggerDownload } from '../../lib/browser/download';
 import { loadSheetFile } from '../../lib/browser/image';
+import { detectGrid } from '../../lib/spritesheet/detect';
+import { pingPongSequence } from '../../lib/spritesheet/sequence';
 import { isEmptyFrame, sliceSheet } from '../../lib/spritesheet/slice';
 import { buildRowTags } from '../../lib/spritesheet/tags';
 import {
@@ -43,16 +45,21 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [scale, setScale] = useState(1);
   const [loop, setLoop] = useState(true);
+  const [pingPong, setPingPong] = useState(false);
   const [quality, setQuality] = useState(90);
   const [background, setBackground] = useState('#ffffff');
   const [flicVariant, setFlicVariant] = useState<'flc' | 'fli'>('flc');
   const [rowTags, setRowTags] = useState('');
   const [excluded, setExcluded] = useState<ReadonlySet<number>>(() => new Set());
   const [dragging, setDragging] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{
+    message: string;
+    tone: 'error' | 'info';
+  } | null>(null);
   const [exportState, setExportState] = useState<ExportState>({ kind: 'idle' });
   const [hydrated, setHydrated] = useState(false);
   const lastUrlRef = useRef<string | null>(null);
+  const activeFormat = getFormat(format);
 
   useEffect(() => {
     setHydrated(true);
@@ -75,7 +82,10 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
       setExcluded(new Set());
       setExportState({ kind: 'idle' });
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Could not load that image.');
+      setNotice({
+        message: error instanceof Error ? error.message : 'Could not load that image.',
+        tone: 'error',
+      });
     }
   }, []);
 
@@ -89,7 +99,10 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
         setGrid({ ...DEFAULT_GRID, columns: sample.columns, rows: sample.rows });
         setFps(sample.fps);
       } catch (error) {
-        setNotice(error instanceof Error ? error.message : 'Could not load the sample.');
+        setNotice({
+          message: error instanceof Error ? error.message : 'Could not load the sample.',
+          tone: 'error',
+        });
       }
     },
     [loadFile],
@@ -167,16 +180,23 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
       : sliced.value.frames;
   }, [sliced, grid.skipEmpty]);
 
+  // Ping-pong mirrors the sequence for animated image formats; the preview
+  // and every export read the same expanded list.
+  const animationFrames = useMemo(
+    () => (pingPong && activeFormat.hasPingPong ? pingPongSequence(visibleFrames) : visibleFrames),
+    [visibleFrames, pingPong, activeFormat.hasPingPong],
+  );
+
   const project = useMemo<SpriteProject | null>(() => {
-    if (!sliced?.ok || visibleFrames.length === 0) return null;
+    if (!sliced?.ok || animationFrames.length === 0) return null;
     const durationMs = Math.max(20, 1000 / Math.max(1, fps));
     return {
       width: sliced.value.geometry.frameWidth,
       height: sliced.value.geometry.frameHeight,
-      frames: visibleFrames.map((frame, index) => ({ ...frame, index, durationMs })),
+      frames: animationFrames.map((frame, index) => ({ ...frame, index, durationMs })),
       tags: rowTagList,
     };
-  }, [sliced, visibleFrames, rowTagList, fps]);
+  }, [sliced, animationFrames, rowTagList, fps]);
 
   const toggleFrame = useCallback((index: number) => {
     setExcluded((current) => {
@@ -223,10 +243,37 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     }
   }, [project, format, scale, loop, quality, background, flicVariant]);
 
-  const activeFormat = getFormat(format);
-  const frameCount = visibleFrames.length;
+  const frameCount = animationFrames.length;
   const busy = exportState.kind === 'encoding';
+  const advancedChanges =
+    [
+      grid.marginTop,
+      grid.marginBottom,
+      grid.marginLeft,
+      grid.marginRight,
+      grid.spacingX,
+      grid.spacingY,
+    ].filter((value) => value !== 0).length +
+    (grid.order !== 'row-major' ? 1 : 0) +
+    (grid.skipEmpty ? 1 : 0);
 
+  const detect = useCallback(() => {
+    if (!sheet) return;
+    const detected = detectGrid(sheet);
+    if (detected.columns === null && detected.rows === null) {
+      setNotice({
+        message: 'Could not detect a grid from transparent gaps - set columns and rows manually.',
+        tone: 'info',
+      });
+      return;
+    }
+    setGrid((current) => ({
+      ...current,
+      columns: detected.columns ?? current.columns,
+      rows: detected.rows ?? current.rows,
+    }));
+    setNotice(null);
+  }, [sheet]);
   return (
     <section
       className="converter"
@@ -287,9 +334,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
               <div className="panel__head">
                 <h2>Sheet</h2>
                 <span className="meta">
-                  {geometry
-                    ? `${geometry.columns}×${geometry.rows} · ${geometry.frameWidth}×${geometry.frameHeight} px`
-                    : 'Set a valid grid'}
+                  {geometry ? `${geometry.columns}×${geometry.rows} cells` : 'Set a valid grid'}
                 </span>
               </div>
               <SheetPreview
@@ -364,6 +409,20 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 />
               </div>
 
+              <div className="grid-meta">
+                <p className="field__hint" aria-live="polite">
+                  Frame size:{' '}
+                  <strong>
+                    {geometry
+                      ? `${geometry.frameWidth} × ${geometry.frameHeight} px`
+                      : 'set a valid grid'}
+                  </strong>
+                </p>
+                <button type="button" className="link-button" onClick={detect}>
+                  Auto-detect
+                </button>
+              </div>
+
               <div className="field-row">
                 <NumberField
                   label="Speed"
@@ -382,6 +441,15 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                   onChange={setScale}
                 />
               </div>
+
+              {activeFormat.hasLoop ? (
+                <div className="playback-options">
+                  <Toggle label="Loop" checked={loop} onChange={setLoop} />
+                  {activeFormat.hasPingPong ? (
+                    <Toggle label="Ping-pong" checked={pingPong} onChange={setPingPong} />
+                  ) : null}
+                </div>
+              ) : null}
 
               {activeFormat.hasQuality ? (
                 <NumberField
@@ -441,7 +509,12 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
               ) : null}
 
               <details className="advanced">
-                <summary>Advanced</summary>
+                <summary>
+                  <span>Advanced options</span>
+                  <span className="advanced__hint">
+                    {advancedChanges > 0 ? `${advancedChanges} changed` : 'margins, spacing, order'}
+                  </span>
+                </summary>
                 <div className="advanced__body">
                   <div className="field-row">
                     <NumberField
@@ -504,9 +577,6 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                     checked={grid.skipEmpty}
                     onChange={(skipEmpty) => setGrid((current) => ({ ...current, skipEmpty }))}
                   />
-                  {activeFormat.hasLoop ? (
-                    <Toggle label="Loop animation" checked={loop} onChange={setLoop} />
-                  ) : null}
                 </div>
               </details>
 
@@ -586,8 +656,11 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
       )}
 
       {notice ? (
-        <p className="notice notice--error" role="alert">
-          {notice}
+        <p
+          className={`notice notice--${notice.tone}`}
+          role={notice.tone === 'error' ? 'alert' : 'status'}
+        >
+          {notice.message}
         </p>
       ) : null}
     </section>

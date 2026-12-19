@@ -539,6 +539,7 @@ button:active {
 
 .format-example {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin: 0 0 10px;
@@ -559,6 +560,8 @@ button:active {
 }
 
 .format-example figcaption {
+  flex: 1 1 200px;
+  min-width: 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.45;
@@ -566,6 +569,19 @@ button:active {
 
 .format-example figcaption strong {
   color: var(--ink);
+}
+
+/* Two genuine examples: side by side on laptops and up, stacked on phones. */
+.example-pair {
+  display: grid;
+  gap: 18px 28px;
+}
+
+@media (min-width: 900px) {
+  .example-pair {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
 }
 
 /* ---------- Form fields ---------- */
@@ -872,36 +888,80 @@ button:active {
 /* ---------- Advanced ---------- */
 .advanced {
   margin: 6px 0 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
 
 .advanced summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
   cursor: pointer;
   list-style: none;
   font-size: 13px;
   font-weight: 600;
+  transition: border-color 120ms ease;
+}
+
+.advanced summary:hover {
+  border-color: var(--input-hover);
 }
 
 .advanced summary::-webkit-details-marker {
   display: none;
 }
 
-.advanced summary::after {
-  content: "+";
-  font-family: var(--font-mono);
+.advanced__hint {
+  margin-left: auto;
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.advanced summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 120ms ease;
 }
 
 .advanced[open] summary::after {
-  content: "−";
+  transform: rotate(-135deg);
 }
 
 .advanced__body {
-  padding-top: 14px;
+  padding: 14px 2px 0;
+}
+
+/* Frame size readout and auto-detect, under the grid fields. */
+.grid-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -6px 0 16px;
+}
+
+.grid-meta .field__hint strong {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.playback-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 0 0 12px;
+}
+
+.playback-options .toggle {
+  margin: 0;
 }
 
 /* ---------- Export status ---------- */
@@ -965,6 +1025,12 @@ button:active {
 .notice--error {
   background: var(--danger-bg);
   color: var(--danger);
+}
+
+.notice--info {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
 }
 
 /* ---------- Sheet + animation preview ---------- */

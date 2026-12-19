@@ -312,7 +312,7 @@ button:active {
 .hero {
   position: relative;
   isolation: isolate;
-  padding: clamp(40px, 7vw, 76px) 0 8px;
+  padding: clamp(40px, 7vw, 68px) 0 8px;
   text-align: center;
 }
 

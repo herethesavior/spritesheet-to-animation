@@ -312,7 +312,9 @@ button:active {
 .hero {
   position: relative;
   isolation: isolate;
-  padding: clamp(32px, min(7vw, 6vh), 56px) 0 8px;
+  /* One continuous height-aware gap for every screen class: compact when
+     vertical room is scarce, a little more breathing room on tall displays. */
+  padding: clamp(18px, 2.5vh, 32px) 0 8px;
   text-align: center;
 }
 
@@ -1943,22 +1945,14 @@ button:active {
     gap: 14px;
   }
 
-  .hero {
-    padding-top: 28px;
-  }
-
   .field-row {
     grid-template-columns: 1fr;
     gap: 0;
   }
 }
 
-/* Short desktop windows: compact the hero so the whole dropzone stays in view. */
+/* Short desktop windows: compact the hero so the dropzone stays in view. */
 @media (min-width: 900px) and (max-height: 900px) {
-  .hero {
-    padding-top: 16px;
-  }
-
   .hero__eyebrow {
     margin-bottom: 10px;
   }

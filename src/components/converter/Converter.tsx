@@ -867,7 +867,15 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
 function SpriteMark() {
   return (
     <svg className="dropzone__mark" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-      <rect x="1" y="1" width="42" height="42" rx="11" fill="#fff" stroke="currentColor" />
+      <rect
+        className="dropzone__mark-tile"
+        x="1"
+        y="1"
+        width="42"
+        height="42"
+        rx="11"
+        stroke="currentColor"
+      />
       <rect x="9" y="9" width="12" height="12" rx="1.5" fill="currentColor" />
       <rect x="23" y="9" width="12" height="12" rx="1.5" fill="currentColor" opacity=".35" />
       <rect x="9" y="23" width="12" height="12" rx="1.5" fill="currentColor" opacity=".35" />

@@ -305,7 +305,8 @@ for (const page of pages) {
   if (page.title.length > 65) warnings.push(`${page.path}: title is ${page.title.length} chars`);
   if (page.description.length > 165)
     warnings.push(`${page.path}: description is ${page.description.length} chars`);
-  if (page.jsonLd.length === 0) warnings.push(`${page.path}: no JSON-LD`);
+  // Structured data describes indexable pages; error and other noindex pages are exempt.
+  if (page.jsonLd.length === 0 && !noindex) warnings.push(`${page.path}: no JSON-LD`);
   if (page.words < 250 && !noindex) warnings.push(`${page.path}: only ${page.words} words`);
 }
 

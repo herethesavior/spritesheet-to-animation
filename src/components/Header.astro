@@ -1,5 +1,8 @@
 ---
 const githubUrl = 'https://github.com/herethesavior/spritesheet-to-animation';
+const path = Astro.url.pathname;
+const current = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href) ? 'page' : undefined;
 ---
 <header class="site-header">
   <div class="container site-header__inner">
@@ -15,8 +18,8 @@ const githubUrl = 'https://github.com/herethesavior/spritesheet-to-animation';
       <span>Spritesheet <span aria-hidden="true">→</span> Animation</span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="/formats/">Formats</a>
-      <a class="nav__guides" href="/guides/">Guides</a>
+      <a href="/formats/" aria-current={current('/formats/')}>Formats</a>
+      <a class="nav__guides" href="/guides/" aria-current={current('/guides/')}>Guides</a>
       <button
         class="theme-toggle"
         type="button"

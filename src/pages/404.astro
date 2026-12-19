@@ -2,26 +2,54 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = 'Page not found - Spritesheet to Animation';
-const description = 'That page does not exist. Go back to the spritesheet converter or browse the supported formats and guides.';
+const description =
+  'That page does not exist. Go back to the spritesheet converter or browse the supported formats and guides.';
+
+// A real sheet of eight slime frames - with one frame missing.
+const frames = Array.from({ length: 8 }, (_, index) => ({
+  index,
+  x: (index % 4) * 64,
+  y: Math.floor(index / 4) * 64,
+}));
+const missingFrame = 6;
 ---
 <BaseLayout title={title} description={description} noindex>
-  <section class="section">
-    <div class="container prose prose--flush">
-      <p class="meta">404</p>
+  <section class="error-page">
+    <div class="container error-page__inner">
+      <div class="missing-sheet checkerboard" aria-hidden="true">
+        {
+          frames.map((frame) =>
+            frame.index === missingFrame ? (
+              <span class="missing-sheet__cell missing-sheet__cell--missing">404</span>
+            ) : (
+              <span
+                class="missing-sheet__cell"
+                style={`--x: -${frame.x}px; --y: -${frame.y}px;`}
+              />
+            ),
+          )
+        }
+      </div>
+
+      <p class="meta error-page__code">Error 404</p>
       <h1 class="page-title">This sheet is missing a frame.</h1>
-      <p class="page-lead">
+      <p class="page-lead error-page__lead">
         The page you asked for is not here. It may have moved, or the URL has a typo.
       </p>
-      <p class="section__more">
-        <a class="button" href="/">Back to the converter</a>
-      </p>
-      <ul class="related">
+
+      <a class="button" href="/">Back to the converter</a>
+
+      <ul class="related error-page__links">
         <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
         <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
         <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
         <li><a href="/formats/">Supported formats</a></li>
         <li><a href="/guides/">Guides</a></li>
       </ul>
+
+      <p class="error-page__report">
+        Followed a broken link? <a href="https://github.com/herethesavior/spritesheet-to-animation/issues" rel="noopener">Report it on GitHub</a>.
+      </p>
     </div>
   </section>
 </BaseLayout>

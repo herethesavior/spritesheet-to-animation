@@ -144,15 +144,17 @@ const jsonLd = {
           </figure>
           <figure class="example">
             <div class="example__media">
-              <img
-                class="example__sheet example__sheet--soldier"
-                src="/samples/soldier-idle.png"
-                alt="Soldier idle sprite sheet: four drawn frames of a breathing idle and one empty cell, in a single row"
-                width="480"
-                height="96"
-                loading="lazy"
-                decoding="async"
-              />
+              <span class="example__crop">
+                <img
+                  class="example__sheet example__sheet--soldier"
+                  src="/samples/soldier-idle.png"
+                  alt="Soldier idle sprite sheet: four drawn frames of a breathing idle in a single row"
+                  width="480"
+                  height="96"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
               <span class="example__arrow" aria-hidden="true">→</span>
               <img
                 class="example__gif example__gif--soldier"
@@ -165,7 +167,7 @@ const jsonLd = {
               />
             </div>
             <figcaption>
-              Five frames, one empty - auto-detect still reads 5 columns × 1 row.
+              Four frames - the sheet's fifth cell is empty.
             </figcaption>
           </figure>
         </div>

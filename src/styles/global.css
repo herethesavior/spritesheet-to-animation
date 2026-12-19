@@ -725,22 +725,23 @@ button:active {
   height: 96px;
 }
 
-/* The soldier sheet and its output share a row: show both larger, with the
-   sheet taking the room left beside the 125px output (capped at 360px). */
-.example__sheet--soldier {
-  width: min(360px, calc(100% - 175px));
+/* Show only the four drawn frames in the showcase; the fifth cell is empty.
+   The sheet file itself stays intact for the converter sample. */
+.example__crop {
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: 360px;
+  overflow: hidden;
+}
+
+.example__crop .example__sheet--soldier {
+  width: 125%;
+  max-width: none;
 }
 
 .example__gif--soldier {
   width: 125px;
   height: 125px;
-}
-
-/* Phones have no room for both: keep the sheet large and let the output wrap. */
-@media (max-width: 720px) {
-  .example__sheet--soldier {
-    width: min(360px, 100%);
-  }
 }
 
 .example__strip {

@@ -19,7 +19,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/sitemap.mjs",
+    "build": "astro build && node scripts/toc.mjs && node scripts/sitemap.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",

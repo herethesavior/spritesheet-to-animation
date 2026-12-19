@@ -97,6 +97,20 @@ const jsonLd = [
         frames prevents flicker. <a href="/spritesheet-to-gif/">Open the GIF converter</a>.
       </p>
 
+      <h3>APNG (.png)</h3>
+      <p>
+        One animated PNG: lossless frames with full 8-bit alpha, stored as a normal PNG with
+        acTL/fcTL/fdAT chunks. Any PNG reader still shows the first frame, and APNG-aware
+        viewers play the rest. Larger than lossy WebP, but pixel-exact. <a href="/spritesheet-to-png/">Open the PNG converter</a>.
+      </p>
+
+      <h3>Animated WebP (.webp)</h3>
+      <p>
+        One animated WebP with full alpha and per-frame timing, usually far smaller than the
+        same GIF. The frames are compressed by the browser's WebP codec and muxed into a single
+        RIFF animation. Supported by every modern browser. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
+      </p>
+
       <h3>Aseprite (.ase, .aseprite)</h3>
       <p>
         An editable project rather than a flat image: one frame per cell, per-frame durations,
@@ -112,29 +126,26 @@ const jsonLd = [
         so smaller frames are centered on that canvas.
       </p>
 
-      <h3>Pixly (.anim)</h3>
+      <h3>Pixly project (.anim + .png)</h3>
       <p>
         The Android pixel-art app stores animations as an XML manifest plus a companion PNG
         sheet. The export is a ZIP containing both files, including the format's legacy <code>totalCollumns</code> spelling. Pixly is no longer actively developed, so this is
         best-effort.
       </p>
 
-      <h2>Frame image formats</h2>
+      <h2>Still-image and icon formats</h2>
 
-      <h3>PNG (.png)</h3>
+      <h3>PNG frames (.png)</h3>
       <p>
-        Lossless with full alpha and the safest default for pixel art. As a frame sequence, the
-        export is a ZIP with one PNG per frame, numbered in playback order. As an animated PNG
-        (APNG), it is one lossless animated file that any PNG reader can still open as its first
-        frame. <a href="/spritesheet-to-png/">Open the PNG converter</a>.
+        Lossless with full alpha and the safest default for pixel art. The export is a ZIP with
+        one PNG per frame, numbered in playback order. For one animated file, use APNG above. <a href="/spritesheet-to-png/">Open the PNG converter</a>.
       </p>
 
-      <h3>WebP (.webp)</h3>
+      <h3>WebP frames (.webp)</h3>
       <p>
         Modern compression with full alpha. The browser encoder is lossy by default, so use
-        the quality control and compare against PNG for flat pixel art. Export still WebP frames
-        (one per frame, in a ZIP) or a single animated WebP - the animation keeps full alpha and
-        is usually much smaller than the same GIF. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
+        the quality control and compare against PNG for flat pixel art. One file per frame, in
+        a ZIP; for a single animated file, use Animated WebP above. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
       </p>
 
       <h3>JPEG (.jpg, .jpeg)</h3>
@@ -183,11 +194,15 @@ const jsonLd = [
         <li><strong>To hit a specific legacy tool:</strong> whatever that tool reads: FLIC, PCX, TGA, BMP, QOI, or Pixly.</li>
       </ul>
 
-      <h2>Not supported yet</h2>
+      <h2>Not supported</h2>
       <ul>
-        <li>Reading animated GIFs or other animations as input; this tool starts from a sheet.</li>
+        <li>
+          Reading every frame of an animated GIF, WebP, or APNG as input: the upload uses only
+          the first frame. This tool starts from a sheet.
+        </li>
         <li>JSON/XML atlas import and export.</li>
         <li>Native MP4/WebM video export.</li>
+        <li>Animated icon or cursor files (ANI); the ICO export is static.</li>
       </ul>
 
       <h2>Related</h2>

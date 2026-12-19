@@ -52,7 +52,7 @@ const jsonLd = {
       <h1>Spritesheet to <em>Animation</em></h1>
       <p class="hero__lead">
         Turn one sprite sheet into a looping GIF, an editable Aseprite project, or a folder
-        of frame images - 12 formats, pixel-perfect, in your browser.
+        of frame images - 12 format families, pixel-perfect, in your browser.
       </p>
       <div class="hero__badges">
         <span class="badge">No upload</span>
@@ -99,7 +99,7 @@ const jsonLd = {
         <div class="step">
           <span class="step__num">01</span>
           <h3>Drop your sheet</h3>
-          <p>PNG, JPG, WebP, GIF, or BMP. The file is decoded in your tab and never uploaded.</p>
+          <p>PNG, JPG, WebP, GIF, BMP, or AVIF. The file is decoded in your tab and never uploaded.</p>
         </div>
         <div class="step">
           <span class="step__num">02</span>
@@ -151,30 +151,30 @@ const jsonLd = {
       <div class="guide-list">
         <article class="guide-card">
           <span class="meta">Workflow</span>
-          <h2><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></h2>
+          <h3><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></h3>
           <p>Grid, margins, spacing, and what to do with the frames afterwards.</p>
           <a class="link-button" href="/guides/how-to-split-a-spritesheet/">Read the guide</a>
         </article>
         <article class="guide-card">
           <span class="meta">Aseprite</span>
-          <h2><a href="/guides/aseprite-animation-tags/">Aseprite animation tags</a></h2>
+          <h3><a href="/guides/aseprite-animation-tags/">Aseprite animation tags</a></h3>
           <p>Name frame ranges, set loop directions, and export tags as JSON.</p>
           <a class="link-button" href="/guides/aseprite-animation-tags/">Read the guide</a>
         </article>
         <article class="guide-card">
           <span class="meta">Unity</span>
-          <h2><a href="/guides/unity-sprite-sheet/">Use a sheet in Unity</a></h2>
+          <h3><a href="/guides/unity-sprite-sheet/">Use a sheet in Unity</a></h3>
           <p>Slice by grid and keep pixel art crisp on import.</p>
           <a class="link-button" href="/guides/unity-sprite-sheet/">Read the guide</a>
         </article>
         <article class="guide-card">
           <span class="meta">Performance</span>
-          <h2><a href="/guides/optimize-gif/">Optimize a GIF</a></h2>
+          <h3><a href="/guides/optimize-gif/">Optimize a GIF</a></h3>
           <p>Shrink a sprite GIF without wrecking colors or timing.</p>
           <a class="link-button" href="/guides/optimize-gif/">Read the guide</a>
         </article>
       </div>
-      <p style="margin-top: 20px"><a class="link-button" href="/guides/">All guides</a></p>
+      <p class="section__more"><a class="link-button" href="/guides/">All guides</a></p>
     </div>
   </section>
 
@@ -196,9 +196,9 @@ const jsonLd = {
           <summary>How do I convert a spritesheet to a GIF?</summary>
           <p>
             Drop the sheet above, set the columns and rows so each cell holds one frame,
-            choose a speed, and press Download GIF. The GIF loops, and fully transparent
-            pixels stay transparent - GIF has no partial transparency, so semi-transparent
-            edges are thresholded during export.
+            choose a speed, and press Download GIF. The GIF loops by default, and fully
+            transparent pixels stay transparent - GIF has no partial transparency, so
+            semi-transparent edges are thresholded during export.
           </p>
         </details>
         <details>

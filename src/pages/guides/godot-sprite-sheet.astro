@@ -10,7 +10,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
   published="2026-12-19"
   updated="2026-12-19"
 >
-  <h2>The quick path: AnimatedSprite2D</h2>
+  <h2 id="the-quick-path-animatedsprite2d">The quick path: AnimatedSprite2D</h2>
   <ol>
     <li>Add an <code>AnimatedSprite2D</code> node to your scene.</li>
     <li>In its Inspector, create a new <code>SpriteFrames</code> resource.</li>
@@ -29,13 +29,13 @@ import GuidePage from '../../layouts/GuidePage.astro';
     These steps follow the official Godot 4 documentation for <a href="https://docs.godotengine.org/en/stable/tutorials/2d/2d_sprite_animation.html">2D sprite animation</a> and the <a href="https://docs.godotengine.org/en/stable/classes/class_animatedsprite2d.html">AnimatedSprite2D</a> reference. The workflow is unchanged across Godot 4.x releases.
   </p>
 
-  <h2>Or split the sheet first</h2>
+  <h2 id="or-split-the-sheet-first">Or split the sheet first</h2>
   <p>
     If the sheet has margins, spacing, or a tricky grid, split it with the <a href="/spritesheet-splitter/">spritesheet splitter</a> and add the PNGs as individual
     frames. It is also the better path when you need the frames in other formats.
   </p>
 
-  <h2>Keep pixel art crisp</h2>
+  <h2 id="keep-pixel-art-crisp">Keep pixel art crisp</h2>
   <ul>
     <li>
       Set the texture's import <strong>Filter</strong> to <em>Nearest</em> (or set the project's
@@ -46,13 +46,13 @@ import GuidePage from '../../layouts/GuidePage.astro';
     <li>Turn off texture compression if the art shows artifacts.</li>
   </ul>
 
-  <h2>Sprite2D + AnimationPlayer instead</h2>
+  <h2 id="sprite2d-animationplayer-instead">Sprite2D + AnimationPlayer instead</h2>
   <p>
     For hitboxes, sound events, and frame-precise logic, use a <code>Sprite2D</code> with <code>hframes</code> and <code>vframes</code> set to the grid, then animate the <code>frame</code> property with an <code>AnimationPlayer</code>. AnimatedSprite2D is simpler;
     AnimationPlayer gives you more control.
   </p>
 
-  <h2>Common problems</h2>
+  <h2 id="common-problems">Common problems</h2>
 
   <h3>The sprite is blurry</h3>
   <p>Texture filtering. Switch it to Nearest at the import level or in the project settings.</p>
@@ -68,7 +68,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     The horizontal and vertical counts do not match the sheet, or there is padding. Count the cells and check the frame size with the <a href="/guides/spritesheet-frame-size/">frame size guide</a>.
   </p>
 
-  <h2>Frequently asked questions</h2>
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 
   <details>
     <summary>Can Godot import a sprite sheet directly?</summary>
@@ -94,7 +94,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     </p>
   </details>
 
-  <h2>Related</h2>
+  <h2 id="related">Related</h2>
   <ul class="related">
     <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
     <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>

@@ -39,6 +39,7 @@ for (const path of pages) {
 test('accessibility: dark mode calculator', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/guides/spritesheet-frame-size/');
+  await page.locator('.calculator').scrollIntoViewIfNeeded();
   await page.locator('[data-ready="true"]').waitFor();
   await expectNoViolations(page);
 });

@@ -1,12 +1,12 @@
 # Spritesheet to Animation
 
-Convert sprite sheets into **GIF, Aseprite, WebP, FLIC, Pixly, PNG, BMP, TGA, QOI, PCX, JPEG, and ICO** - entirely in the browser, with no upload.
+Convert sprite sheets into **GIF, APNG, animated WebP, Aseprite, FLIC, Pixly, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO** - entirely in the browser, with no upload.
 
 [![CI](https://github.com/herethesavior/spritesheet-to-animation/actions/workflows/ci.yml/badge.svg)](https://github.com/herethesavior/spritesheet-to-animation/actions/workflows/ci.yml)
 
 **Live: [spritesheet-to-animation.pages.dev](https://spritesheet-to-animation.pages.dev/)**
 
-All 12 format families are implemented and tested, and the site is deployed on Cloudflare Pages.
+All 12 format families (14 export options) are implemented and tested, and the site is deployed on Cloudflare Pages.
 
 ## Why
 
@@ -15,6 +15,8 @@ Most "spritesheet to GIF" tools only do GIF. This one covers the whole output ma
 | Output | Kind |
 | --- | --- |
 | GIF | animated |
+| APNG | animated PNG |
+| WebP (animated) | animated |
 | Aseprite (`.ase`, `.aseprite`) | animation project with tags |
 | FLIC (`.flc`, `.fli`) | animated |
 | Pixly (`.anim`) | animation project (ZIP with PNG sheet) |
@@ -27,7 +29,7 @@ Most "spritesheet to GIF" tools only do GIF. This one covers the whole output ma
 | PCX | frame sequence |
 | ICO | multi-size icon |
 
-Every conversion runs locally in a Web Worker. There is no backend, no account, and no upload endpoint. Animated and project formats produce one file; still formats produce one file per frame inside a ZIP.
+Every conversion runs locally in a Web Worker. There is no backend, no account, and no upload endpoint. Animated formats produce one file, Aseprite produces one project, Pixly produces a ZIP with its manifest and PNG sheet, and still formats produce one file per frame inside a ZIP (or one ICO per frame).
 
 ## The converter
 
@@ -60,6 +62,9 @@ Open http://localhost:4321.
 | `npm run test:e2e` | Browser tests (Playwright) |
 | `npm run check:links` | Verify internal links in the built site |
 | `npm run check:budget` | Enforce the JS/CSS size budget |
+| `npm run audit:seo` | Audit titles, canonicals, JSON-LD, sitemap and ToC on the built site |
+| `npm run audit:live` | Crawl the deployed site |
+| `npm run generate:examples` | Regenerate the sample exports from the real converter |
 | `npm run lint` | Biome lint + format check |
 
 ## Architecture

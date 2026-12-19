@@ -10,14 +10,14 @@ import GuidePage from '../../layouts/GuidePage.astro';
   published="2026-12-19"
   updated="2026-12-19"
 >
-  <h2>Quick answer</h2>
+  <h2 id="quick-answer">Quick answer</h2>
   <ul>
     <li><strong>Sharing one animation:</strong> GIF for universal playback; animated WebP or APNG when size and alpha matter and the viewer supports them.</li>
     <li><strong>Pixel-exact frames with alpha:</strong> PNG first, WebP if file size matters.</li>
     <li><strong>Engine import:</strong> PNG frames, not GIF or WebP.</li>
   </ul>
 
-  <h2>Side by side</h2>
+  <h2 id="side-by-side">Side by side</h2>
   <table>
     <thead>
       <tr><th></th><th>GIF</th><th>WebP</th></tr>
@@ -32,28 +32,28 @@ import GuidePage from '../../layouts/GuidePage.astro';
     </tbody>
   </table>
 
-  <h2>Transparency</h2>
+  <h2 id="transparency">Transparency</h2>
   <p>
     GIF has one transparent color: a pixel is visible or it is not. WebP stores real alpha, so
     soft edges, shadows, and glows survive. For hard-edged pixel art the difference is often
     invisible; for anti-aliased art it is large.
   </p>
 
-  <h2>Colors</h2>
+  <h2 id="colors">Colors</h2>
   <p>
     A GIF palette holds at most 256 colors. Most sprite art fits, but gradients and painted
     effects do not. When the palette is too small, nearby shades merge and banding appears.
     WebP has no such limit.
   </p>
 
-  <h2>File size</h2>
+  <h2 id="file-size">File size</h2>
   <p>
     GIF is old and inefficient. WebP usually produces smaller files at equal quality, and much
     smaller files at high quality. For pixel art the gap narrows because flat colors compress
     well in both - always test rather than assume.
   </p>
 
-  <h2>Animation</h2>
+  <h2 id="animation">Animation</h2>
   <p>
     GIF animation is supported by every browser, chat client, and image viewer. Animated WebP
     works in modern browsers but is less universally accepted and is rejected by some tools.
@@ -65,7 +65,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     matter more than file size.
   </p>
 
-  <h2>Pixel-art specifics</h2>
+  <h2 id="pixel-art-specifics">Pixel-art specifics</h2>
   <ul>
     <li>Scale by whole numbers before encoding. A 32 px sprite at 4x reads much better than at native size.</li>
     <li>Prefer a shared palette across frames so colors do not shimmer.</li>
@@ -73,7 +73,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     <li>For archival or engine use, keep a PNG sequence regardless of what you share.</li>
   </ul>
 
-  <h2>Frequently asked questions</h2>
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 
   <details>
     <summary>Is WebP better than GIF?</summary>
@@ -106,7 +106,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
       or individual PNG frames. Use GIF for human-facing previews.
     </p>
   </details>
-  <h2>Related</h2>
+  <h2 id="related">Related</h2>
   <ul class="related">
     <li><a href="/guides/optimize-gif/">Optimize a GIF</a></li>
     <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>

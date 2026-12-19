@@ -10,14 +10,14 @@ import GuidePage from '../../layouts/GuidePage.astro';
   published="2026-12-19"
   updated="2026-12-19"
 >
-  <h2>Why GIF files get big</h2>
+  <h2 id="why-gif-files-get-big">Why GIF files get big</h2>
   <p>
     GIF stores each frame as palette indices compressed with LZW. There is no inter-frame
     video compression, transparency is one bit, and the palette can only hold 256 colors.
     A long animation with large dimensions and noisy art grows quickly.
   </p>
 
-  <h2>The biggest wins, in order</h2>
+  <h2 id="the-biggest-wins-in-order">The biggest wins, in order</h2>
   <ol>
     <li>
       <strong>Crop to the subject.</strong> A 512x512 canvas around a 64x64 character wastes
@@ -45,7 +45,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     </li>
   </ol>
 
-  <h2>Pixel-art specifics</h2>
+  <h2 id="pixel-art-specifics">Pixel-art specifics</h2>
   <ul>
     <li>Use one shared palette across frames - per-frame palettes shimmer and often cost more.</li>
     <li>Turn off dithering. Dither noise defeats LZW and looks wrong on flat sprites.</li>
@@ -53,7 +53,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     <li>Trim the animation to the shortest loop that still reads.</li>
   </ul>
 
-  <h2>How this converter helps</h2>
+  <h2 id="how-this-converter-helps">How this converter helps</h2>
   <p>
     The <a href="/spritesheet-to-gif/">GIF converter</a> uses one palette for every frame,
     carries delay rounding between frames so the loop keeps its length, and lets you exclude
@@ -61,12 +61,12 @@ import GuidePage from '../../layouts/GuidePage.astro';
     most.
   </p>
 
-  <h2>When to stop optimizing GIF</h2>
+  <h2 id="when-to-stop-optimizing-gif">When to stop optimizing GIF</h2>
   <p>
     If the file is still too large, the format is the problem. The <a href="/spritesheet-to-webp/">animated WebP export</a> is usually smaller with better alpha, APNG is the lossless single-file option, and PNG frames are better for editing or engines. See <a href="/guides/gif-vs-webp/">GIF vs WebP</a> for the trade-offs.
   </p>
 
-  <h2>Frequently asked questions</h2>
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 
   <details>
     <summary>Why is my GIF so large?</summary>
@@ -97,7 +97,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     </p>
   </details>
 
-  <h2>Related</h2>
+  <h2 id="related">Related</h2>
   <ul class="related">
     <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
     <li><a href="/spritesheet-to-webp/">Spritesheet to WebP</a></li>

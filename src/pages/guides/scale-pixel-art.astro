@@ -10,19 +10,19 @@ import GuidePage from '../../layouts/GuidePage.astro';
   published="2026-12-19"
   updated="2026-12-19"
 >
-  <h2>Why pixel art blurs when it grows</h2>
+  <h2 id="why-pixel-art-blurs-when-it-grows">Why pixel art blurs when it grows</h2>
   <p>
     Most image scaling averages neighboring pixels. That is great for photos and terrible for
     pixel art: a hard edge becomes a gradient. Nearest-neighbor scaling instead copies the
     nearest source pixel, so every source pixel becomes an exact square block.
   </p>
 
-  <h2>Rule 1: use nearest neighbor</h2>
+  <h2 id="rule-1-use-nearest-neighbor">Rule 1: use nearest neighbor</h2>
   <p>
     Every editor and browser can do it, but the name differs: nearest neighbor in Aseprite and Photoshop, Point filter in Unity, Nearest in Godot, and <code>image-rendering: pixelated</code> in CSS.
   </p>
 
-  <h2>Rule 2: scale by whole numbers</h2>
+  <h2 id="rule-2-scale-by-whole-numbers">Rule 2: scale by whole numbers</h2>
   <p>
     2x, 3x, 4x - each source pixel becomes an identical 2x2, 3x3, or 4x4 block. At 2.5x some
     pixels get two screen pixels and others get three, which looks uneven even with nearest
@@ -30,7 +30,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     fractionally.
   </p>
 
-  <h2>In this converter</h2>
+  <h2 id="in-this-converter">In this converter</h2>
   <p>
     The <em>Scale</em> control in the converter applies whole-number nearest-neighbor scaling
     before encoding. That matters most for GIF, WebP, and JPEG, where the output is a fixed-size
@@ -38,7 +38,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     and let the engine or CSS scale it at display time.
   </p>
 
-  <h2>In CSS</h2>
+  <h2 id="in-css">In CSS</h2>
   <pre><code>img.pixel-art &#123;
   width: 128px;          /* an integer multiple of the source */
   image-rendering: pixelated;
@@ -48,20 +48,20 @@ import GuidePage from '../../layouts/GuidePage.astro';
     by setting only one dimension.
   </p>
 
-  <h2>In Aseprite or Photoshop</h2>
+  <h2 id="in-aseprite-or-photoshop">In Aseprite or Photoshop</h2>
   <ul>
     <li>Aseprite: <em>Sprite &gt; Sprite Size</em>, with Nearest Neighbor as the resize method.</li>
     <li>Photoshop: <em>Image &gt; Image Size</em>, choose <em>Nearest Neighbor (hard edges)</em>, and enter a percentage that is a whole multiple.</li>
   </ul>
 
-  <h2>Downscaling is different</h2>
+  <h2 id="downscaling-is-different">Downscaling is different</h2>
   <p>
     Shrinking pixel art loses pixels no matter what you do. Nearest neighbor drops rows and
     columns; averaging blurs. If you must shrink, start from the largest original and avoid
     round-tripping (down then up), which destroys detail permanently.
   </p>
 
-  <h2>Frequently asked questions</h2>
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 
   <details>
     <summary>Why does my pixel art look blurry when enlarged?</summary>
@@ -95,7 +95,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     </p>
   </details>
 
-  <h2>Related</h2>
+  <h2 id="related">Related</h2>
   <ul class="related">
     <li><a href="/">Spritesheet converter</a></li>
     <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>

@@ -40,7 +40,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     </figcaption>
   </figure>
 
-  <h2>1. Identify the grid</h2>
+  <h2 id="1-identify-the-grid">1. Identify the grid</h2>
   <p>
     Count the frames across and down, or measure one cell. If the sheet is 256 px wide with
     32 px sprites, that is 8 columns. If it is 4 rows tall at the same cell size, that is 4
@@ -55,7 +55,7 @@ sheetHeight = top  + bottom + rows    × frameHeight + (rows    - 1) × spacingY
     For example, 8 columns of 32 px frames with a 2 px left and right margin and 1 px gaps: <code>2 + 2 + 8 × 32 + 7 × 1 = 267</code> px wide. If the numbers do not add up, the cell size, the counts, or the margins are wrong.
   </p>
 
-  <h2>2. Account for margins and spacing</h2>
+  <h2 id="2-account-for-margins-and-spacing">2. Account for margins and spacing</h2>
   <p>
     Packed sheets often have a border and a gap between sprites. Both are part of the image,
     not part of any frame. Enter them separately:
@@ -67,14 +67,14 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
     overlay in the converter is the fastest way to confirm the fit.
   </p>
 
-  <h2>3. Decide the frame order</h2>
+  <h2 id="3-decide-the-frame-order">3. Decide the frame order</h2>
   <p>
     Row-major (left to right, then down) is the norm for animation sheets. Column-major
     appears in vertical strips and some texture atlases. If your animation plays in the wrong
     order, this is the setting to change.
   </p>
 
-  <h2>4. Choose an output</h2>
+  <h2 id="4-choose-an-output">4. Choose an output</h2>
   <ul>
     <li><strong>PNG frames</strong> for editing, archiving, or importing into an engine.</li>
     <li><strong>GIF or animated WebP/APNG</strong> for a quick shareable preview of the animation.</li>
@@ -86,7 +86,7 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
     and the <a href="/spritesheet-to-gif/">GIF converter</a> covers the animated one.
   </p>
 
-  <h2>Common problems</h2>
+  <h2 id="common-problems">Common problems</h2>
 
   <h3>Frames are cut off at the bottom or right</h3>
   <p>
@@ -108,7 +108,7 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
     bottom-up, in which case you can reverse the frames after export.
   </p>
 
-  <h2>What to do with the frames</h2>
+  <h2 id="what-to-do-with-the-frames">What to do with the frames</h2>
   <p>
     Individual frames are easy to edit, repack, or feed to an engine. Common next steps:
   </p>
@@ -116,10 +116,10 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
     <li>Import them as an animation in Aseprite or Godot.</li>
     <li>Zip them for an asset pipeline or a client.</li>
     <li>Re-export them as a GIF, APNG, or animated WebP for a devlog or README.</li>
-    <li>Generate a JSON atlas (on the roadmap).</li>
+    <li>Generate a JSON atlas (not in this version).</li>
   </ul>
 
-  <h2>Frequently asked questions</h2>
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 
   <details>
     <summary>How do I split a spritesheet into individual images for free?</summary>
@@ -152,7 +152,7 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
       the only lossy options.
     </p>
   </details>
-  <h2>Related</h2>
+  <h2 id="related">Related</h2>
   <ul class="related">
     <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
     <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>

@@ -103,9 +103,12 @@ const pages = files.map((file) => {
   const html = readFileSync(file, 'utf8');
   const path = pagePath(file);
   const canonical = first(html, /<link rel="canonical" href="([^"]+)"/);
+  const tocBlock = html.match(/<nav class="toc"[\s\S]*?<\/nav>/)?.[0] ?? '';
 
   return {
     path,
+    tocLinks: [...tocBlock.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]),
+    ids: new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1])),
     title: decodeEntities(first(html, /<title>([\s\S]*?)<\/title>/)),
     description: decodeEntities(metaContent(html, 'description')),
     h1: decodeEntities(
@@ -272,6 +275,18 @@ for (const page of pages) {
   for (const image of page.images) {
     if (!/\balt=/.test(image)) {
       failures.push(`${page.path}: <img> without alt (${image.slice(0, 90)})`);
+    }
+  }
+
+  const isGuide = page.path.startsWith('/guides/') && page.path !== '/guides/';
+  if (isGuide) {
+    if (page.tocLinks.length < 4) {
+      failures.push(`${page.path}: table of contents is missing or has fewer than 4 links`);
+    }
+    for (const link of page.tocLinks) {
+      if (!page.ids.has(link)) {
+        failures.push(`${page.path}: table of contents link #${link} has no target`);
+      }
     }
   }
 

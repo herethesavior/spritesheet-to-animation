@@ -125,11 +125,11 @@ export default function FrameSizeCalculator() {
   return (
     <section
       className="calculator"
-      aria-labelledby={`${uid}-title`}
+      aria-labelledby="frame-size-calculator"
       data-ready={ready ? 'true' : 'false'}
     >
       <div className="calculator__head">
-        <h2 id={`${uid}-title`}>Frame size calculator</h2>
+        <h2 id="frame-size-calculator">Frame size calculator</h2>
         <p className="field__hint">
           Enter the full sheet size and the grid you count on it. Everything is calculated in this
           page - no file is uploaded.

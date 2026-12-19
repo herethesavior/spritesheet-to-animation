@@ -10,13 +10,13 @@ import GuidePage from '../../layouts/GuidePage.astro';
   published="2026-12-19"
   updated="2026-12-19"
 >
-  <h2>What a tag is</h2>
+  <h2 id="what-a-tag-is">What a tag is</h2>
   <p>
     A tag is a named range of frames in an Aseprite timeline. Frames 0-3 might be <code>idle</code>, frames 4-9 <code>walk</code>. A tag also stores a loop direction and an
     optional repeat count. Tags are what make a single file hold several animations.
   </p>
 
-  <h2>Create a tag</h2>
+  <h2 id="create-a-tag">Create a tag</h2>
   <ol>
     <li>Select a range of frames in the timeline.</li>
     <li>Right-click the selection and choose <em>New Tag</em>, or use the tag button in the timeline toolbar.</li>
@@ -29,7 +29,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     so overlap should be intentional; most workflows keep ranges disjoint.
   </p>
 
-  <h2>Loop directions</h2>
+  <h2 id="loop-directions">Loop directions</h2>
   <table>
     <thead><tr><th>Direction</th><th>What it plays</th><th>Use it for</th></tr></thead>
     <tbody>
@@ -44,7 +44,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     GIF, APNG, or a plain PNG has no tag information at all.
   </p>
 
-  <h2>Naming that survives export</h2>
+  <h2 id="naming-that-survives-export">Naming that survives export</h2>
   <ul>
     <li>Keep names short, lowercase, and stable: <code>idle</code>, <code>walk</code>, <code>jump</code>, <code>attack</code>.</li>
     <li>Avoid spaces and punctuation if a game engine or script will read the names.</li>
@@ -52,7 +52,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     <li>If you rename a tag, check the engine import settings that reference it.</li>
   </ul>
 
-  <h2>From spritesheet rows to tags</h2>
+  <h2 id="from-spritesheet-rows-to-tags">From spritesheet rows to tags</h2>
   <p>
     A common sheet layout has one animation per row. When you convert it with the <a href="/spritesheet-to-aseprite/">spritesheet to Aseprite converter</a>, the <em>Row tag names</em> field creates one tag per row from names like <code>idle, walk, jump</code>. Tags are generated only for a row-major grid with no excluded
     cells, because each tag must map to a contiguous frame range.
@@ -63,7 +63,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     can.
   </p>
 
-  <h2>Export tags with the animation</h2>
+  <h2 id="export-tags-with-the-animation">Export tags with the animation</h2>
   <p>In Aseprite, <em>File &gt; Export Sprite Sheet</em> with the JSON data option writes:</p>
   <ul>
     <li><code>frames</code> - each frame's rectangle, duration, and trim data</li>
@@ -74,7 +74,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     For per-tag files, use the JSON export or Aseprite's command line <code>--split-tags</code>.
   </p>
 
-  <h2>Common problems</h2>
+  <h2 id="common-problems">Common problems</h2>
 
   <h3>Tags disappeared after export</h3>
   <p>
@@ -94,7 +94,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     unless you have a specific reason.
   </p>
 
-  <h2>Frequently asked questions</h2>
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 
   <details>
     <summary>What is a tag in Aseprite?</summary>
@@ -128,7 +128,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
     </p>
   </details>
 
-  <h2>Related</h2>
+  <h2 id="related">Related</h2>
   <ul class="related">
     <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite converter</a></li>
     <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>

@@ -4,7 +4,8 @@ const guide = '/guides/spritesheet-frame-size/';
 
 async function openCalculator(page: Page): Promise<void> {
   await page.goto(guide);
-  // The island hydrates when it becomes visible; wait for its ready marker.
+  // The island hydrates when it becomes visible; scroll to it and wait for its ready marker.
+  await page.locator('.calculator').scrollIntoViewIfNeeded();
   await page.locator('[data-ready="true"]').waitFor();
 }
 

@@ -11,14 +11,14 @@ import GuidePage from '../../layouts/GuidePage.astro';
   published="2026-12-19"
   updated="2026-12-19"
 >
-  <h2>Calculate frame size</h2>
+  <h2 id="calculate-frame-size">Calculate frame size</h2>
   <p>
     Enter the full sheet size and the grid you count on it. The result updates as you type, and
     nothing is uploaded - the math runs in this page.
   </p>
   <FrameSizeCalculator client:visible />
 
-  <h2>The basic formula</h2>
+  <h2 id="the-basic-formula">The basic formula</h2>
   <p>For a sheet with no border and no gaps:</p>
   <pre><code>frameWidth  = sheetWidth  / columns
 frameHeight = sheetHeight / rows</code></pre>
@@ -26,7 +26,7 @@ frameHeight = sheetHeight / rows</code></pre>
     Example: a 512x128 sheet with 8 columns and 2 rows gives 64x64 frames.
   </p>
 
-  <h2>With margins and spacing</h2>
+  <h2 id="with-margins-and-spacing">With margins and spacing</h2>
   <pre><code>frameWidth  = (sheetWidth  - left - right  - gapX * (columns - 1)) / columns
 frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code></pre>
   <p>
@@ -43,7 +43,7 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
     pixels rather than silently cropping them.
   </p>
 
-  <h2>Common frame sizes</h2>
+  <h2 id="common-frame-sizes">Common frame sizes</h2>
   <table>
     <thead><tr><th>Size</th><th>Typical use</th></tr></thead>
     <tbody>
@@ -60,7 +60,7 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
     These are conventions, not rules. Engines care about consistency, not the number.
   </p>
 
-  <h2>Reading the size from the metadata</h2>
+  <h2 id="reading-the-size-from-the-metadata">Reading the size from the metadata</h2>
   <p>If the sheet shipped with an atlas file, use it:</p>
   <ul>
     <li><strong>Aseprite JSON:</strong> each frame has <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code>, plus <code>duration</code> and optional tags.</li>
@@ -72,14 +72,14 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
     the source size when it is available, or the animation will jitter.
   </p>
 
-  <h2>Non-square frames</h2>
+  <h2 id="non-square-frames">Non-square frames</h2>
   <p>
     Nothing requires square cells. A 48x32 character or a 64x16 UI strip is fine; set width
     and height separately. Just remember that rows and columns divide each dimension
     independently.
   </p>
 
-  <h2>When the formula does not work</h2>
+  <h2 id="when-the-formula-does-not-work">When the formula does not work</h2>
   <ul>
     <li>
       <strong>Packed atlases:</strong> sprites are packed tightly at different sizes, so there is
@@ -107,7 +107,7 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
     same math, previews the grid, and lets you exclude empty cells before export.
   </p>
 
-  <h2>Troubleshooting</h2>
+  <h2 id="troubleshooting">Troubleshooting</h2>
   <ul>
     <li><strong>Half a pixel?</strong> The sheet has an odd border or gap. Try adding a 1 px margin.</li>
     <li><strong>Frames drift?</strong> Spacing is probably present but not entered.</li>
@@ -115,7 +115,7 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
     <li><strong>Everything is offset?</strong> The sheet has a top-left margin.</li>
   </ul>
 
-  <h2>Frequently asked questions</h2>
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
 
   <details>
     <summary>What is the standard spritesheet size?</summary>
@@ -140,7 +140,7 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
       auto-detecting splitter; a fixed grid will not fit it.
     </p>
   </details>
-  <h2>Related</h2>
+  <h2 id="related">Related</h2>
   <ul class="related">
     <li><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></li>
     <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>

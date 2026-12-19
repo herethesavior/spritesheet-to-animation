@@ -312,7 +312,7 @@ button:active {
 .hero {
   position: relative;
   isolation: isolate;
-  padding: clamp(40px, 7vw, 68px) 0 8px;
+  padding: clamp(32px, min(7vw, 6vh), 56px) 0 8px;
   text-align: center;
 }
 
@@ -396,7 +396,7 @@ button:active {
 
 /* ---------- Converter shell ---------- */
 .converter {
-  margin-top: clamp(24px, 4vw, 36px);
+  margin-top: clamp(16px, 3vw, 24px);
   /* The home page places the converter inside the centered hero; the
      workspace itself must read left to right. The dropzone centers its
      own content explicitly. */
@@ -1950,6 +1950,63 @@ button:active {
   .field-row {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+}
+
+/* Short desktop windows: compact the hero so the whole dropzone stays in view. */
+@media (min-width: 900px) and (max-height: 900px) {
+  .hero {
+    padding-top: 16px;
+  }
+
+  .hero__eyebrow {
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    margin-bottom: 10px;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+  }
+
+  .hero__lead {
+    font-size: 1rem;
+  }
+
+  .hero__badges {
+    margin-top: 12px;
+  }
+
+  .converter {
+    margin-top: 14px;
+  }
+
+  .dropzone {
+    padding-top: 26px;
+    padding-bottom: 26px;
+  }
+}
+
+/* Very short windows (a 768p laptop with browser chrome): trim further. */
+@media (min-width: 900px) and (max-height: 700px) {
+  .site-header {
+    padding: 12px 0;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 4.2vw, 2.9rem);
+  }
+
+  .hero__lead {
+    font-size: 0.95rem;
+  }
+
+  .converter {
+    margin-top: 10px;
+  }
+
+  .dropzone {
+    padding-top: 18px;
+    padding-bottom: 18px;
   }
 }
 

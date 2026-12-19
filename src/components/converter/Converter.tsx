@@ -391,7 +391,11 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                   Adjust the grid or margins to use them.
                 </p>
               ) : null}
-              <AnimationPreview project={project} fps={fps} />
+              <AnimationPreview
+                project={project}
+                fps={fps}
+                loop={activeFormat.hasLoop ? loop : true}
+              />
               <FrameStrip frames={stripFrames} excluded={excluded} onToggle={toggleFrame} />
             </div>
           </div>

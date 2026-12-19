@@ -4,10 +4,12 @@ import type { SpriteProject } from '../../lib/spritesheet/types';
 interface AnimationPreviewProps {
   project: SpriteProject | null;
   fps: number;
+  /** When false, playback stops on the last frame instead of wrapping. */
+  loop?: boolean;
 }
 
 /** Plays the extracted frames at the chosen speed. */
-export function AnimationPreview({ project, fps }: AnimationPreviewProps) {
+export function AnimationPreview({ project, fps, loop = true }: AnimationPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -19,12 +21,26 @@ export function AnimationPreview({ project, fps }: AnimationPreviewProps) {
 
   useEffect(() => {
     if (!playing || frameCount < 2) return;
+    // A non-looping animation holds its last frame and offers replay.
+    if (!loop && index >= frameCount - 1) {
+      setPlaying(false);
+      return;
+    }
     const delay = Math.max(20, 1000 / Math.max(1, fps));
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % frameCount);
+    const timer = window.setTimeout(() => {
+      setIndex((current) => {
+        const next = current + 1;
+        if (next < frameCount) return next;
+        return loop ? 0 : current;
+      });
     }, delay);
-    return () => window.clearInterval(timer);
-  }, [playing, fps, frameCount]);
+    return () => window.clearTimeout(timer);
+  }, [playing, fps, frameCount, loop, index]);
+
+  const togglePlayback = () => {
+    if (!playing && !loop && index >= frameCount - 1) setIndex(0);
+    setPlaying((value) => !value);
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -75,7 +91,7 @@ export function AnimationPreview({ project, fps }: AnimationPreviewProps) {
         <button
           type="button"
           className="icon-button"
-          onClick={() => setPlaying((value) => !value)}
+          onClick={togglePlayback}
           aria-label={playing ? 'Pause preview' : 'Play preview'}
         >
           {playing ? (

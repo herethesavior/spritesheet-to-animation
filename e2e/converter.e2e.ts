@@ -94,6 +94,18 @@ test('ping-pong mirrors the animated sequence', async ({ page }) => {
   await expect(page.getByText('14 frames · 32×32px')).toBeVisible();
 });
 
+test('turning loop off stops the preview on the last frame', async ({ page }) => {
+  await openSample(page);
+  await page.getByLabel('Loop').uncheck();
+
+  // Eight frames at 12 fps finish in about a second, then the preview holds
+  // the last frame and the control flips to replay.
+  await expect(page.getByRole('button', { name: 'Play preview' })).toBeVisible({
+    timeout: 5000,
+  });
+  await expect(page.getByText('Frame 8 / 8')).toBeVisible();
+});
+
 test('workspace screenshot', async ({ page }) => {
   await openSample(page);
   await page.screenshot({ path: 'test-results/workspace.png', fullPage: true });

@@ -9,7 +9,7 @@ Canonical: https://spritesheet-to-animation.pages.dev/
 - Splits a sprite sheet by grid, with margins and spacing for packed sheets.
 - Previews the animation and lets you include or exclude individual cells.
 - Encodes in a Web Worker, so nothing leaves the browser.
-- Animated and project outputs: GIF, Aseprite (.aseprite), FLIC (.flc/.fli), and Pixly (a ZIP with an XML `.anim` manifest and its companion PNG sheet).
+- Animated and project outputs: GIF, APNG, animated WebP, Aseprite (.aseprite), FLIC (.flc/.fli), and Pixly (a ZIP with an XML `.anim` manifest and its companion PNG sheet).
 - Still frame outputs: PNG, WebP, JPEG, BMP, TGA, QOI, PCX, ICO.
 - Supports row-major or column-major order, nearest-neighbor scaling, frame skipping, and per-format options such as GIF looping, JPEG quality, and Aseprite row tags.
 
@@ -47,7 +47,7 @@ Canonical: https://spritesheet-to-animation.pages.dev/
 
 - No account, no upload, no tracking.
 - Input accepts PNG, JPEG, WebP, GIF, BMP, and AVIF; an animated GIF is read as its first frame only.
-- WebP and JPEG exports are still frame images from the browser codec. Animated WebP and APNG are not exported; GIF is the animated web format here.
+- Animated exports: GIF, APNG, and animated WebP. WebP and JPEG frame sequences are still images from the browser codec.
 - FLIC and PCX are 8-bit indexed without alpha. Aseprite projects have one layer.
 - A sprite sheet is a flattened image, so layer structure cannot be recovered from it.
 - No JSON/XML atlas import or export, and no native MP4/WebM export.

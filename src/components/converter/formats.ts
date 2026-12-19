@@ -15,6 +15,8 @@ export interface FormatDefinition {
   needsBackground?: boolean;
   /** The format supports a quality setting. */
   hasQuality?: boolean;
+  /** The format stores a loop count. */
+  hasLoop?: boolean;
 }
 
 export const FORMATS: FormatDefinition[] = [
@@ -25,6 +27,27 @@ export const FORMATS: FormatDefinition[] = [
     group: 'Animation',
     description: 'One looping animation. 256 colors, 1-bit transparency.',
     buttonLabel: () => 'Download GIF',
+    hasLoop: true,
+  },
+  {
+    id: 'apng',
+    label: 'Animated PNG (APNG)',
+    extension: 'png',
+    group: 'Animation',
+    description:
+      'One animated PNG. Lossless with full alpha; the first frame works as a still PNG.',
+    buttonLabel: () => 'Download APNG',
+    hasLoop: true,
+  },
+  {
+    id: 'webp-animated',
+    label: 'Animated WebP',
+    extension: 'webp',
+    group: 'Animation',
+    description: 'One animated WebP with full alpha, usually far smaller than GIF.',
+    buttonLabel: () => 'Download animated WebP',
+    hasQuality: true,
+    hasLoop: true,
   },
   {
     id: 'aseprite',

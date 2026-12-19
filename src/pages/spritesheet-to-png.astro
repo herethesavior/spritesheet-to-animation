@@ -3,13 +3,13 @@ import ToolPage from '../layouts/ToolPage.astro';
 
 const title = 'Spritesheet to PNG - Extract Every Frame Losslessly';
 const description =
-  'Convert a sprite sheet to PNG frames with transparency preserved, packed in a ZIP. Free, browser-only, nothing uploaded.';
+  'Convert a sprite sheet to PNG frames with transparency preserved, or one animated PNG (APNG). Free, browser-only, nothing uploaded.';
 ---
 <ToolPage
   title={title}
   description={description}
   heading="Spritesheet to PNG"
-  intro="Export every cell as a lossless PNG with transparency intact, ready for an engine or an editor."
+  intro="Export every cell as a lossless PNG with transparency intact, or keep the frames together as one animated PNG."
   format="png-frames"
   path="/spritesheet-to-png/"
 >
@@ -17,8 +17,8 @@ const description =
   <ol>
     <li><strong>Drop the sheet</strong> and set columns and rows.</li>
     <li><strong>Add margins or spacing</strong> in Advanced if the frames are packed with gaps.</li>
-    <li><strong>Choose PNG frames</strong> as the output.</li>
-    <li><strong>Download the ZIP</strong> with one numbered PNG per frame.</li>
+    <li><strong>Choose PNG frames or Animated PNG (APNG)</strong> as the output.</li>
+    <li><strong>Download</strong> the ZIP of numbered PNGs, or one APNG file.</li>
   </ol>
 
   <h2>Why PNG is the default</h2>
@@ -37,6 +37,10 @@ const description =
     <li>One PNG per selected cell, numbered in playback order.</li>
     <li>Every frame at the original cell size, untrimmed, so alignment is preserved.</li>
     <li>Transparent pixels stay transparent.</li>
+    <li>
+      Or one animated PNG (APNG): lossless playback in modern browsers, and the first frame is
+      still a valid PNG everywhere else.
+    </li>
   </ul>
 
   <h2>Getting a single frame</h2>
@@ -75,8 +79,7 @@ const description =
   <details>
     <summary>Is the PNG sequence animated?</summary>
     <p>
-      No. It is a ZIP of still images. Use the GIF export for one animated file, or an APNG
-      tool later if you need animated PNG.
+      The frame sequence is not - it is a ZIP of still images. Choose <em>Animated PNG (APNG)</em> instead if you want one lossless animated file.
     </p>
   </details>
 

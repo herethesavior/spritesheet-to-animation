@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { PNG } from 'pngjs';
+import { parseAnimatedWebp } from '../tests/decoders/animated-webp';
+import { parseApng } from '../tests/decoders/apng';
 import { decodeAseprite } from '../tests/decoders/ase';
 
 async function openSample(page: Page): Promise<void> {
@@ -224,6 +226,28 @@ const cases: {
     verify: (data) => expect(startsWith(data, [0x47, 0x49, 0x46, 0x38, 0x39, 0x61])).toBe(true),
   },
   {
+    id: 'apng',
+    button: /Download APNG/,
+    filename: /^animation\.png$/,
+    verify: (data) => {
+      const parsed = parseApng(new Uint8Array(data));
+      expect(parsed.animation).toEqual({ frameCount: 8, playCount: 0 });
+      expect(parsed.frameControls).toHaveLength(8);
+    },
+  },
+  {
+    id: 'webp-animated',
+    button: /Download animated WebP/,
+    filename: /^animation\.webp$/,
+    verify: (data) => {
+      const parsed = parseAnimatedWebp(new Uint8Array(data));
+      expect(parsed.animation).toBe(true);
+      expect(parsed.frames).toHaveLength(8);
+      expect(parsed.canvasWidth).toBe(32);
+      expect(parsed.canvasHeight).toBe(32);
+    },
+  },
+  {
     id: 'aseprite',
     button: /Download \.aseprite/,
     filename: /^animation\.aseprite$/,
@@ -372,4 +396,43 @@ test('Aseprite export carries row tags', async ({ page }) => {
     { name: 'idle', from: 0, to: 3, direction: 0 },
     { name: 'walk', from: 4, to: 7, direction: 0 },
   ]);
+});
+
+test('the browser decodes the animated exports', async ({ page }) => {
+  for (const [id, button, mime] of [
+    ['apng', /Download APNG/, 'image/png'],
+    ['webp-animated', /Download animated WebP/, 'image/webp'],
+  ] as const) {
+    await openSample(page);
+    await page.getByLabel('Format').selectOption(id);
+    const result = await download(page, button);
+
+    const info = await page.evaluate(
+      async ({ bytes, type }) => {
+        const Decoder = (
+          window as unknown as {
+            ImageDecoder: new (init: {
+              data: Uint8Array;
+              type: string;
+            }) => {
+              tracks: {
+                ready: Promise<void>;
+                selectedTrack: { frameCount: number; animated: boolean } | null;
+              };
+            };
+          }
+        ).ImageDecoder;
+        const decoder = new Decoder({ data: new Uint8Array(bytes), type });
+        await decoder.tracks.ready;
+        return {
+          frameCount: decoder.tracks.selectedTrack?.frameCount ?? 0,
+          animated: decoder.tracks.selectedTrack?.animated ?? false,
+        };
+      },
+      { bytes: [...result.data], type: mime },
+    );
+
+    expect(info.animated, id).toBe(true);
+    expect(info.frameCount, id).toBe(8);
+  }
 });

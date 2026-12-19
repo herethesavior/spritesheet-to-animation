@@ -11,8 +11,8 @@ const formats = [
   { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers', href: '/spritesheet-to-aseprite/' },
   { ext: '.flc', name: 'FLIC', note: 'Retro animation', href: '/spritesheet-to-flc/' },
   { ext: '.anim', name: 'Pixly', note: 'Android project', href: '/spritesheet-to-pixly/' },
-  { ext: '.png', name: 'PNG frames', note: 'Lossless, in a ZIP', href: '/spritesheet-to-png/' },
-  { ext: '.webp', name: 'WebP', note: 'Modern, with alpha', href: '/spritesheet-to-webp/' },
+  { ext: '.png', name: 'PNG frames', note: 'Frames or APNG', href: '/spritesheet-to-png/' },
+  { ext: '.webp', name: 'WebP', note: 'Frames or animated', href: '/spritesheet-to-webp/' },
   { ext: '.jpg', name: 'JPEG', note: 'Small still frames', href: '/spritesheet-to-jpeg/' },
   { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap', href: '/spritesheet-to-bmp/' },
   { ext: '.tga', name: 'TGA', note: 'Game pipelines', href: '/spritesheet-to-tga/' },
@@ -209,9 +209,9 @@ const jsonLd = {
         <details>
           <summary>Which formats can I export?</summary>
           <p>
-            Animated or project files: GIF, Aseprite (.aseprite), FLIC (.flc or .fli), and
-            Pixly (.anim). Still frames: PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO.
-            Multi-file outputs are packed into one ZIP.
+            Animated or project files: GIF, APNG, animated WebP, Aseprite (.aseprite), FLIC
+            (.flc or .fli), and Pixly (.anim). Still frames: PNG, WebP, JPEG, BMP, TGA, QOI,
+            PCX, and ICO. Multi-file outputs are packed into one ZIP.
           </p>
         </details>
         <details>

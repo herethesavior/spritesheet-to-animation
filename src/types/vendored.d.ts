@@ -10,7 +10,14 @@ declare module 'upng-js' {
   }
 
   const UPNG: {
-    encode(imgs: ArrayBuffer[], w: number, h: number, cnum: number, dels?: number[]): ArrayBuffer;
+    encode(
+      imgs: ArrayBuffer[],
+      w: number,
+      h: number,
+      cnum: number,
+      dels?: number[],
+      forbidPlte?: boolean,
+    ): ArrayBuffer;
     decode(buffer: ArrayBuffer | Uint8Array): UPNGImage;
     toRGBA8(img: UPNGImage): ArrayBuffer[];
   };

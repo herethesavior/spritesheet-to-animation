@@ -8,6 +8,8 @@ This document tracks what each format can represent and how it is verified.
 | Format | Extensions | Output shape | Animation | Alpha | Encoder | Verified by |
 | --- | --- | --- | --- | --- | --- | --- |
 | GIF | `.gif` | one file | yes | 1-bit | `gif.ts` | gifuct-js decode, Playwright magic bytes |
+| APNG | `.png` | one file | yes | full | `apng.ts` | Chunk reader in `tests/decoders/apng.ts`, pngjs default image, Playwright `ImageDecoder` |
+| WebP (animated) | `.webp` | one file | yes | full | `animated-webp.ts` | RIFF reader in `tests/decoders/animated-webp.ts`, Playwright `ImageDecoder` |
 | Aseprite | `.ase`, `.aseprite` | one project | yes + tags | full | `aseprite.ts` | Independent `.ase` parser in `tests/decoders/ase.ts` |
 | FLIC | `.flc`, `.fli` | one file | yes | none | `flic.ts` | Independent FLIC reader in `tests/decoders/flic.ts` |
 | Pixly | `.anim` (+ `.png`) | ZIP of two files | yes | in PNG sheet | `pixly.ts` | XML assertions + pngjs decode |
@@ -25,6 +27,10 @@ This document tracks what each format can represent and how it is verified.
 - **GIF**: one shared palette for all frames, 1-bit transparency, delays carried
   across frames to keep the loop duration. Semitransparent pixels are thresholded
   at 50% alpha.
+- **APNG**: the same lossless RGBA frames as the PNG export, assembled into one
+  animated file with acTL/fcTL/fdAT chunks. The first frame is a standard PNG.
+- **Animated WebP**: the browser encodes each frame as a still WebP; the frames
+  are then muxed into a RIFF animation (VP8X, ANIM, ANMF) without re-encoding.
 - **Aseprite**: one RGBA layer, one compressed cel per frame, per-frame duration,
   document grid set to the frame size, optional row tags. Layers from the source
   sheet cannot be recovered.
@@ -48,7 +54,7 @@ result:
 - [ ] LibreSprite: open the `.aseprite` and Pixly exports.
 - [ ] ffmpeg: decode the `.flc` export (`ffmpeg -i animation.flc out_%03d.png`).
 - [ ] ImageMagick: `identify` the BMP, TGA, QOI, PCX, and ICO exports.
-- [ ] Browser: play the GIF and the WebP/JPEG frames.
+- [ ] Browser: play the GIF, the APNG, and the animated WebP; open the WebP/JPEG frames.
 
 Not every tool is installed in every environment. Record what was checked and
 what was skipped in the pull request.

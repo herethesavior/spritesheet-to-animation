@@ -483,7 +483,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                     checked={grid.skipEmpty}
                     onChange={(skipEmpty) => setGrid((current) => ({ ...current, skipEmpty }))}
                   />
-                  {format === 'gif' ? (
+                  {activeFormat.hasLoop ? (
                     <Toggle label="Loop animation" checked={loop} onChange={setLoop} />
                   ) : null}
                 </div>

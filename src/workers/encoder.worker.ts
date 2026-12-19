@@ -1,3 +1,5 @@
+import { encodeAnimatedWebp } from '../lib/encoders/animated-webp';
+import { encodeApng } from '../lib/encoders/apng';
 import { encodeAseprite } from '../lib/encoders/aseprite';
 import { encodeBmp } from '../lib/encoders/bmp';
 import { encodeWithCanvas } from '../lib/encoders/canvas';
@@ -53,6 +55,22 @@ scope.onmessage = async (event) => {
     switch (format) {
       case 'gif': {
         const file = encodeGif(scaled, {
+          loop: options.loop,
+          onProgress: (progress, label) => sendProgress(id, progress, label),
+        });
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'apng': {
+        const file = encodeApng(scaled, { loop: options.loop });
+        sendDone({ id, name: file.name, mimeType: file.mimeType }, file.data);
+        return;
+      }
+
+      case 'webp-animated': {
+        const file = await encodeAnimatedWebp(scaled, {
+          quality: options.quality,
           loop: options.loop,
           onProgress: (progress, label) => sendProgress(id, progress, label),
         });

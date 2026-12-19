@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Animated PNG (APNG) and animated WebP exports with loop control. APNG frames
+  are assembled as acTL/fcTL/fdAT chunks; animated WebP muxes the browser's
+  still frames into a RIFF animation. Both are covered by chunk-level decoders
+  and by browser `ImageDecoder` checks.
 - Interactive frame size calculator on the frame size guide, backed by a
   tested pure module (`src/lib/spritesheet/frame-size.ts`), with per-field
   validation, fractional results, copy, and reset.
@@ -41,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Aseprite export: the frame header now writes the real chunk count in the
+  legacy field. LibreSprite reads only that field, and Aseprite ignored the
+  new field when it was smaller than 0xFFFF, so both apps read past the frame
+  (reported as "Unsupported chunk type 61946").
 - Guide Article structured data now uses ISO 8601 dates (from the repository
   history), keeps publication and modification dates separate, and includes an
   absolute image URL; Open Graph type is page-specific.

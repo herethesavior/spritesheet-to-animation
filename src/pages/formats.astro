@@ -58,8 +58,8 @@ const jsonLd = [
           <tr><td>Aseprite</td><td>.ase, .aseprite</td><td>Editable project</td><td>Yes + tags</td><td>Full</td></tr>
           <tr><td>FLIC</td><td>.flc, .fli</td><td>One animated file</td><td>Yes</td><td>None</td></tr>
           <tr><td>Pixly</td><td>.anim + .png</td><td>Project ZIP</td><td>Yes</td><td>In PNG sheet</td></tr>
-          <tr><td>PNG</td><td>.png</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
-          <tr><td>WebP</td><td>.webp</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
+          <tr><td>PNG</td><td>.png</td><td>Frames or APNG</td><td>Yes (APNG)</td><td>Full</td></tr>
+          <tr><td>WebP</td><td>.webp</td><td>Frames or animation</td><td>Yes (animated)</td><td>Full</td></tr>
           <tr><td>JPEG</td><td>.jpg, .jpeg</td><td>Frame sequence ZIP</td><td>No</td><td>None</td></tr>
           <tr><td>BMP</td><td>.bmp</td><td>Frame sequence ZIP</td><td>No</td><td>32-bit kept</td></tr>
           <tr><td>TGA</td><td>.tga</td><td>Frame sequence ZIP</td><td>No</td><td>Full</td></tr>
@@ -121,16 +121,19 @@ const jsonLd = [
 
       <h3>PNG (.png)</h3>
       <p>
-        Lossless with full alpha and the safest default for pixel art. The export is a ZIP with
-        one PNG per frame, numbered in playback order. <a href="/spritesheet-splitter/">Open the splitter</a>.
+        Lossless with full alpha and the safest default for pixel art. As a frame sequence, the
+        export is a ZIP with one PNG per frame, numbered in playback order. As an animated PNG
+        (APNG), it is one lossless animated file that any PNG reader can still open as its first
+        frame. <a href="/spritesheet-to-png/">Open the PNG converter</a>.
       </p>
 
       <h3>WebP (.webp)</h3>
       <p>
         Modern compression with full alpha. The browser encoder is lossy by default, so use
-        the quality control and compare against PNG for flat pixel art. Animated WebP and APNG
-        export are not currently supported: WebP exports are individual frame images, while GIF
-        is the available animated export format. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
+        the quality control and compare against PNG for flat pixel art. Export still WebP frames
+        (one per frame, in a ZIP) or a single animated WebP - the animation keeps full alpha and
+        is usually much smaller than the same GIF. Animated APNG is available from the PNG
+        family. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
       </p>
 
       <h3>JPEG (.jpg, .jpeg)</h3>
@@ -172,7 +175,7 @@ const jsonLd = [
 
       <h2>Choosing an output</h2>
       <ul>
-        <li><strong>To share an animation:</strong> GIF.</li>
+        <li><strong>To share an animation:</strong> GIF for the widest compatibility, or animated WebP / APNG for smaller, higher-fidelity files.</li>
         <li><strong>To edit it later:</strong> Aseprite.</li>
         <li><strong>To feed a game engine or image editor:</strong> PNG frames.</li>
         <li><strong>To hit a specific legacy tool:</strong> whatever that tool reads: FLIC, PCX, TGA, BMP, QOI, or Pixly.</li>
@@ -180,10 +183,6 @@ const jsonLd = [
 
       <h2>Not supported yet</h2>
       <ul>
-        <li>
-          Animated WebP and APNG export. WebP exports are individual frame images; GIF is the
-          animated export format.
-        </li>
         <li>Reading animated GIFs or other animations as input; this tool starts from a sheet.</li>
         <li>JSON/XML atlas import and export.</li>
         <li>Native MP4/WebM video export.</li>

@@ -1,15 +1,15 @@
 ---
 import ToolPage from '../layouts/ToolPage.astro';
 
-const title = 'Spritesheet to WebP Converter - Frames with Alpha';
+const title = 'Spritesheet to WebP Converter - Frames & Animation';
 const description =
-  'Convert a sprite sheet to WebP images, one file per frame, with alpha and quality control. Free, browser-only, nothing uploaded.';
+  'Convert a sprite sheet to WebP: one file per frame or a single animated WebP, with alpha and quality control. Free, browser-only, nothing uploaded.';
 ---
 <ToolPage
   title={title}
   description={description}
   heading="Spritesheet to WebP"
-  intro="Export every sprite frame as a WebP image with transparency and a quality setting you control."
+  intro="Export WebP frames or one animated WebP with transparency and a quality setting you control."
   format="webp-frames"
   path="/spritesheet-to-webp/"
 >
@@ -41,9 +41,9 @@ const description =
   <h2>How to convert a spritesheet to WebP</h2>
   <ol>
     <li><strong>Drop the sheet</strong> and set the grid until each cell is one frame.</li>
-    <li><strong>Choose WebP</strong> as the output format.</li>
+    <li><strong>Choose WebP frames or Animated WebP</strong> as the output format.</li>
     <li><strong>Set quality</strong> if you want smaller files. 90% is a good default.</li>
-    <li><strong>Download the ZIP</strong> with one WebP per frame.</li>
+    <li><strong>Download</strong> the ZIP of frames, or one animated WebP.</li>
   </ol>
 
   <h2>WebP vs PNG vs GIF</h2>
@@ -60,9 +60,10 @@ const description =
 
   <h2>Animated WebP</h2>
   <p>
-    WebP can hold an animation, but this converter currently exports a sequence of still WebP
-    files, not one animated WebP. Animated WebP and APNG export are not currently supported. If
-    you need a single animated file today, use the GIF export.
+    WebP can hold an animation, and this converter exports one: choose <em>Animated WebP</em> in the format menu for a single file with full alpha, per-frame timing, a loop option,
+    and the same quality control. It is usually much smaller than the same animation as GIF.
+    For maximum compatibility in chat apps and older viewers, GIF is still the safer share
+    format; for editing, use the frame sequence or Aseprite.
   </p>
 
   <h2>Pixel-art tips</h2>
@@ -77,8 +78,8 @@ const description =
   <details>
     <summary>Does this make an animated WebP?</summary>
     <p>
-      No. It exports one still WebP per frame inside a ZIP. GIF is the animated option in this
-      version.
+      Yes. Choose <em>Animated WebP</em> for one animated file; <em>WebP frames</em> still
+      gives you one still WebP per frame inside a ZIP.
     </p>
   </details>
 

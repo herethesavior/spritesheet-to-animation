@@ -3,6 +3,8 @@ import type { SpriteProject } from '../spritesheet/types';
 /** Every output the worker can produce. */
 export type ExportFormat =
   | 'gif'
+  | 'apng'
+  | 'webp-animated'
   | 'aseprite'
   | 'flic'
   | 'pixly'
@@ -18,7 +20,7 @@ export type ExportFormat =
 export interface EncodeOptions {
   /** Integer nearest-neighbor scale. */
   scale: number;
-  /** GIF loop flag. */
+  /** Loop flag for animated GIF, APNG, and WebP. */
   loop: boolean;
   /** 0-1, for JPEG and lossy WebP. */
   quality: number;

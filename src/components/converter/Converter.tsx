@@ -418,7 +418,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     const detected = detectGrid(sheet);
     if (detected.columns === null && detected.rows === null) {
       setNotice({
-        message: 'Could not detect a grid from transparent gaps - set columns and rows manually.',
+        message: 'Could not infer a grid from this sheet - set columns and rows manually.',
         tone: 'info',
       });
       return;

@@ -523,6 +523,51 @@ button:active {
   font-size: 13px;
 }
 
+/* Per-format sample previews at the top of tool pages. */
+.format-examples {
+  margin: 0 0 30px;
+}
+
+.format-examples__title {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.format-example {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+
+.format-example__preview {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border-radius: 4px;
+}
+
+.format-example__preview--wide {
+  width: min(100%, 256px);
+  height: auto;
+}
+
+.format-example figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.format-example figcaption strong {
+  color: var(--ink);
+}
+
 /* ---------- Form fields ---------- */
 .field {
   display: flex;

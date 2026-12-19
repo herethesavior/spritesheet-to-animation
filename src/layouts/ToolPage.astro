@@ -1,5 +1,6 @@
 ---
 import Converter from '../components/converter/Converter';
+import FormatExamples from '../components/FormatExamples.astro';
 import type { ExportFormat } from '../lib/workers/protocol';
 import BaseLayout from './BaseLayout.astro';
 
@@ -58,6 +59,7 @@ const jsonLd = [
     </div>
 
     <div class="container prose">
+      <FormatExamples format={format} />
       <slot />
     </div>
   </article>

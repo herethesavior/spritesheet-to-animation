@@ -1,8 +1,8 @@
-// Generates the example assets on the priority pages by driving the real
-// converter: a GIF, an Aseprite project, a WebP frame and a frame strip from
-// the bundled sample sheet. Run after `npm run build`:
+// Generates the example assets used on the converter pages by driving the
+// real converter: one output per format from the bundled slime sheet.
+// Run after `npm run build`:
 //   node scripts/generate-examples.mjs
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -50,45 +50,74 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ acceptDownloads: true });
 
-  const convert = async (path, button, outFile) => {
-    await page.goto(`${base}${path}`);
+  const convert = async (format, outFile) => {
+    await page.goto(base);
     await page.locator('[data-hydrated="true"]').waitFor();
     await page.getByRole('button', { name: 'Try the slime' }).click();
-    await page.getByRole('button', { name: button }).waitFor();
+    await page.getByLabel('Format').selectOption(format);
     const downloading = page.waitForEvent('download');
-    await page.getByRole('button', { name: button }).click();
+    await page.locator('.button--full').click();
     const download = await downloading;
     await download.saveAs(outFile);
     console.log(`wrote ${outFile}`);
   };
 
-  await convert('/', 'Download GIF', join(samples, 'slime.gif'));
-  await convert('/spritesheet-to-aseprite/', 'Download .aseprite', join(samples, 'slime.aseprite'));
+  // One real output per export option.
+  await convert('gif', join(samples, 'slime.gif'));
+  await convert('apng', join(samples, 'slime-apng.png'));
+  await convert('webp-animated', join(samples, 'slime-animated.webp'));
+  await convert('aseprite', join(samples, 'slime.aseprite'));
+  await convert('flic', join(samples, 'slime.flc'));
+  await convert('pixly', join(samples, 'slime-pixly.zip'));
+  await convert('png-frames', join(samples, 'slime-png-frames.zip'));
+  await convert('webp-frames', join(samples, 'slime-webp-frames.zip'));
+  await convert('jpeg-frames', join(samples, 'slime-jpeg-frames.zip'));
+  await convert('bmp-frames', join(samples, 'slime-bmp-frames.zip'));
+  await convert('tga-frames', join(samples, 'slime-tga-frames.zip'));
+  await convert('qoi-frames', join(samples, 'slime-qoi-frames.zip'));
+  await convert('pcx-frames', join(samples, 'slime-pcx-frames.zip'));
+  await convert('ico', join(samples, 'slime-ico-frames.zip'));
 
-  const webpZip = join(samples, 'slime-webp.zip');
-  await convert('/spritesheet-to-webp/', 'Download 8 WebPs (ZIP)', webpZip);
-  const webpFiles = Object.entries(unzipSync(await readFile(webpZip)))
-    .filter(([name]) => name.endsWith('.webp'))
-    .sort(([a], [b]) => a.localeCompare(b));
-  if (webpFiles.length === 0) throw new Error('no WebP frames in the export');
-  await writeFile(join(samples, 'slime-frame.webp'), Buffer.from(webpFiles[0][1]));
-  await rm(webpZip);
+  // Mira's walk cycle, shown in the home page "How it works" figure.
+  await page.goto(base);
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.getByRole('button', { name: 'Try Mira' }).click();
+  const miraDownload = page.waitForEvent('download');
+  await page.locator('.button--full').click();
+  await (await miraDownload).saveAs(join(samples, 'mira-walk.gif'));
+  console.log(`wrote ${join(samples, 'mira-walk.gif')}`);
 
-  const pngZip = join(samples, 'slime-png.zip');
-  await convert('/spritesheet-splitter/', 'Download 8 PNGs (ZIP)', pngZip);
-  const pngFiles = Object.entries(unzipSync(await readFile(pngZip)))
+  const zipEntries = async (file) =>
+    Object.entries(unzipSync(await readFile(file)))
+      .filter(([name]) => !name.endsWith('/'))
+      .sort(([a], [b]) => a.localeCompare(b));
+
+  // Previews for formats a browser cannot render directly.
+  const pngFiles = await zipEntries(join(samples, 'slime-png-frames.zip'));
+  const pngFrames = pngFiles
     .filter(([name]) => name.endsWith('.png'))
-    .sort(([a], [b]) => a.localeCompare(b));
-  if (pngFiles.length === 0) throw new Error('no PNG frames in the export');
-  const frames = pngFiles.map(([, data]) => PNG.sync.read(Buffer.from(data)));
+    .map(([, data]) => PNG.sync.read(Buffer.from(data)));
+  await writeFile(join(samples, 'slime-frame.png'), PNG.sync.write(pngFrames[0]));
+
+  const frames = pngFrames;
   const { width, height } = frames[0];
   const strip = new PNG({ width: width * frames.length, height });
   frames.forEach((frame, index) => {
     PNG.bitblt(frame, strip, 0, 0, width, height, index * width, 0);
   });
   await writeFile(join(samples, 'slime-frames.png'), PNG.sync.write(strip));
-  console.log(`wrote ${join(samples, 'slime-frames.png')} (${frames.length} frames)`);
-  await rm(pngZip);
+
+  const jpegFiles = await zipEntries(join(samples, 'slime-jpeg-frames.zip'));
+  const firstJpeg = jpegFiles.find(([name]) => /\.jpe?g$/i.test(name));
+  if (firstJpeg) await writeFile(join(samples, 'slime-frame.jpg'), Buffer.from(firstJpeg[1]));
+
+  const webpFiles = await zipEntries(join(samples, 'slime-webp-frames.zip'));
+  const firstWebp = webpFiles.find(([name]) => name.endsWith('.webp'));
+  if (firstWebp) await writeFile(join(samples, 'slime-frame.webp'), Buffer.from(firstWebp[1]));
+
+  const icoFiles = await zipEntries(join(samples, 'slime-ico-frames.zip'));
+  const firstIco = icoFiles.find(([name]) => name.endsWith('.ico'));
+  if (firstIco) await writeFile(join(samples, 'slime.ico'), Buffer.from(firstIco[1]));
 } finally {
   await browser.close();
   server.close();

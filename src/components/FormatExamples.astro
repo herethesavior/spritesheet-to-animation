@@ -1,0 +1,42 @@
+---
+import type { ExportFormat } from '../lib/workers/protocol';
+import { FORMAT_EXAMPLES } from './format-examples';
+
+interface Props {
+  format: ExportFormat;
+}
+
+const { format } = Astro.props;
+const examples = FORMAT_EXAMPLES[format] ?? [];
+---
+{
+  examples.length > 0 && (
+    <div class="format-examples">
+      <p class="format-examples__title">Sample output</p>
+      {examples.map((example) => (
+        <figure class="format-example">
+          <img
+            class:list={[
+              'format-example__preview',
+              { 'format-example__preview--wide': example.wide },
+            ]}
+            src={example.preview}
+            alt={example.previewAlt}
+            width={example.width}
+            height={example.height}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>
+            <strong>{example.label}</strong>
+            {example.note ? <span class="meta"> · {example.note}</span> : null}
+            {' - '}
+            <a href={example.file} download>
+              Download sample
+            </a>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}

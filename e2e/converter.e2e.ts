@@ -50,9 +50,17 @@ test('the Mira sample loads as a 5x5 grid', async ({ page }) => {
   await page.getByRole('button', { name: 'Try Mira' }).click();
 
   await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
-  await expect(page.getByText('25 frames', { exact: false })).toBeVisible();
-  await expect(page.getByText('256×256 px', { exact: false })).toBeVisible();
+  await expect(page.getByText('25 frames · 256×256px')).toBeVisible();
   await expect(page.getByLabel('Speed (fps)')).toHaveValue('24');
+});
+
+test('tool pages offer a sample output download', async ({ page }) => {
+  await page.goto('/spritesheet-to-qoi/');
+  await expect(page.getByText('Sample output')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Download sample' })).toHaveAttribute(
+    'href',
+    '/samples/slime-qoi-frames.zip',
+  );
 });
 
 test('workspace screenshot', async ({ page }) => {

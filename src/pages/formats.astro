@@ -123,14 +123,14 @@ const jsonLd = [
         A 1990s Autodesk animation format still used by retro players and emulators. It is
         8-bit indexed, so colors are quantized to a 256-color palette and transparency is
         flattened onto a background. FLC supports any size; classic FLI is fixed at 320x200,
-        so smaller frames are centered on that canvas.
+        so smaller frames are centered on that canvas. <a href="/spritesheet-to-flc/">Open the FLIC converter</a>.
       </p>
 
       <h3>Pixly project (.anim + .png)</h3>
       <p>
         The Android pixel-art app stores animations as an XML manifest plus a companion PNG
         sheet. The export is a ZIP containing both files, including the format's legacy <code>totalCollumns</code> spelling. Pixly is no longer actively developed, so this is
-        best-effort.
+        best-effort. <a href="/spritesheet-to-pixly/">Open the Pixly converter</a>.
       </p>
 
       <h2>Still-image and icon formats</h2>
@@ -152,38 +152,38 @@ const jsonLd = [
       <p>
         Small opaque files for previews and thumbnails. There is no transparency, so
         transparent pixels are composited onto the background color you choose. Avoid it for
-        crisp pixel art if quality matters.
+        crisp pixel art if quality matters. <a href="/spritesheet-to-jpeg/">Open the JPEG converter</a>.
       </p>
 
       <h3>BMP (.bmp)</h3>
       <p>
         Uncompressed Windows bitmap. Useful for old tools that cannot read PNG. Files are much
-        larger, and 32-bit BMP support varies between readers.
+        larger, and 32-bit BMP support varies between readers. <a href="/spritesheet-to-bmp/">Open the BMP converter</a>.
       </p>
 
       <h3>TGA (.tga)</h3>
       <p>
         32-bit Targa with alpha, a long-standing favorite in game asset pipelines and old
-        engines. Uncompressed output keeps it universally readable.
+        engines. Uncompressed output keeps it universally readable. <a href="/spritesheet-to-tga/">Open the TGA converter</a>.
       </p>
 
       <h3>QOI (.qoi)</h3>
       <p>
         Quite OK Image: lossless, simple to decode, and fast. A good choice when a lightweight
-        decoder is easier to embed than libpng.
+        decoder is easier to embed than libpng. <a href="/spritesheet-to-qoi/">Open the QOI converter</a>.
       </p>
 
       <h3>PCX (.pcx)</h3>
       <p>
         A DOS-era indexed format. The export is 8-bit with a 256-color palette, so
-        transparency becomes the chosen background color.
+        transparency becomes the chosen background color. <a href="/spritesheet-to-pcx/">Open the PCX converter</a>.
       </p>
 
       <h3>ICO (.ico)</h3>
       <p>
         A Windows icon container with the selected frame rendered at 16, 24, 32, 48, 64, 128,
         and 256 px. One multi-size ICO is produced per frame; with several frames the icons are
-        packed into a ZIP.
+        packed into a ZIP. <a href="/spritesheet-to-ico/">Open the ICO converter</a>.
       </p>
 
       <h2>Choosing an output</h2>

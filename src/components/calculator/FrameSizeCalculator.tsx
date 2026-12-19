@@ -11,8 +11,10 @@ const DEFAULTS: Record<keyof FrameSizeInput, string> = {
   sheetHeight: '256',
   columns: '8',
   rows: '4',
-  marginX: '0',
-  marginY: '0',
+  marginLeft: '0',
+  marginRight: '0',
+  marginTop: '0',
+  marginBottom: '0',
   spacingX: '0',
   spacingY: '0',
 };
@@ -20,16 +22,18 @@ const DEFAULTS: Record<keyof FrameSizeInput, string> = {
 const FIELDS: {
   key: keyof FrameSizeInput;
   label: string;
-  group: 'sheet' | 'grid' | 'offset';
+  group: 'sheet' | 'grid' | 'margin' | 'spacing';
 }[] = [
   { key: 'sheetWidth', label: 'Sheet width', group: 'sheet' },
   { key: 'sheetHeight', label: 'Sheet height', group: 'sheet' },
   { key: 'columns', label: 'Columns', group: 'grid' },
   { key: 'rows', label: 'Rows', group: 'grid' },
-  { key: 'marginX', label: 'Horizontal margin', group: 'offset' },
-  { key: 'marginY', label: 'Vertical margin', group: 'offset' },
-  { key: 'spacingX', label: 'Horizontal spacing', group: 'offset' },
-  { key: 'spacingY', label: 'Vertical spacing', group: 'offset' },
+  { key: 'marginLeft', label: 'Left margin', group: 'margin' },
+  { key: 'marginRight', label: 'Right margin', group: 'margin' },
+  { key: 'marginTop', label: 'Top margin', group: 'margin' },
+  { key: 'marginBottom', label: 'Bottom margin', group: 'margin' },
+  { key: 'spacingX', label: 'Horizontal spacing', group: 'spacing' },
+  { key: 'spacingY', label: 'Vertical spacing', group: 'spacing' },
 ];
 
 function toInput(drafts: Record<keyof FrameSizeInput, string>): FrameSizeInput {
@@ -39,8 +43,10 @@ function toInput(drafts: Record<keyof FrameSizeInput, string>): FrameSizeInput {
     sheetHeight: number(drafts.sheetHeight),
     columns: number(drafts.columns),
     rows: number(drafts.rows),
-    marginX: number(drafts.marginX),
-    marginY: number(drafts.marginY),
+    marginLeft: number(drafts.marginLeft),
+    marginRight: number(drafts.marginRight),
+    marginTop: number(drafts.marginTop),
+    marginBottom: number(drafts.marginBottom),
     spacingX: number(drafts.spacingX),
     spacingY: number(drafts.spacingY),
   };
@@ -103,7 +109,8 @@ export default function FrameSizeCalculator() {
   const groups = [
     { id: 'sheet', legend: 'Sheet size (px)' },
     { id: 'grid', legend: 'Grid' },
-    { id: 'offset', legend: 'Margins and spacing (px)' },
+    { id: 'margin', legend: 'Margins (px)' },
+    { id: 'spacing', legend: 'Spacing between frames (px)' },
   ] as const;
 
   const remainderNote = outcome.ok
@@ -144,7 +151,7 @@ export default function FrameSizeCalculator() {
                       id={id}
                       type="number"
                       inputMode="numeric"
-                      min={field.group === 'offset' ? 0 : 1}
+                      min={field.group === 'margin' || field.group === 'spacing' ? 0 : 1}
                       step={1}
                       value={drafts[field.key]}
                       aria-invalid={issue ? true : undefined}

@@ -11,8 +11,10 @@ const base: FrameSizeInput = {
   sheetHeight: 256,
   columns: 8,
   rows: 4,
-  marginX: 0,
-  marginY: 0,
+  marginLeft: 0,
+  marginRight: 0,
+  marginTop: 0,
+  marginBottom: 0,
   spacingX: 0,
   spacingY: 0,
 };
@@ -41,7 +43,27 @@ describe('calculateFrameSize', () => {
   });
 
   it('subtracts horizontal and vertical margins', () => {
-    const value = expectOk({ sheetWidth: 520, sheetHeight: 272, marginX: 4, marginY: 4 });
+    const value = expectOk({
+      sheetWidth: 520,
+      sheetHeight: 272,
+      marginLeft: 4,
+      marginRight: 4,
+      marginTop: 4,
+      marginBottom: 4,
+    });
+    expect(value.frameWidth).toBe(64);
+    expect(value.frameHeight).toBe(66);
+  });
+
+  it('handles unequal margins on opposite sides', () => {
+    const value = expectOk({
+      sheetWidth: 520,
+      sheetHeight: 272,
+      marginLeft: 2,
+      marginRight: 6,
+      marginTop: 1,
+      marginBottom: 7,
+    });
     expect(value.frameWidth).toBe(64);
     expect(value.frameHeight).toBe(66);
   });
@@ -58,12 +80,14 @@ describe('calculateFrameSize', () => {
       sheetHeight: 280,
       columns: 4,
       rows: 2,
-      marginX: 1,
-      marginY: 2,
+      marginLeft: 1,
+      marginRight: 1,
+      marginTop: 2,
+      marginBottom: 2,
       spacingX: 4,
       spacingY: 6,
     });
-    // (530 - 2 - 3*4) / 4 = 129; (280 - 4 - 1*6) / 2 = 135
+    // (530 - 1 - 1 - 3*4) / 4 = 129; (280 - 2 - 2 - 1*6) / 2 = 135
     expect(value.frameWidth).toBe(129);
     expect(value.frameHeight).toBe(135);
     expect(value.totalFrames).toBe(8);
@@ -85,9 +109,9 @@ describe('calculateFrameSize', () => {
   });
 
   it('rejects negative margins and spacing', () => {
-    const issues = expectIssues({ marginX: -1, spacingY: -2 });
+    const issues = expectIssues({ marginLeft: -1, spacingY: -2 });
     expect(issues.map((issue) => issue.field)).toEqual(
-      expect.arrayContaining(['marginX', 'spacingY']),
+      expect.arrayContaining(['marginLeft', 'spacingY']),
     );
   });
 
@@ -97,9 +121,16 @@ describe('calculateFrameSize', () => {
   });
 
   it('rejects margins larger than the sheet', () => {
-    const issues = expectIssues({ sheetWidth: 100, sheetHeight: 100, marginX: 50, marginY: 60 });
+    const issues = expectIssues({
+      sheetWidth: 100,
+      sheetHeight: 100,
+      marginLeft: 50,
+      marginRight: 50,
+      marginTop: 60,
+      marginBottom: 60,
+    });
     expect(issues.map((issue) => issue.field)).toEqual(
-      expect.arrayContaining(['marginX', 'marginY']),
+      expect.arrayContaining(['marginLeft', 'marginTop']),
     );
   });
 

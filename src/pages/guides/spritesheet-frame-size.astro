@@ -3,8 +3,8 @@ import FrameSizeCalculator from '../../components/calculator/FrameSizeCalculator
 import GuidePage from '../../layouts/GuidePage.astro';
 ---
 <GuidePage
-  title="How to Find Spritesheet Frame Size and Grid"
-  description="Work out the frame width, height, rows and columns of a sprite sheet - including margins, spacing, non-square frames, and metadata from JSON or XML atlases."
+  title="Sprite Sheet Frame Size Calculator and Guide"
+  description="Calculate sprite sheet frame width and height from rows, columns, margins, and spacing with a free interactive calculator, plus how to read grid and atlas metadata."
   heading="How to find spritesheet frame size"
   intro="Frame size is the one number that makes a sheet usable. It is usually simple arithmetic, with a few traps."
   path="/guides/spritesheet-frame-size/"
@@ -30,8 +30,12 @@ frameHeight = sheetHeight / rows</code></pre>
   <pre><code>frameWidth  = (sheetWidth  - left - right  - gapX * (columns - 1)) / columns
 frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code></pre>
   <p>
-    The calculator above uses one margin value per axis, applied to both sides (so <code>left = right = horizontal margin</code>). If the sheet has different margins on each
-    side, add them together and enter the total, or use the splitter's per-side fields.
+    <code>sheetWidth</code> and <code>sheetHeight</code> are the full image size; <code>left</code>, <code>right</code>, <code>top</code>, and <code>bottom</code> are the outer margins; <code>columns</code> and <code>rows</code> are the cell counts; <code>gapX</code> and <code>gapY</code> are the gaps between cells. The result is the exact frame width and height, which may be fractional.
+  </p>
+  <p>
+    The calculator above uses exactly this formula with four separate margins. Worked example:
+    a 520×272 sheet with 8 columns, 4 rows, left/right margins of 2 and 6, top/bottom margins
+    of 1 and 7, and no spacing gives <code>(520 - 2 - 6) / 8 = 64</code> px wide and <code>(272 - 1 - 7) / 4 = 66</code> px high.
   </p>
   <p>
     If the result is not a whole number, the grid does not fit exactly. Either the counts are

@@ -11,21 +11,32 @@ import GuidePage from '../../layouts/GuidePage.astro';
   updated="2026-12-19"
 >
   <h2>Option 1: slice the sheet inside Unity</h2>
+  <p>
+    These steps follow the Unity 6 manual; Unity 2022 LTS and later 6.x releases use the same
+    Sprite Editor.
+  </p>
   <ol>
-    <li>Drop the PNG into your <code>Assets</code> folder and select it.</li>
     <li>
-      In the Inspector, set <strong>Texture Type</strong> to <em>Sprite (2D and UI)</em> and <strong>Sprite Mode</strong> to <em>Multiple</em>. Apply.
+      Select the PNG in the Project window, then in the Inspector set <strong>Texture Type</strong> to <em>Sprite (2D and UI)</em> and <strong>Sprite Mode</strong> to <em>Multiple</em>. Apply.
     </li>
     <li>Open the <strong>Sprite Editor</strong>.</li>
     <li>
-      Choose <em>Slice</em>, then <em>Grid By Cell Size</em>. Enter the frame width and height
-      in pixels. If the sheet has a border or gaps, use the Offset and Padding fields.
+      In the toolbar, open the <em>Slice</em> dropdown and choose a method: <em>Grid By Cell Size</em> when you know the frame size, <em>Grid By Cell Count</em> when you know the rows and columns, or <em>Automatic</em> when frames are separated by transparency.
     </li>
-    <li>Pick a pivot (Bottom or Center is usually right for characters), press <em>Slice</em>, then the Slice menu, and Apply.</li>
+    <li>
+      Configure the method. Grid By Cell Size takes a <strong>Pixel Size</strong>; Grid By Cell
+      Count takes <strong>Column &amp; Row</strong>. Use <strong>Offset</strong> for an outer
+      border and <strong>Padding</strong> for gaps between cells, and pick a <strong>Pivot</strong> (Bottom or Center is usually right for characters).
+    </li>
+    <li>
+      Click <em>Slice</em> to apply the method. Red outlines preview the result; drag a
+      sprite's handles to fix an individual cell.
+    </li>
+    <li>Click <em>Apply</em> in the Sprite Editor toolbar to save.</li>
   </ol>
   <p>
     Every cell becomes its own sprite asset with an index suffix, ready to drag into the
-    project.
+    project. The full reference is Unity's <a href="https://docs.unity.com/en-us/engine/6000.6/manual/unity2d/sprite/use-editor">Sprite Editor manual</a>.
   </p>
 
   <h2>Option 2: split the sheet first</h2>

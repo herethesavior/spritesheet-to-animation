@@ -39,6 +39,27 @@ describe('ICO', () => {
       expect([...entry.png.data.subarray(0, 4)]).toEqual([255, 0, 0, 255]);
     }
   });
+
+  it('centers a non-square frame without stretching it', () => {
+    const image = makeImage(4, 2, () => [255, 0, 0, 255]);
+    const frame: Frame = {
+      index: 0,
+      width: 4,
+      height: 2,
+      data: image.data,
+      durationMs: 100,
+    };
+
+    const [entry] = decodeIco(encodeIco(frame, { sizes: [8] }).data);
+    expect(entry.png.width).toBe(8);
+    expect(entry.png.height).toBe(8);
+    // 4x2 becomes 8x4, centered vertically: rows 2-5 are art, the rest transparent.
+    const alphaAt = (x: number, y: number) => entry.png.data[(y * 8 + x) * 4 + 3];
+    expect(alphaAt(4, 0)).toBe(0);
+    expect(alphaAt(4, 2)).toBe(255);
+    expect(alphaAt(4, 5)).toBe(255);
+    expect(alphaAt(4, 6)).toBe(0);
+  });
 });
 
 describe('PCX', () => {

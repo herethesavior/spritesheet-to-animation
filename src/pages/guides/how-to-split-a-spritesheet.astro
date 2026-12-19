@@ -15,6 +15,30 @@ import GuidePage from '../../layouts/GuidePage.astro';
     wrong are the grid, the gaps between cells, and the order of the frames. This guide covers
     all three, plus what to do with the frames once you have them.
   </p>
+  <figure class="example">
+    <div class="example__media">
+      <img
+        class="example__sheet"
+        src="/samples/slime.png"
+        alt="Sample sprite sheet: eight 32 by 32 slime frames in a 4 by 2 grid"
+        width="128"
+        height="64"
+        loading="lazy"
+      />
+      <span class="example__arrow" aria-hidden="true">→</span>
+      <img
+        class="example__strip"
+        src="/samples/slime-frames.png"
+        alt="The same sheet split into eight individual 32 by 32 frames in a row"
+        width="256"
+        height="32"
+        loading="lazy"
+      />
+    </div>
+    <figcaption>
+      A sheet before and after splitting - the frames are actual output from this tool.
+    </figcaption>
+  </figure>
 
   <h2>1. Identify the grid</h2>
   <p>
@@ -23,8 +47,12 @@ import GuidePage from '../../layouts/GuidePage.astro';
     rows. The full animation is usually read left to right, then the next row.
   </p>
   <p>
-    A quick sanity check: <code>columns × frameWidth</code> should equal the sheet width (plus
-    any margins). If it does not, the cell size or the column count is wrong.
+    A quick sanity check, including the margins and the gaps between cells:
+  </p>
+  <pre><code>sheetWidth  = left + right  + columns × frameWidth  + (columns - 1) × spacingX
+sheetHeight = top  + bottom + rows    × frameHeight + (rows    - 1) × spacingY</code></pre>
+  <p>
+    For example, 8 columns of 32 px frames with a 2 px left and right margin and 1 px gaps: <code>2 + 2 + 8 × 32 + 7 × 1 = 267</code> px wide. If the numbers do not add up, the cell size, the counts, or the margins are wrong.
   </p>
 
   <h2>2. Account for margins and spacing</h2>

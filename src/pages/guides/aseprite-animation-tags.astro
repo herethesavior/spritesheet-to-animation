@@ -24,8 +24,9 @@ import GuidePage from '../../layouts/GuidePage.astro';
     <li>Double-click the tag to rename it, change its frame range, or set its loop direction.</li>
   </ol>
   <p>
-    Tags are not layers and not groups. They overlap with frames, not with each other, and one
-    frame can belong to more than one tag (an overlap is allowed but rarely a good idea).
+    Tags are not layers and not groups. Each tag is a named range over frames, and ranges may
+    overlap - a frame can belong to more than one tag. Engines resolve overlaps differently,
+    so overlap should be intentional; most workflows keep ranges disjoint.
   </p>
 
   <h2>Loop directions</h2>
@@ -105,7 +106,10 @@ import GuidePage from '../../layouts/GuidePage.astro';
 
   <details>
     <summary>Can one frame be in multiple tags?</summary>
-    <p>Yes, the ranges may overlap, but most workflows keep them separate.</p>
+    <p>
+      Yes. Tag ranges may overlap, so a frame can belong to several tags. Keep the overlap
+      intentional, since engines may pick different tags for the same frame.
+    </p>
   </details>
 
   <details>

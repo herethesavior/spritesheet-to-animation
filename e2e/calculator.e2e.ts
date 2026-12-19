@@ -28,8 +28,10 @@ test('calculator validates bad inputs without crashing', async ({ page }) => {
   await expect(page.getByLabel('Columns')).toHaveAttribute('aria-invalid', 'true');
 
   await page.getByLabel('Columns').fill('8');
-  await page.getByLabel('Horizontal margin').fill('600');
-  await expect(page.getByText('Horizontal margins leave no room inside the sheet.')).toBeVisible();
+  await page.getByLabel('Left margin').fill('600');
+  await expect(
+    page.getByText('Left and right margins leave no room inside the sheet.'),
+  ).toBeVisible();
 });
 
 test('calculator resets and copies the result', async ({ page }) => {

@@ -68,8 +68,9 @@ const jsonLd = {
       <div class="section__head">
         <h2>One sheet, every format</h2>
         <p class="section__lead">
-          GIF, Aseprite, FLIC, Pixly, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO.
-          Animated formats come out as one file; still formats come out as a ZIP of frames.
+          Export one animated GIF, APNG, animated WebP, or FLIC file, an editable Aseprite
+          project, a Pixly project package, or individual frames in PNG, WebP, JPEG, BMP, TGA,
+          QOI, PCX, and ICO. Multi-file outputs arrive as one ZIP.
         </p>
       </div>
       <div class="format-grid">
@@ -195,8 +196,9 @@ const jsonLd = {
           <summary>How do I convert a spritesheet to a GIF?</summary>
           <p>
             Drop the sheet above, set the columns and rows so each cell holds one frame,
-            choose a speed, and press Download GIF. The GIF loops and keeps transparent
-            pixels transparent.
+            choose a speed, and press Download GIF. The GIF loops, and fully transparent
+            pixels stay transparent - GIF has no partial transparency, so semi-transparent
+            edges are thresholded during export.
           </p>
         </details>
         <details>
@@ -210,8 +212,9 @@ const jsonLd = {
           <summary>Which formats can I export?</summary>
           <p>
             Animated or project files: GIF, APNG, animated WebP, Aseprite (.aseprite), FLIC
-            (.flc or .fli), and Pixly (.anim). Still frames: PNG, WebP, JPEG, BMP, TGA, QOI,
-            PCX, and ICO. Multi-file outputs are packed into one ZIP.
+            (.flc or .fli), and Pixly (a ZIP with an .anim manifest and its PNG sheet). Still
+            frames: PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO (one multi-size icon per
+            frame). Multi-file outputs are packed into one ZIP.
           </p>
         </details>
         <details>

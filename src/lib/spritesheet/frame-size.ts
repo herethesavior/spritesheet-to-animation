@@ -5,10 +5,10 @@ export interface FrameSizeInput {
   sheetHeight: number;
   columns: number;
   rows: number;
-  /** Margin on the left and right of the sheet. */
-  marginX: number;
-  /** Margin on the top and bottom of the sheet. */
-  marginY: number;
+  marginLeft: number;
+  marginRight: number;
+  marginTop: number;
+  marginBottom: number;
   /** Gap between columns. */
   spacingX: number;
   /** Gap between rows. */
@@ -68,8 +68,16 @@ export function calculateFrameSize(input: FrameSizeInput): FrameSizeOutcome {
   const heightOk = requireInteger(input.sheetHeight, 'sheetHeight', 'Sheet height', 1, issues);
   const columnsOk = requireInteger(input.columns, 'columns', 'Columns', 1, issues);
   const rowsOk = requireInteger(input.rows, 'rows', 'Rows', 1, issues);
-  const marginXOk = requireInteger(input.marginX, 'marginX', 'Horizontal margin', 0, issues);
-  const marginYOk = requireInteger(input.marginY, 'marginY', 'Vertical margin', 0, issues);
+  const marginLeftOk = requireInteger(input.marginLeft, 'marginLeft', 'Left margin', 0, issues);
+  const marginRightOk = requireInteger(input.marginRight, 'marginRight', 'Right margin', 0, issues);
+  const marginTopOk = requireInteger(input.marginTop, 'marginTop', 'Top margin', 0, issues);
+  const marginBottomOk = requireInteger(
+    input.marginBottom,
+    'marginBottom',
+    'Bottom margin',
+    0,
+    issues,
+  );
   const spacingXOk = requireInteger(input.spacingX, 'spacingX', 'Horizontal spacing', 0, issues);
   const spacingYOk = requireInteger(input.spacingY, 'spacingY', 'Vertical spacing', 0, issues);
 
@@ -78,27 +86,29 @@ export function calculateFrameSize(input: FrameSizeInput): FrameSizeOutcome {
     !heightOk ||
     !columnsOk ||
     !rowsOk ||
-    !marginXOk ||
-    !marginYOk ||
+    !marginLeftOk ||
+    !marginRightOk ||
+    !marginTopOk ||
+    !marginBottomOk ||
     !spacingXOk ||
     !spacingYOk
   ) {
     return { ok: false, issues };
   }
 
-  const usableWidth = input.sheetWidth - 2 * input.marginX;
-  const usableHeight = input.sheetHeight - 2 * input.marginY;
+  const usableWidth = input.sheetWidth - input.marginLeft - input.marginRight;
+  const usableHeight = input.sheetHeight - input.marginTop - input.marginBottom;
 
   if (usableWidth <= 0) {
     issues.push({
-      field: 'marginX',
-      message: 'Horizontal margins leave no room inside the sheet.',
+      field: 'marginLeft',
+      message: 'Left and right margins leave no room inside the sheet.',
     });
   }
   if (usableHeight <= 0) {
     issues.push({
-      field: 'marginY',
-      message: 'Vertical margins leave no room inside the sheet.',
+      field: 'marginTop',
+      message: 'Top and bottom margins leave no room inside the sheet.',
     });
   }
 

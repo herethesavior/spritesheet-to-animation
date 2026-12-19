@@ -1,7 +1,7 @@
-import UPNG from 'upng-js';
 import { ByteWriter } from '../binary/writer';
 import { resizeFrame } from '../spritesheet/transform';
 import type { Frame } from '../spritesheet/types';
+import { encodePngBytes } from './png';
 import type { EncodedFile } from './types';
 
 export interface IcoOptions {
@@ -11,6 +11,25 @@ export interface IcoOptions {
 }
 
 const DEFAULT_SIZES = [16, 24, 32, 48, 64, 128, 256];
+
+function fitSquare(frame: Frame, size: number): Frame {
+  const scale = size / Math.max(frame.width, frame.height);
+  const width = Math.max(1, Math.min(size, Math.round(frame.width * scale)));
+  const height = Math.max(1, Math.min(size, Math.round(frame.height * scale)));
+  const resized = resizeFrame(frame, width, height);
+  if (width === size && height === size) return resized;
+
+  const data = new Uint8ClampedArray(size * size * 4);
+  const offsetX = Math.floor((size - width) / 2);
+  const offsetY = Math.floor((size - height) / 2);
+  for (let y = 0; y < height; y++) {
+    const source = y * width * 4;
+    const destination = ((y + offsetY) * size + offsetX) * 4;
+    data.set(resized.data.subarray(source, source + width * 4), destination);
+  }
+
+  return { ...frame, width: size, height: size, data };
+}
 
 /** Windows icon container with PNG-compressed images at several sizes. */
 export function encodeIco(frame: Frame, options: IcoOptions = {}): EncodedFile {
@@ -27,12 +46,8 @@ export function encodeIco(frame: Frame, options: IcoOptions = {}): EncodedFile {
   }
 
   const images = sizes.map((size) => {
-    const scaled = resizeFrame(frame, size, size);
-    const rgba = scaled.data.buffer.slice(
-      scaled.data.byteOffset,
-      scaled.data.byteOffset + scaled.data.byteLength,
-    ) as ArrayBuffer;
-    return { size, png: new Uint8Array(UPNG.encode([rgba], size, size, 0)) };
+    const scaled = fitSquare(frame, size);
+    return { size, png: encodePngBytes(size, size, scaled.data) };
   });
 
   const directorySize = 6 + images.length * 16;

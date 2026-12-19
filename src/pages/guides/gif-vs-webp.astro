@@ -12,7 +12,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
 >
   <h2>Quick answer</h2>
   <ul>
-    <li><strong>Sharing one animation:</strong> GIF, because it animates everywhere.</li>
+    <li><strong>Sharing one animation:</strong> GIF for universal playback; animated WebP or APNG when size and alpha matter and the viewer supports them.</li>
     <li><strong>Pixel-exact frames with alpha:</strong> PNG first, WebP if file size matters.</li>
     <li><strong>Engine import:</strong> PNG frames, not GIF or WebP.</li>
   </ul>
@@ -61,7 +61,8 @@ import GuidePage from '../../layouts/GuidePage.astro';
   <p>
     This site exports animated GIF, animated WebP, and APNG, as well as still WebP frames.
     GIF remains the most universally accepted animated file; WebP and APNG are smaller and
-    keep full alpha.
+    keep full alpha. APNG is the lossless animated option - a good fit when exact pixels
+    matter more than file size.
   </p>
 
   <h2>Pixel-art specifics</h2>

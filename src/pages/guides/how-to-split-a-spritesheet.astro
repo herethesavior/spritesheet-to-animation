@@ -3,7 +3,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
 ---
 <GuidePage
   title="How to Split a Spritesheet into Frames (Free Tool)"
-  description="Split a sprite sheet into individual frames: set the grid, margins and spacing, check the preview, and export PNG, WebP, BMP, TGA or animated GIF."
+  description="Split a sprite sheet into individual frames: set the grid, margins and spacing, check the preview, and export PNG, WebP, APNG, animated WebP or GIF."
   heading="How to split a spritesheet into frames"
   intro="A spritesheet is one image holding many frames. Splitting it is the first step before editing, re-timing, or importing the art into an engine."
   path="/guides/how-to-split-a-spritesheet/"
@@ -77,7 +77,7 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
   <h2>4. Choose an output</h2>
   <ul>
     <li><strong>PNG frames</strong> for editing, archiving, or importing into an engine.</li>
-    <li><strong>GIF</strong> for a quick shareable preview of the animation.</li>
+    <li><strong>GIF or animated WebP/APNG</strong> for a quick shareable preview of the animation.</li>
     <li><strong>Aseprite</strong> if you want to keep editing the timeline with tags.</li>
     <li><strong>WebP</strong> when you want smaller files with alpha.</li>
   </ul>
@@ -115,7 +115,7 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
   <ul>
     <li>Import them as an animation in Aseprite or Godot.</li>
     <li>Zip them for an asset pipeline or a client.</li>
-    <li>Re-export them as a GIF for a devlog or README.</li>
+    <li>Re-export them as a GIF, APNG, or animated WebP for a devlog or README.</li>
     <li>Generate a JSON atlas (on the roadmap).</li>
   </ul>
 
@@ -148,8 +148,8 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
   <details>
     <summary>Does splitting reduce quality?</summary>
     <p>
-      No. Frames are copied pixel for pixel. PNG output is lossless; JPEG and WebP are the only
-      lossy options.
+      No. Frames are copied pixel for pixel. PNG output is lossless; JPEG and lossy WebP are
+      the only lossy options.
     </p>
   </details>
   <h2>Related</h2>

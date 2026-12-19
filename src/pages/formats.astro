@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const title = 'Supported Formats - GIF, Aseprite, WebP, FLIC, PNG & More';
 const description =
-  'Every spritesheet export format this converter supports: animated GIF, Aseprite, FLIC, Pixly, PNG, WebP, JPEG, BMP, TGA, QOI, PCX, and ICO.';
+  'Every spritesheet export format this converter supports: animated GIF, WebP and APNG, Aseprite, FLIC, Pixly, PNG, JPEG, BMP, TGA, QOI, PCX, and ICO.';
 
 const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL('/formats/', site);
@@ -134,8 +134,7 @@ const jsonLd = [
         Modern compression with full alpha. The browser encoder is lossy by default, so use
         the quality control and compare against PNG for flat pixel art. Export still WebP frames
         (one per frame, in a ZIP) or a single animated WebP - the animation keeps full alpha and
-        is usually much smaller than the same GIF. Animated APNG is available from the PNG
-        family. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
+        is usually much smaller than the same GIF. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
       </p>
 
       <h3>JPEG (.jpg, .jpeg)</h3>
@@ -172,7 +171,8 @@ const jsonLd = [
       <h3>ICO (.ico)</h3>
       <p>
         A Windows icon container with the selected frame rendered at 16, 24, 32, 48, 64, 128,
-        and 256 px. One ICO per frame when the sheet has several.
+        and 256 px. One multi-size ICO is produced per frame; with several frames the icons are
+        packed into a ZIP.
       </p>
 
       <h2>Choosing an output</h2>

@@ -54,8 +54,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
 
   <h2 id="from-spritesheet-rows-to-tags">From spritesheet rows to tags</h2>
   <p>
-    A common sheet layout has one animation per row. When you convert it with the <a href="/spritesheet-to-aseprite/">spritesheet to Aseprite converter</a>, the <em>Row tag names</em> field creates one tag per row from names like <code>idle, walk, jump</code>. Tags are generated only for a row-major grid with no excluded
-    cells, because each tag must map to a contiguous frame range.
+    A common sheet layout has one animation per row. When you convert it with the <a href="/spritesheet-to-aseprite/">spritesheet to Aseprite converter</a>, the <em>Row tag names</em> field creates one tag per row from names like <code>idle, walk, jump</code>. Tags are generated only for a row-major grid with no excluded or skipped empty cells, because each tag must map to a contiguous frame range.
   </p>
   <p>
     The result is an editable Aseprite project: one layer, one frame per cell, the sheet's grid,

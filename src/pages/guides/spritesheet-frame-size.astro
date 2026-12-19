@@ -63,7 +63,7 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
   <h2 id="reading-the-size-from-the-metadata">Reading the size from the metadata</h2>
   <p>If the sheet shipped with an atlas file, use it:</p>
   <ul>
-    <li><strong>Aseprite JSON:</strong> each frame has <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code>, plus <code>duration</code> and optional tags.</li>
+    <li><strong>Aseprite JSON:</strong> each frame has <code>x</code>, <code>y</code>, <code>w</code>, <code>h</code>, and <code>duration</code>; animation tags live in <code>meta.frameTags</code>.</li>
     <li><strong>TexturePacker / Phaser JSON:</strong> frame entries have <code>frame</code> rectangles, sometimes with <code>sourceSize</code> for trimmed frames.</li>
     <li><strong>Sparrow / FNF XML:</strong> <code>SubTexture</code> entries carry <code>width</code>, <code>height</code>, and sometimes <code>frameX</code>/<code>frameY</code> for trimming.</li>
   </ul>
@@ -136,8 +136,8 @@ frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code>
   <details>
     <summary>What if frames are different sizes?</summary>
     <p>
-      That is a packed atlas, not a regular grid. You need the atlas metadata or an
-      auto-detecting splitter; a fixed grid will not fit it.
+      That is a packed atlas, not a regular grid. You need the atlas metadata; a fixed grid
+      will not fit it.
     </p>
   </details>
   <h2 id="related">Related</h2>

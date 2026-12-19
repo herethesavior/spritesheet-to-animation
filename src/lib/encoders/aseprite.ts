@@ -88,7 +88,10 @@ export function encodeAseprite(project: SpriteProject, options: AsepriteOptions 
 
     writer.u32(0); // frame size, patched later
     writer.u16(FRAME_MAGIC);
-    writer.u16(0xffff); // use the new chunk-count field
+    // Old chunk-count field. It must hold the real count: LibreSprite reads
+    // only this field, and Aseprite switches to the new field only when this
+    // one is 0xFFFF *and* smaller than the new count.
+    writer.u16(chunkCount);
     writer.u16(Math.min(0xffff, Math.max(0, Math.round(frame.durationMs))));
     writer.u16(0);
     writer.u32(chunkCount);

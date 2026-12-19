@@ -82,7 +82,8 @@ export function decodeAseprite(input: Uint8Array): DecodedAseprite {
     const durationMs = u16();
     skip(2);
     const newChunks = u32();
-    const chunkCount = newChunks || oldChunks;
+    // Exactly how Aseprite resolves the two chunk-count fields.
+    const chunkCount = oldChunks === 0xffff && oldChunks < newChunks ? newChunks : oldChunks;
     let pixels: Uint8ClampedArray | null = null;
 
     for (let chunk = 0; chunk < chunkCount; chunk++) {

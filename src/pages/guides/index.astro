@@ -3,13 +3,25 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const title = 'Sprite Sheet Guides - Splitting, Aseprite, Engines & Formats';
 const description =
-  'Practical guides for sprite sheets: splitting frames, Aseprite timelines, Unity and Godot workflows, frame sizes, GIF optimization, and format choices.';
+  'Practical guides for sprite sheets: splitting frames, grid detection, Aseprite, Unity and Godot workflows, frame sizes, GIF optimization, and format choices.';
 const guides = [
   {
     href: '/guides/how-to-split-a-spritesheet/',
-    title: 'How to split a spritesheet',
+    title: 'How to split a spritesheet into frames',
     description: 'Cut a sheet into frames by grid, margins, and spacing - and what to do with the output.',
     tag: 'Workflow',
+  },
+  {
+    href: '/guides/sprite-sheet-rows-columns/',
+    title: "How to find a sprite sheet's rows and columns",
+    description: 'Read the gutters, check the count, and use auto-detection when the sheet is irregular.',
+    tag: 'Grid',
+  },
+  {
+    href: '/guides/sprite-sheet-margin-spacing/',
+    title: "How to find a sprite sheet's margins and spacing",
+    description: 'Measure the outer border and the gaps between cells so frames stop drifting.',
+    tag: 'Grid',
   },
   {
     href: '/guides/aseprite-animation-tags/',
@@ -19,7 +31,7 @@ const guides = [
   },
   {
     href: '/guides/spritesheet-frame-size/',
-    title: 'Find the frame size',
+    title: 'How to find spritesheet frame size',
     description: 'Work out cell width and height from the sheet, the grid, or an atlas file.',
     tag: 'Math',
   },
@@ -31,25 +43,25 @@ const guides = [
   },
   {
     href: '/guides/unity-sprite-sheet/',
-    title: 'Use a sprite sheet in Unity',
+    title: 'How to use a sprite sheet in Unity',
     description: 'Slice by grid, build an animation clip, and keep pixel art crisp.',
     tag: 'Unity',
   },
   {
     href: '/guides/godot-sprite-sheet/',
-    title: 'Use a sprite sheet in Godot 4',
+    title: 'How to use a sprite sheet in Godot 4',
     description: 'Add frames from a sheet in SpriteFrames and animate with AnimatedSprite2D.',
     tag: 'Godot',
   },
   {
     href: '/guides/optimize-gif/',
-    title: 'Optimize a GIF',
+    title: 'How to optimize a GIF',
     description: 'Shrink a sprite GIF without wrecking its colors, timing, or loop.',
     tag: 'Performance',
   },
   {
     href: '/guides/scale-pixel-art/',
-    title: 'Scale pixel art without blur',
+    title: 'How to scale pixel art without blur',
     description: 'Nearest-neighbor, whole-number factors, and the right CSS.',
     tag: 'Craft',
   },
@@ -72,10 +84,10 @@ const guides = [
 
     <div class="container container--narrow">
       <p class="section__lead">
-        Eight guides, each for a different moment: cutting a sheet apart, rebuilding it as an
-        editable timeline, getting frames into Unity or Godot, shrinking a GIF, or scaling pixel
-        art cleanly. They stay short on purpose - the tool does the work, the guide explains the
-        decision.
+        Ten guides, each for a different moment: cutting a sheet apart, finding its grid,
+        rebuilding it as an editable timeline, getting frames into Unity or Godot, shrinking a
+        GIF, or scaling pixel art cleanly. They stay short on purpose - the tool does the work,
+        the guide explains the decision.
       </p>
 
       <div class="guide-list">

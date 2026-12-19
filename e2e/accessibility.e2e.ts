@@ -21,6 +21,8 @@ const pages = [
   '/formats/',
   '/guides/how-to-split-a-spritesheet/',
   '/guides/spritesheet-frame-size/',
+  '/guides/sprite-sheet-rows-columns/',
+  '/guides/sprite-sheet-margin-spacing/',
 ];
 
 for (const path of pages) {

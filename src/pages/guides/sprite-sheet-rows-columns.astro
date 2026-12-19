@@ -1,0 +1,191 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+---
+<GuidePage
+  title="How to Find a Sprite Sheet's Rows and Columns"
+  description="Find a sprite sheet's rows and columns from its gutters, check the count with the frame size, and auto-detect the grid when the gaps are uneven."
+  heading="How to find a sprite sheet's rows and columns"
+  intro="Rows and columns are hidden in the empty space between sprites. Here is how to read that space, check the guess, and fix it when the sheet is irregular."
+  path="/guides/sprite-sheet-rows-columns/"
+  published="2026-12-19"
+  updated="2026-12-19"
+>
+  <p>
+    A regular sprite sheet is a grid of equal cells. Two numbers describe it: columns across
+    and rows down. Get them right and every frame lands in its own cell; get them wrong and
+    the last frames are clipped or the whole animation drifts. This guide is about finding
+    the numbers, not the cell size - once you have both, the <a href="/guides/spritesheet-frame-size/">frame size guide</a> checks the math.
+  </p>
+
+  <h2 id="start-with-the-sheet-size">Start with the sheet size</h2>
+  <p>
+    The image dimensions are the only hard facts you start with. On Windows, right-click the
+    file and open Properties &gt; Details; on macOS, Get Info; in a browser, the image
+    information panel. Write them down: every guess has to divide into them somehow.
+  </p>
+  <p>
+    If you already know the frame size, the count follows: <code>columns = sheetWidth / frameWidth</code> and <code>rows = sheetHeight / frameHeight</code>,
+    minus any margin or spacing. If you know neither, count the gutters first.
+  </p>
+
+  <h2 id="count-the-gutters">Count the gutters, not the sprites</h2>
+  <p>
+    A gutter is a column or row that is completely empty from one edge to the other. A sheet
+    with <code>c</code> columns and no outer margin has <code>c - 1</code> vertical gutters,
+    and the same goes for rows.
+  </p>
+  <ol>
+    <li>Zoom to 4x or more so single pixels are visible.</li>
+    <li>Squint at the sheet, or scroll to the edge: full-height empty bands stand out.</li>
+    <li>Count the bands between the first and last drawn pixel. Ignore empty space before and after - that is margin.</li>
+    <li>Add one: 4 gutters means 5 columns.</li>
+  </ol>
+  <p>
+    This works for the clean case: equal cells, art inside each cell, no sprite overflowing
+    into a gutter.
+  </p>
+
+  <h2 id="check-the-guess">Check the guess before you trust it</h2>
+  <p>Divide the sheet size by your counts and look at the result.</p>
+  <ul>
+    <li>
+      <strong>Both axes should give a sensible frame size</strong> - a whole number, and often
+      a familiar one: 16, 24, 32, 48, 64, 96, or 128.
+    </li>
+    <li>
+      <strong>Square cells are common.</strong> If width gives 32 and height gives 21.3, one of
+      the counts is probably wrong.
+    </li>
+    <li>
+      <strong>The frame size should be at least as large as the biggest drawn pose.</strong> If a sprite is wider than the calculated cell, you have too many columns.
+    </li>
+    <li>
+      <strong>Divide the sheet's area.</strong> If the cell size looks plausible but the count
+      is huge (200 tiny frames), the gutters you counted are probably internal details.
+    </li>
+  </ul>
+  <p>
+    Example: a 128 × 64 sheet with 4 columns and 2 rows gives 32 × 32 cells - square, a common
+    size, and big enough for the art. That is a confident answer.
+  </p>
+
+  <h2 id="when-the-sheet-is-irregular">When the sheet is irregular</h2>
+  <p>
+    Real character sheets are rarely tidy. Each of these can break a naive gutter count:
+  </p>
+  <ul>
+    <li>
+      <strong>Internal gaps.</strong> A separated arm, a projectile, or a gap between a
+      character and its shadow can produce an empty band inside one cell. It looks exactly
+      like a cell border in a single row.
+    </li>
+    <li>
+      <strong>Very different pose sizes.</strong> One cell holds a tiny dot, the next a full
+      character. The gutters between them are uneven.
+    </li>
+    <li>
+      <strong>Empty cells.</strong> A blank frame in the animation adds an extra empty band on
+      both sides of it.
+    </li>
+    <li>
+      <strong>Off-center art.</strong> Sprites sit left or right inside their cells, so a
+      gutter is not centered on the true boundary.
+    </li>
+    <li>
+      <strong>Outer margin.</strong> Every band is shifted by the same amount, so dividing the
+      full image by the count gives a fraction.
+    </li>
+  </ul>
+  <p>
+    The fix is to stop trusting a single empty band and look for the pitch instead: the
+    distance at which the pattern repeats across many rows and columns. A one-off internal gap
+    does not repeat at the same offset everywhere; a cell boundary does.
+  </p>
+
+  <h2 id="use-auto-detect">Use Auto-detect in the converter</h2>
+  <p>
+    The converter's <em>Auto-detect</em> button does the pitch reasoning for you. It builds a
+    profile of how much art each column and row contains, then scores every plausible cell
+    count. A count wins when:
+  </p>
+  <ul>
+    <li>the cuts land in empty space (with a little tolerance for off-center sprites),</li>
+    <li>the spacing between art clusters repeats at the same pitch, and</li>
+    <li>the cells actually contain art.</li>
+  </ul>
+  <p>
+    That handles uneven gutters, internal gaps, empty cells, and a uniform solid background.
+    It also prefers square cells when both axes are otherwise ambiguous. Drop the sheet, press <em>Auto-detect</em>, and read the columns and rows it fills in.
+  </p>
+
+  <h2 id="verify-by-eye">Verify by eye</h2>
+  <ol>
+    <li>
+      Look at the numbered overlay on the sheet. Every cell should hold exactly one frame,
+      with the outline sitting on the empty gutter, not through the art.
+    </li>
+    <li>Check the frame size readout. If it is fractional or tiny, the count is wrong.</li>
+    <li>Play the animation preview. A smooth loop means the order and count are right.</li>
+    <li>
+      Check the leftover-pixel hint under the preview. Anything on the right or bottom means
+      the grid does not quite fit; adjust the count or the <a href="/guides/sprite-sheet-margin-spacing/">margin and spacing</a>.
+    </li>
+  </ol>
+
+  <h2 id="common-problems">Common problems</h2>
+  <table>
+    <thead><tr><th>What you see</th><th>What to try</th></tr></thead>
+    <tbody>
+      <tr><td>Too many columns detected</td><td>An internal gap or empty cell was read as a border. Enter the count manually and check the overlay.</td></tr>
+      <tr><td>Too few columns detected</td><td>Sprites may be touching, or a margin is in the way. Add the margin in Advanced and try again.</td></tr>
+      <tr><td>Nothing detected</td><td>The sheet may be a packed atlas, have no regular grid, or have a busy opaque background.</td></tr>
+      <tr><td>One axis is right, the other is not</td><td>Check for square cells, and count that axis again by hand.</td></tr>
+      <tr><td>Counts look right but frames drift</td><td>Margin or spacing is missing. It is a different problem from the count.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
+
+  <details>
+    <summary>Why did Auto-detect give different numbers than I expected?</summary>
+    <p>
+      It picks the most plausible regular grid, not the one you had in mind. Check the overlay:
+      if the outlines sit on gutters and each cell holds one frame, the count is right even if
+      it differs from your guess. If not, type the count manually.
+    </p>
+  </details>
+
+  <details>
+    <summary>Does it work with a solid background instead of transparency?</summary>
+    <p>
+      Yes, when the background is one uniform color around the border - a flattened white PNG,
+      for example. A busy or photographic background gives it nothing to separate the art
+      from.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can it detect a packed atlas?</summary>
+    <p>
+      No. A packed atlas has differently sized sprites at arbitrary positions, so there is no
+      regular grid to find. It needs the atlas JSON, which this tool does not import yet.
+    </p>
+  </details>
+
+  <details>
+    <summary>Can I override the detected counts?</summary>
+    <p>
+      Always. Columns and rows are plain number fields; type over them and the overlay updates.
+      Auto-detect is a starting point, not a lock.
+    </p>
+  </details>
+
+  <h2 id="related">Related</h2>
+  <ul class="related">
+    <li><a href="/guides/sprite-sheet-margin-spacing/">Find margins and spacing</a></li>
+    <li><a href="/guides/spritesheet-frame-size/">Find the frame size</a></li>
+    <li><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></li>
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/">Spritesheet converter</a></li>
+  </ul>
+</GuidePage>

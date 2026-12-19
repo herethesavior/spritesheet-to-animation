@@ -1,0 +1,173 @@
+---
+import GuidePage from '../../layouts/GuidePage.astro';
+---
+<GuidePage
+  title="Sprite Sheet Margins and Spacing: How to Find Them"
+  description="Work out the outer margin and the gap between cells in a sprite sheet, check them against the image size, and set them in the converter so frames stop drifting."
+  heading="How to find a sprite sheet's margins and spacing"
+  intro="A sheet with a border or gaps needs two extra numbers. Guessing them shifts every frame; measuring them takes a minute."
+  path="/guides/sprite-sheet-margin-spacing/"
+  published="2026-12-19"
+  updated="2026-12-19"
+>
+  <p>
+    If you divide the sheet size by the frame count and get a fraction, the sheet has space
+    that is not part of any frame. Two numbers describe it: the margin around the outside and
+    the spacing between cells. This guide shows how to measure both, how to check that they
+    are consistent, and where to enter them.
+  </p>
+
+  <h2 id="margin-vs-spacing">Margin vs spacing</h2>
+  <ul>
+    <li>
+      <strong>Margin</strong> is the empty border around the whole sheet - before the first
+      cell and after the last one. It can differ on each side, which is why the converter has
+      four margin fields.
+    </li>
+    <li>
+      <strong>Spacing</strong> is the gutter between neighbouring cells: horizontal between
+      columns, vertical between rows.
+    </li>
+    <li>
+      <strong>Neither is part of a frame.</strong> If you fold them into the frame size, every
+      cell is offset by a growing amount.
+    </li>
+  </ul>
+  <p class="field__hint">
+    Other tools use different words: Unity's Sprite Editor calls the outer space <em>Offset</em> and the gap <em>Padding</em>. Packers may call both "padding", with "outer padding"
+    for the margin.
+  </p>
+
+  <h2 id="the-formula">The formula that ties them together</h2>
+  <pre><code>sheetWidth  = left + right  + columns × frameWidth  + (columns - 1) × spacingX
+sheetHeight = top  + bottom + rows    × frameHeight + (rows    - 1) × spacingY</code></pre>
+  <p>
+    With the same margin <code>m</code> on all four sides, it rearranges into two useful
+    numbers:
+  </p>
+  <pre><code>extraWidth  = sheetWidth  - columns × frameWidth  = 2m + (columns - 1) × spacingX
+extraHeight = sheetHeight - rows    × frameHeight = 2m + (rows    - 1) × spacingY</code></pre>
+  <p>
+    If the spacing is the same on both axes, subtracting the two lines isolates it: <code>spacing = (extraWidth - extraHeight) / (columns - rows)</code>.
+    That only works when columns and rows differ. Otherwise, use a pixel ruler from the next
+    section.
+  </p>
+
+  <h2 id="how-to-measure">How to measure from the image</h2>
+  <ol>
+    <li>
+      Open the sheet in an editor with a pixel grid at 4x or 8x zoom (Aseprite, GIMP,
+      Photoshop, or even a browser zoom on the PNG).
+    </li>
+    <li>
+      From the left edge to the first drawn pixel is <strong>margin plus whatever padding the
+      art has inside its cell</strong>. Treat it as an upper bound on the margin, not the
+      margin itself.
+    </li>
+    <li>
+      Between two frames, the visible gap is <strong>spacing plus the empty space inside both
+      cells</strong>. It is an upper bound on the spacing.
+    </li>
+    <li>
+      Find the pose that comes closest to its cell edges - the widest or tallest frame. Its
+      gaps are the closest to the true values.
+    </li>
+    <li>
+      Test small values. Packers usually use 0-4 px for both margin and spacing, so trying a
+      handful of combinations against the formula finds the fit quickly.
+    </li>
+    <li>
+      Solve both axes. A pair that fits the width but not the height is wrong.
+    </li>
+  </ol>
+
+  <h2 id="worked-example">A worked example</h2>
+  <p>
+    Say a sheet is 201 × 69 px, holds 6 columns and 2 rows, and each frame is 32 × 32.
+  </p>
+  <pre><code>extraWidth  = 201 - 6 × 32 = 9  = 2m + 5 × spacingX
+extraHeight = 69  - 2 × 32 = 5  = 2m + 1 × spacingY</code></pre>
+  <p>
+    Assume equal spacing on both axes. Subtracting gives <code>4 = 4 × spacing</code>, so
+    spacing is 1. Then <code>m = (5 - 1) / 2 = 2</code>. Check it back: 4 + 192 + 5 = 201 and
+    4 + 64 + 1 = 69. The sheet fits exactly.
+  </p>
+  <p>
+    If you do not know the frame size yet, the <a href="/guides/spritesheet-frame-size/">frame size guide</a> covers how to get it from the grid or an atlas file.
+  </p>
+
+  <h2 id="symptoms">What the wrong value looks like</h2>
+  <table>
+    <thead><tr><th>Symptom</th><th>Likely cause</th></tr></thead>
+    <tbody>
+      <tr><td>Every frame is shifted by the same amount</td><td>Margin</td></tr>
+      <tr><td>Frames drift further off across a row</td><td>Horizontal spacing</td></tr>
+      <tr><td>Frames drift further off down a column</td><td>Vertical spacing</td></tr>
+      <tr><td>The first row is fine, later rows creep</td><td>Vertical spacing or top margin</td></tr>
+      <tr><td>The last frame clips into the next sprite</td><td>Margin or spacing set too small</td></tr>
+      <tr><td>Frames look squeezed or overlap</td><td>Margin or spacing entered as part of the frame size</td></tr>
+      <tr><td>Leftover pixels only at the right and bottom</td><td>Too many columns or rows, or trailing padding</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="in-the-converter">Set them in the converter</h2>
+  <ol>
+    <li>Drop the sheet and set columns and rows so each cell holds one frame.</li>
+    <li>Open <em>Advanced options</em> under the grid fields.</li>
+    <li>
+      Enter Top, Bottom, Left, and Right margin, then X and Y spacing. The grid overlay on the
+      sheet updates as you type.
+    </li>
+    <li>
+      Watch the readout under the preview. If it reports leftover pixels on the right or
+      bottom, the grid or the spacing is still off by a little.
+    </li>
+    <li>Play the preview. A steady sprite means the numbers are right; a drifting one means they are not.</li>
+  </ol>
+  <p>
+    <em>Auto-detect</em> fills in columns and rows, but it does not set margins or spacing -
+    enter those yourself after it runs. The <a href="/guides/sprite-sheet-rows-columns/">rows and columns guide</a> covers detection in detail.
+  </p>
+
+  <h2 id="frequently-asked-questions">Frequently asked questions</h2>
+
+  <details>
+    <summary>Is padding the same as spacing?</summary>
+    <p>
+      Usually, yes: "padding" between cells means the gap, and "outer padding" means the
+      margin. Unity's Sprite Editor uses Padding for the gap and Offset for the margin, so
+      check the field labels in whatever tool you are using.
+    </p>
+  </details>
+
+  <details>
+    <summary>What if the sheet has no margin or spacing?</summary>
+    <p>Enter 0 in every field. If the sheet still does not line up, the column or row count is wrong.</p>
+  </details>
+
+  <details>
+    <summary>What if the frame size comes out fractional?</summary>
+    <p>
+      The grid does not fit exactly. Either a margin or gap is missing from the fields, or the
+      column/row count is one too high or too low. The leftover-pixel readout under the preview
+      tells you how far off it is.
+    </p>
+  </details>
+
+  <details>
+    <summary>How much spacing is normal?</summary>
+    <p>
+      Most packers use 0-4 px. One or two pixels is common for pixel art; more is used when the
+      engine filters or scales the texture and would otherwise sample a neighbour.
+    </p>
+  </details>
+
+  <h2 id="related">Related</h2>
+  <ul class="related">
+    <li><a href="/guides/sprite-sheet-rows-columns/">Find a sheet's rows and columns</a></li>
+    <li><a href="/guides/spritesheet-frame-size/">Find the frame size</a></li>
+    <li><a href="/guides/how-to-split-a-spritesheet/">How to split a spritesheet</a></li>
+    <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
+    <li><a href="/">Spritesheet converter</a></li>
+  </ul>
+</GuidePage>

@@ -12,7 +12,7 @@ try {
 
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.locator('[data-hydrated="true"]').waitFor({ timeout: 15_000 });
-  await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+  await page.getByRole('button', { name: 'Try the slime' }).click();
   await page.getByRole('heading', { name: 'Export', level: 2 }).waitFor();
   await page.getByText('8 frames', { exact: false }).waitFor();
 

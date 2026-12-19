@@ -53,7 +53,7 @@ try {
   const convert = async (path, button, outFile) => {
     await page.goto(`${base}${path}`);
     await page.locator('[data-hydrated="true"]').waitFor();
-    await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+    await page.getByRole('button', { name: 'Try the slime' }).click();
     await page.getByRole('button', { name: button }).waitFor();
     const downloading = page.waitForEvent('download');
     await page.getByRole('button', { name: button }).click();

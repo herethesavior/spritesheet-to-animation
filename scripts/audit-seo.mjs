@@ -109,6 +109,9 @@ const pages = files.map((file) => {
     path,
     tocLinks: [...tocBlock.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]),
     ids: new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1])),
+    related: [...html.matchAll(/<ul class="related">([\s\S]*?)<\/ul>/g)].map(
+      (match) => (match[1].match(/<li>/g) ?? []).length,
+    ),
     title: decodeEntities(first(html, /<title>([\s\S]*?)<\/title>/)),
     description: decodeEntities(metaContent(html, 'description')),
     h1: decodeEntities(
@@ -276,6 +279,10 @@ for (const page of pages) {
     if (!/\balt=/.test(image)) {
       failures.push(`${page.path}: <img> without alt (${image.slice(0, 90)})`);
     }
+  }
+
+  for (const count of page.related) {
+    if (count === 0) failures.push(`${page.path}: Related section has no links`);
   }
 
   const isGuide = page.path.startsWith('/guides/') && page.path !== '/guides/';

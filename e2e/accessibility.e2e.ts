@@ -50,7 +50,7 @@ test('accessibility: dark mode workspace', async ({ page }) => {
   await page.locator('[data-hydrated="true"]').waitFor();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-  await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+  await page.getByRole('button', { name: 'Try the slime' }).click();
   await expect(page.getByRole('heading', { name: 'Export', level: 2 })).toBeVisible();
 
   await expectNoViolations(page);

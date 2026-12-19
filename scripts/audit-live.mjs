@@ -89,18 +89,26 @@ try {
     if (!response.ok) problems.push(`robots.txt sitemap ${match[1]}: HTTP ${response.status}`);
   }
 
-  // Mobile layout must not scroll sideways.
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ['/', '/spritesheet-to-gif/']) {
-    await page.goto(new URL(path, base).href);
-    await page
-      .locator('[data-hydrated]')
-      .waitFor({ timeout: 5000 })
-      .catch(() => {});
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    if (overflow > 1) problems.push(`${path}: ${overflow}px horizontal overflow at 390px`);
+  // Mobile layout must not scroll sideways, on page types with different content.
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of [
+      '/',
+      '/spritesheet-to-gif/',
+      '/spritesheet-splitter/',
+      '/formats/',
+      '/guides/spritesheet-frame-size/',
+    ]) {
+      await page.goto(new URL(path, base).href);
+      await page
+        .locator('[data-hydrated]')
+        .waitFor({ timeout: 5000 })
+        .catch(() => {});
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      if (overflow > 1) problems.push(`${path}: ${overflow}px horizontal overflow at ${width}px`);
+    }
   }
 
   // The theme toggle must work in production.

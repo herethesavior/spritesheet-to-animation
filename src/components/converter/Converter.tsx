@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatBytes, triggerDownload } from '../../lib/browser/download';
 import { loadSheetFile } from '../../lib/browser/image';
 import { isEmptyFrame, sliceSheet } from '../../lib/spritesheet/slice';
@@ -25,6 +25,12 @@ type ExportState =
   | { kind: 'error'; message: string };
 
 const MAX_GRID_FIELD = 256;
+
+/** Bundled demo sheets and the settings each one reads best with. */
+const SAMPLES = [
+  { label: 'Try the slime', file: 'slime.png', columns: 4, rows: 2, fps: 12 },
+  { label: 'Try Mira', file: 'mira-walk.png', columns: 5, rows: 5, fps: 24 },
+] as const;
 
 interface ConverterProps {
   initialFormat?: ExportFormat;
@@ -73,17 +79,21 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     }
   }, []);
 
-  const loadSample = useCallback(async () => {
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}samples/slime.png`);
-      if (!response.ok) throw new Error('Sample sheet is unavailable.');
-      const blob = await response.blob();
-      await loadFile(new File([blob], 'slime.png', { type: blob.type || 'image/png' }));
-      setGrid({ ...DEFAULT_GRID, columns: 4, rows: 2 });
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Could not load the sample.');
-    }
-  }, [loadFile]);
+  const loadSample = useCallback(
+    async (sample: (typeof SAMPLES)[number]) => {
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}samples/${sample.file}`);
+        if (!response.ok) throw new Error('Sample sheet is unavailable.');
+        const blob = await response.blob();
+        await loadFile(new File([blob], sample.file, { type: blob.type || 'image/png' }));
+        setGrid({ ...DEFAULT_GRID, columns: sample.columns, rows: sample.rows });
+        setFps(sample.fps);
+      } catch (error) {
+        setNotice(error instanceof Error ? error.message : 'Could not load the sample.');
+      }
+    },
+    [loadFile],
+  );
 
   useEffect(() => {
     const onPaste = (event: ClipboardEvent) => {
@@ -254,9 +264,18 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
             </span>
           </label>
           <div className="dropzone__footer">
-            <button type="button" className="link-button" onClick={() => void loadSample()}>
-              Try a sample sheet
-            </button>
+            {SAMPLES.map((sample, index) => (
+              <Fragment key={sample.file}>
+                {index > 0 ? <span aria-hidden="true">·</span> : null}
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => void loadSample(sample)}
+                >
+                  {sample.label}
+                </button>
+              </Fragment>
+            ))}
             <span aria-hidden="true">·</span>
             <span>Nothing is uploaded</span>
           </div>

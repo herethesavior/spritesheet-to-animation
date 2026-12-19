@@ -9,7 +9,7 @@ import { decodeAseprite } from '../tests/decoders/ase';
 async function openSample(page: Page): Promise<void> {
   await page.goto('/');
   await page.locator('[data-hydrated="true"]').waitFor();
-  await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+  await page.getByRole('button', { name: 'Try the slime' }).click();
   await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
   await expect(page.getByText('8 frames', { exact: false })).toBeVisible();
 }
@@ -42,6 +42,17 @@ test('home page renders without runtime errors', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Spritesheet to Animation');
   await page.screenshot({ path: 'test-results/home.png', fullPage: true });
   expect(errors).toEqual([]);
+});
+
+test('the Mira sample loads as a 5x5 grid', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.getByRole('button', { name: 'Try Mira' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
+  await expect(page.getByText('25 frames', { exact: false })).toBeVisible();
+  await expect(page.getByText('256×256 px', { exact: false })).toBeVisible();
+  await expect(page.getByLabel('Speed (fps)')).toHaveValue('24');
 });
 
 test('workspace screenshot', async ({ page }) => {
@@ -154,7 +165,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
 
     expect(await overflow()).toBeLessThanOrEqual(1);
 
-    await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+    await page.getByRole('button', { name: 'Try the slime' }).click();
     await expect(
       page.getByRole('heading', { name: 'Export', exact: true, level: 2 }),
     ).toBeVisible();
@@ -185,7 +196,7 @@ for (const [path, format] of formatPages) {
     await page.locator('[data-hydrated="true"]').waitFor();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Try a sample sheet' }).click();
+    await page.getByRole('button', { name: 'Try the slime' }).click();
     await expect(
       page.getByRole('heading', { name: 'Export', exact: true, level: 2 }),
     ).toBeVisible();

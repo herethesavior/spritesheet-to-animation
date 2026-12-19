@@ -41,8 +41,12 @@ Every conversion runs locally in a Web Worker. There is no backend, no account, 
 
 Input is capped at 8192 px per side and 16 megapixels so it stays stable in a browser tab.
 
-## Development
+## Sample assets
 
+The bundled demo sheets are an original slime sprite and the Mira walk sheet, original
+artwork by the site author.
+
+## Development
 Requirements: Node 22+ and npm.
 
 ```sh

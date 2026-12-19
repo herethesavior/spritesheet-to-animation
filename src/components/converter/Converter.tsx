@@ -32,6 +32,7 @@ const MAX_GRID_FIELD = 256;
 /** Bundled demo sheets and the settings each one reads best with. */
 const SAMPLES = [
   { label: 'Try the slime', file: 'slime.png', columns: 4, rows: 2, fps: 12 },
+  { label: 'Try the soldier', file: 'soldier-idle.png', columns: 5, rows: 1, fps: 8 },
   { label: 'Try Mira', file: 'mira-walk.png', columns: 5, rows: 5, fps: 24 },
 ] as const;
 

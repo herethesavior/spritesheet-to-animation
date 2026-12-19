@@ -95,6 +95,14 @@ import GuidePage from '../../layouts/GuidePage.astro';
       <strong>Outer margin.</strong> Every band is shifted by the same amount, so dividing the
       full image by the count gives a fraction.
     </li>
+    <li>
+      <strong>A solid mat inside a transparent border.</strong> The border reads as
+      transparent, so the mat looks like one big sprite. Crop the outer margin first.
+    </li>
+    <li>
+      <strong>Text or a title bar across the top.</strong> A label that spans the sheet bridges
+      every column. Crop it off, or set the counts by hand.
+    </li>
   </ul>
   <p>
     The fix is to stop trusting a single empty band and look for the pitch instead: the
@@ -159,7 +167,8 @@ import GuidePage from '../../layouts/GuidePage.astro';
     <summary>Does it work with a solid background instead of transparency?</summary>
     <p>
       Yes, when the background is one uniform color around the border - a flattened white PNG,
-      for example. A busy or photographic background gives it nothing to separate the art
+      for example. If there is also a transparent margin around that solid background, crop
+      the margin first. A busy or photographic background gives it nothing to separate the art
       from.
     </p>
   </details>

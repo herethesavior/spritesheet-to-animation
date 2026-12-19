@@ -54,6 +54,34 @@ test('the Mira sample loads as a 5x5 grid', async ({ page }) => {
   await expect(page.getByLabel('Speed (fps)')).toHaveValue('24');
 });
 
+test('the soldier sample loads as a 5x1 grid and auto-detects back to it', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.getByRole('button', { name: 'Try the soldier' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
+  await expect(page.getByText('5 frames · 96×96px')).toBeVisible();
+  await expect(page.getByLabel('Rows', { exact: true })).toHaveValue('1');
+
+  // An empty fifth cell and gaps inside the poses must not suggest four rows.
+  await page.getByLabel('Columns', { exact: true }).fill('2');
+  await page.getByLabel('Rows', { exact: true }).fill('2');
+  await page.getByRole('button', { name: 'Auto-detect' }).click();
+  await expect(page.getByLabel('Columns', { exact: true })).toHaveValue('5');
+  await expect(page.getByLabel('Rows', { exact: true })).toHaveValue('1');
+});
+
+test('a single image loads as a 1x1 grid', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-hydrated="true"]').waitFor();
+  await page.locator('input[type=file]').setInputFiles('public/samples/slime-frame.png');
+
+  await expect(page.getByRole('heading', { name: 'Export', exact: true, level: 2 })).toBeVisible();
+  await expect(page.getByLabel('Columns', { exact: true })).toHaveValue('1');
+  await expect(page.getByLabel('Rows', { exact: true })).toHaveValue('1');
+  await expect(page.getByText('1 frame · 32×32px')).toBeVisible();
+});
+
 test('tool pages offer a sample output download', async ({ page }) => {
   await page.goto('/spritesheet-to-qoi/');
   await expect(page.getByText('Sample output')).toBeVisible();

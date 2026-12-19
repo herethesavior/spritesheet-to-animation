@@ -795,6 +795,19 @@ button:active {
 .example-pair {
   display: grid;
   gap: 18px 28px;
+  margin: 22px 0 26px;
+}
+
+/* The pair owns the outer spacing; each figure sits flush in its column. */
+.example-pair .example {
+  margin: 0;
+}
+
+/* Two short examples on the left balance the tall Mira example on the right. */
+.example-pair__column {
+  display: grid;
+  gap: 18px;
+  align-content: start;
 }
 
 @media (min-width: 900px) {

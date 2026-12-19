@@ -105,6 +105,35 @@ function opaqueGrid(
   });
 }
 
+/** Arbitrary cell and content sizes, with an optional gap and background. */
+function rectGrid(
+  columns: number,
+  rows: number,
+  cellWidth: number,
+  cellHeight: number,
+  contentWidth: number,
+  contentHeight: number,
+  options: { gap?: number; background?: [number, number, number, number] } = {},
+): ReturnType<typeof makeImage> {
+  const { gap = 0, background = [0, 0, 0, 0] } = options;
+  const width = columns * cellWidth + (columns - 1) * gap;
+  const height = rows * cellHeight + (rows - 1) * gap;
+  return makeImage(width, height, (x, y) => {
+    const column = Math.min(columns - 1, Math.floor(x / (cellWidth + gap)));
+    const row = Math.min(rows - 1, Math.floor(y / (cellHeight + gap)));
+    const localX = x - column * (cellWidth + gap);
+    const localY = y - row * (cellHeight + gap);
+    const padX = Math.floor((cellWidth - contentWidth) / 2);
+    const padY = Math.floor((cellHeight - contentHeight) / 2);
+    const inside =
+      localX >= padX &&
+      localX < padX + contentWidth &&
+      localY >= padY &&
+      localY < padY + contentHeight;
+    return inside ? [255, 0, 0, 255] : background;
+  });
+}
+
 describe('detectGrid', () => {
   it('detects a plain 4x2 grid', () => {
     expect(detectGrid(gridSheet(4, 2, 32, 24))).toEqual({ columns: 4, rows: 2 });
@@ -129,8 +158,8 @@ describe('detectGrid', () => {
     });
   });
 
-  it('gives up on a single frame', () => {
-    expect(detectGrid(gridSheet(1, 1, 32, 24))).toEqual({ columns: null, rows: null });
+  it('reports a single sprite as one cell', () => {
+    expect(detectGrid(gridSheet(1, 1, 32, 24))).toEqual({ columns: 1, rows: 1 });
   });
 
   it('rejects uneven gutters', () => {
@@ -149,16 +178,58 @@ describe('detectGrid', () => {
     expect(detectGrid(opaqueGrid(4, 2, 32, 24))).toEqual({ columns: 4, rows: 2 });
   });
 
+  it('detects a grid on an opaque color-key background', () => {
+    expect(detectGrid(rectGrid(4, 2, 32, 32, 24, 24, { background: [255, 0, 255, 255] }))).toEqual({
+      columns: 4,
+      rows: 2,
+    });
+  });
+
+  it('detects non-square cells', () => {
+    expect(detectGrid(rectGrid(4, 2, 64, 32, 56, 24))).toEqual({ columns: 4, rows: 2 });
+  });
+
+  it('detects one-pixel gutters', () => {
+    expect(detectGrid(rectGrid(4, 2, 32, 32, 31, 31, { gap: 1 }))).toEqual({
+      columns: 4,
+      rows: 2,
+    });
+  });
+
+  it('ignores drawn grid lines', () => {
+    const image = makeImage(4 * 32 + 3, 2 * 32 + 1, (x, y) => {
+      if (x % 33 === 32 || y % 33 === 32) return [0, 0, 0, 255];
+      const localX = x % 33;
+      const localY = y % 33;
+      return localX >= 4 && localX < 28 && localY >= 4 && localY < 28
+        ? [255, 0, 0, 255]
+        : [0, 0, 0, 0];
+    });
+    expect(detectGrid(image)).toEqual({ columns: 4, rows: 2 });
+  });
+
   it('detects a grid with an outer margin and spacing', () => {
     expect(detectGrid(marginedSheet(4, 2, 32, 28, 4, 2))).toEqual({ columns: 4, rows: 2 });
   });
 
   it('detects a vertical strip', () => {
-    expect(detectGrid(gridSheet(1, 8, 32, 24))).toEqual({ columns: null, rows: 8 });
+    expect(detectGrid(gridSheet(1, 8, 32, 24))).toEqual({ columns: 1, rows: 8 });
   });
 
   it('detects a horizontal strip', () => {
-    expect(detectGrid(gridSheet(8, 1, 16, 12))).toEqual({ columns: 8, rows: null });
+    expect(detectGrid(gridSheet(8, 1, 16, 12))).toEqual({ columns: 8, rows: 1 });
+  });
+
+  it('detects a strip whose last cell is empty', () => {
+    const image = makeImage(5 * 32, 32, (x, y) => {
+      const column = Math.floor(x / 32);
+      if (column === 4) return [0, 0, 0, 0];
+      const localX = x % 32;
+      const localY = y % 32;
+      const inside = localX >= 8 && localX < 24 && localY >= 4 && localY < 28;
+      return inside ? [255, 0, 0, 255] : [0, 0, 0, 0];
+    });
+    expect(detectGrid(image)).toEqual({ columns: 5, rows: 1 });
   });
 
   it('tolerates an empty cell', () => {
@@ -191,7 +262,7 @@ describe('detectGrid', () => {
   });
 
   it('detects a long dense strip', () => {
-    expect(detectGrid(gridSheet(300, 1, 8, 6))).toEqual({ columns: 300, rows: null });
+    expect(detectGrid(gridSheet(300, 1, 8, 6))).toEqual({ columns: 300, rows: 1 });
   });
 
   it('gives up on a fully transparent sheet', () => {

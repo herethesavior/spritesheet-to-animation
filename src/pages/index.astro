@@ -114,31 +114,49 @@ const jsonLd = {
         </div>
       </div>
       <div class="example-pair">
-        <figure class="example">
-          <div class="example__media">
-            <img
-              class="example__sheet"
-              src="/samples/slime.png"
-              alt="Sample sprite sheet: eight 32 by 32 slime frames in a 4 by 2 grid"
-              width="128"
-              height="64"
-              loading="lazy"
-            />
-            <span class="example__arrow" aria-hidden="true">→</span>
-            <img
-              class="example__gif"
-              src="/samples/slime.gif"
-              alt="The sample sheet exported as a looping animated GIF of a bouncing slime"
-              width="32"
-              height="32"
-              loading="lazy"
-            />
-          </div>
-          <figcaption>
-            A real 128×64 sheet (eight 32×32 frames) and the GIF this converter exports from
-            it.
-          </figcaption>
-        </figure>
+        <div class="example-pair__column">
+          <figure class="example">
+            <div class="example__media">
+              <img
+                class="example__sheet"
+                src="/samples/slime.png"
+                alt="Sample sprite sheet: eight 32 by 32 slime frames in a 4 by 2 grid"
+                width="128"
+                height="64"
+                loading="lazy"
+              />
+              <span class="example__arrow" aria-hidden="true">→</span>
+              <img
+                class="example__gif"
+                src="/samples/slime.gif"
+                alt="The sample sheet exported as a looping animated GIF of a bouncing slime"
+                width="32"
+                height="32"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              A real 128×64 sheet (eight 32×32 frames) and the GIF this converter exports from
+              it.
+            </figcaption>
+          </figure>
+          <figure class="example">
+            <div class="example__media">
+              <img
+                class="example__sheet"
+                src="/samples/soldier-idle.png"
+                alt="Soldier idle sprite sheet: four drawn frames of a breathing idle and one empty cell, in a single row"
+                width="480"
+                height="96"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              A five-frame idle with an empty last cell. Auto-detect still reads it as 5
+              columns × 1 row.
+            </figcaption>
+          </figure>
+        </div>
         <figure class="example">
           <div class="example__media">
             <img

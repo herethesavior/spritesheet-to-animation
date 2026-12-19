@@ -22,6 +22,8 @@ const PITCH_TOLERANCE = 0.15;
 const MIN_COVERAGE = 0.6;
 /** Minimum share of cell boundaries that must fall on an empty gutter. */
 const MIN_BOUNDARY_SCORE = 0.8;
+/** Score of a lone content cluster that reads as a single cell on an axis. */
+const SINGLE_CELL_SCORE = 0.6;
 
 interface AxisCandidate {
   cells: number;
@@ -77,10 +79,14 @@ export function detectGrid(
     }
   }
 
+  // A drawn border or grid line spans the whole sheet and would otherwise
+  // read as solid art at every cell boundary.
+  stripSeparatorLines(columns, image.height);
+  stripSeparatorLines(rows, image.width);
+
   const columnCandidates = rankCandidates(columns);
   const rowCandidates = rankCandidates(rows);
   const best = choosePair(columnCandidates, rowCandidates);
-
   return {
     columns: best?.columns?.cells ?? null,
     rows: best?.rows?.cells ?? null,
@@ -139,13 +145,36 @@ function findOpaqueBackground(image: RgbaImage, alphaThreshold: number): Rgb | n
   };
 }
 
+/**
+ * A one-pixel line that spans the whole sheet, with empty space on both
+ * sides, is a drawn border or grid line rather than sprite art. Clearing it
+ * lets the grid underneath be detected instead of every cut looking occupied.
+ */
+function stripSeparatorLines(profile: Uint32Array, crossLength: number): void {
+  for (let i = 0; i < profile.length; i++) {
+    if (profile[i] < crossLength * 0.98) continue;
+    const before = i > 0 ? profile[i - 1] : 0;
+    const after = i < profile.length - 1 ? profile[i + 1] : 0;
+    if (before < crossLength * 0.5 && after < crossLength * 0.5) profile[i] = 0;
+  }
+}
+
 function rankCandidates(profile: Uint32Array): AxisCandidate[] {
   const length = profile.length;
   const maxCount = maxOf(profile);
   if (maxCount === 0) return [];
 
   const contentRuns = runsOfContent(profile);
-  if (contentRuns.length < 2) return [];
+  if (contentRuns.length === 0) return [];
+
+  // One cluster with breathing room on at least one side is a single cell on
+  // this axis (a strip). If it fills the axis, sprites may simply be touching,
+  // so there is nothing to infer from this axis alone.
+  if (contentRuns.length === 1) {
+    const [start, end] = contentRuns[0];
+    if (start === 0 && end === length - 1) return [];
+    return [{ cells: 1, stride: length, score: SINGLE_CELL_SCORE }];
+  }
 
   const centers = contentRuns.map(([start, end]) => (start + end) / 2);
   const gaps = centers.slice(1).map((center, index) => center - centers[index]);

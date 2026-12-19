@@ -132,7 +132,7 @@ export default function FrameSizeCalculator() {
         <h2 id="frame-size-calculator">Frame size calculator</h2>
         <p className="field__hint">
           Enter the full sheet size and the grid you count on it. Everything is calculated in this
-          page - no file is uploaded.
+          page - no file is needed.
         </p>
       </div>
 

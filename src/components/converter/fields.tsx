@@ -112,6 +112,7 @@ interface ToggleProps {
 
 export function Toggle({ label, checked, onChange, hint }: ToggleProps) {
   const id = useId();
+  const hintId = `${id}-hint`;
 
   return (
     <div className="toggle">
@@ -119,10 +120,15 @@ export function Toggle({ label, checked, onChange, hint }: ToggleProps) {
         id={id}
         type="checkbox"
         checked={checked}
+        aria-describedby={hint ? hintId : undefined}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />
       <label htmlFor={id}>{label}</label>
-      {hint ? <p className="field__hint">{hint}</p> : null}
+      {hint ? (
+        <p id={hintId} className="field__hint">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

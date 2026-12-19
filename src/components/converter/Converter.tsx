@@ -79,8 +79,14 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     setLoading(true);
     try {
       const loaded = await loadSheetFile(file);
+      const detected = detectGrid(loaded);
       setSheet(loaded);
-      setGrid(DEFAULT_GRID);
+      setGrid((current) => ({
+        ...DEFAULT_GRID,
+        // Run detection on load; when it cannot tell, keep the current grid.
+        columns: detected.columns ?? current.columns,
+        rows: detected.rows ?? current.rows,
+      }));
       setExcluded(new Set());
       setExportState({ kind: 'idle' });
     } catch (error) {
@@ -257,9 +263,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
       grid.marginRight,
       grid.spacingX,
       grid.spacingY,
-    ].filter((value) => value !== 0).length +
-    (grid.order !== 'row-major' ? 1 : 0) +
-    (grid.skipEmpty ? 1 : 0);
+    ].filter((value) => value !== 0).length + (grid.order !== 'row-major' ? 1 : 0);
 
   const detect = useCallback(() => {
     if (!sheet) return;
@@ -349,9 +353,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 </Fragment>
               ))}
             </div>
-            <span className="dropzone__privacy">
-              Nothing is uploaded · files never leave this tab
-            </span>
+            <span className="dropzone__privacy">Runs locally · nothing is sent to a server</span>
           </div>
         </div>
       ) : (
@@ -429,6 +431,13 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 </strong>
               </p>
 
+              <Toggle
+                label="Skip empty cells"
+                hint="Leave fully transparent cells out of the animation."
+                checked={grid.skipEmpty}
+                onChange={(skipEmpty) => setGrid((current) => ({ ...current, skipEmpty }))}
+              />
+
               {sliced && !sliced.ok ? (
                 <p className="status status--error" role="alert">
                   {sliced.message}
@@ -499,11 +508,6 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                       <option value="column-major">Column by column</option>
                     </select>
                   </div>
-                  <Toggle
-                    label="Skip empty cells"
-                    checked={grid.skipEmpty}
-                    onChange={(skipEmpty) => setGrid((current) => ({ ...current, skipEmpty }))}
-                  />
                 </div>
               </details>
             </div>
@@ -557,9 +561,19 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
 
               {activeFormat.hasLoop ? (
                 <div className="playback-options">
-                  <Toggle label="Loop" checked={loop} onChange={setLoop} />
+                  <Toggle
+                    label="Loop"
+                    hint="Repeat the animation when it ends."
+                    checked={loop}
+                    onChange={setLoop}
+                  />
                   {activeFormat.hasPingPong ? (
-                    <Toggle label="Ping-pong" checked={pingPong} onChange={setPingPong} />
+                    <Toggle
+                      label="Ping-pong"
+                      hint="Play forward, then backward (1 2 3 2)."
+                      checked={pingPong}
+                      onChange={setPingPong}
+                    />
                   ) : null}
                 </div>
               ) : null}

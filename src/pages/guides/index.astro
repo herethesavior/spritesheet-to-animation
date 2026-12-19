@@ -84,12 +84,12 @@ const guides = [
             <article class="guide-card">
               <span class="meta">{guide.tag}</span>
               <h2>
-                <a href={guide.href}>{guide.title}</a>
+                <a class="guide-card__link" href={guide.href}>{guide.title}</a>
               </h2>
               <p>{guide.description}</p>
-              <a class="link-button" href={guide.href}>
+              <span class="link-button" aria-hidden="true">
                 Read the guide
-              </a>
+              </span>
             </article>
           ))
         }

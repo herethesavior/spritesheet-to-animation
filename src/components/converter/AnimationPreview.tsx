@@ -52,16 +52,24 @@ export function AnimationPreview({ project, fps }: AnimationPreviewProps) {
 
   if (!project || frameCount === 0) {
     return (
-      <div className="anim-stage checkerboard">
+      <div className="anim-stage">
         <p className="anim-stage__empty">No frames selected.</p>
       </div>
     );
   }
 
+  const frame = project.frames[0];
   return (
     <div className="anim">
-      <div className="anim-stage checkerboard">
-        <canvas ref={canvasRef} className="anim-stage__canvas" aria-label="Animation preview" />
+      <div className="anim-stage">
+        <div className="anim-stage__mat checkerboard">
+          <canvas
+            ref={canvasRef}
+            className="anim-stage__canvas"
+            aria-label="Animation preview"
+            role="img"
+          />
+        </div>
       </div>
       <div className="anim__bar">
         <button
@@ -83,6 +91,9 @@ export function AnimationPreview({ project, fps }: AnimationPreviewProps) {
         </button>
         <span className="anim__meta">
           Frame {Math.min(index + 1, frameCount)} / {frameCount}
+        </span>
+        <span className="anim__meta">
+          {frame.width}×{frame.height} px
         </span>
         <span className="anim__meta">{fps} fps</span>
       </div>

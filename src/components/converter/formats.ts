@@ -6,7 +6,7 @@ export interface FormatDefinition {
   label: string;
   /** Filename extension, for chips and the select. */
   extension: string;
-  group: 'Animation' | 'Frame images';
+  group: 'Animated images' | 'Animation projects' | 'Frame images';
   /** One line under the select. */
   description: string;
   /** Primary button text. */
@@ -26,7 +26,7 @@ export const FORMATS: FormatDefinition[] = [
     id: 'gif',
     label: 'Animated GIF',
     extension: 'gif',
-    group: 'Animation',
+    group: 'Animated images',
     description: 'One looping animation. 256 colors, 1-bit transparency.',
     buttonLabel: () => 'Download GIF',
     hasLoop: true,
@@ -36,7 +36,7 @@ export const FORMATS: FormatDefinition[] = [
     id: 'apng',
     label: 'Animated PNG (APNG)',
     extension: 'png',
-    group: 'Animation',
+    group: 'Animated images',
     description:
       'One animated PNG. Lossless with full alpha; the first frame works as a still PNG.',
     buttonLabel: () => 'Download APNG',
@@ -47,7 +47,7 @@ export const FORMATS: FormatDefinition[] = [
     id: 'webp-animated',
     label: 'Animated WebP',
     extension: 'webp',
-    group: 'Animation',
+    group: 'Animated images',
     description: 'One animated WebP with full alpha, usually far smaller than GIF.',
     buttonLabel: () => 'Download animated WebP',
     hasQuality: true,
@@ -58,7 +58,7 @@ export const FORMATS: FormatDefinition[] = [
     id: 'aseprite',
     label: 'Aseprite project',
     extension: 'aseprite',
-    group: 'Animation',
+    group: 'Animation projects',
     description: 'Editable project: one layer, one frame per cell, grid and tags preserved.',
     buttonLabel: () => 'Download .aseprite',
   },
@@ -66,7 +66,7 @@ export const FORMATS: FormatDefinition[] = [
     id: 'flic',
     label: 'FLIC animation',
     extension: 'flc',
-    group: 'Animation',
+    group: 'Animation projects',
     description: '8-bit indexed animation for retro players. FLC is general; FLI is 320x200.',
     buttonLabel: () => 'Download FLIC',
     needsBackground: true,
@@ -75,7 +75,7 @@ export const FORMATS: FormatDefinition[] = [
     id: 'pixly',
     label: 'Pixly animation',
     extension: 'anim',
-    group: 'Animation',
+    group: 'Animation projects',
     description: 'XML manifest plus a PNG sheet, zipped. Best-effort for the Android app.',
     buttonLabel: () => 'Download .anim (ZIP)',
   },

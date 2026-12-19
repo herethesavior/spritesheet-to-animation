@@ -64,7 +64,9 @@ export function FrameStrip({ frames, excluded, onToggle, limit = 64 }: FrameStri
               title={`Frame ${frame.index + 1}: ${included ? 'click to exclude' : 'click to include'}`}
               onClick={() => onToggle(frame.index)}
             >
-              <FrameThumb frame={frame} />
+              <span className="frame-chip__thumb checkerboard">
+                <FrameThumb frame={frame} />
+              </span>
               <span>{frame.index + 1}</span>
             </button>
           );

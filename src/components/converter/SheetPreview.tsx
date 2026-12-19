@@ -20,6 +20,7 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scaledRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
   const [availableWidth, setAvailableWidth] = useState(0);
+  const [hovered, setHovered] = useState<number | null>(null);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -107,6 +108,20 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
         context.strokeStyle = isExcluded ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 90, 31, 0.95)';
         context.strokeRect(x + line / 2, y + line / 2, width - line, height - line);
 
+        if (hovered === index) {
+          context.fillStyle = 'rgba(255, 90, 31, 0.16)';
+          context.fillRect(x, y, width, height);
+          context.strokeStyle = 'rgba(255, 90, 31, 1)';
+          context.lineWidth = line * 2;
+          context.strokeRect(
+            x + line,
+            y + line,
+            Math.max(0, width - line * 2),
+            Math.max(0, height - line * 2),
+          );
+          context.lineWidth = line;
+        }
+
         if (width > 30 && height > 22) {
           const label = String(index + 1);
           const fontSize = Math.max(9, Math.round(10 * dpr));
@@ -122,12 +137,12 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
         }
       }
     }
-  }, [sheet, geometry, order, excluded, availableWidth]);
+  }, [sheet, geometry, order, excluded, availableWidth, hovered]);
 
-  function handleClick(event: MouseEvent<HTMLCanvasElement>): void {
-    if (!geometry) return;
+  function hitTest(event: MouseEvent<HTMLCanvasElement>): number | null {
+    if (!geometry) return null;
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return null;
 
     const rect = canvas.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * sheet.width;
@@ -135,28 +150,42 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
 
     const col = Math.floor((x - geometry.originX) / geometry.strideX);
     const row = Math.floor((y - geometry.originY) / geometry.strideY);
-    if (col < 0 || row < 0 || col >= geometry.columns || row >= geometry.rows) return;
+    if (col < 0 || row < 0 || col >= geometry.columns || row >= geometry.rows) return null;
 
     const left = geometry.originX + col * geometry.strideX;
     const top = geometry.originY + row * geometry.strideY;
-    if (x >= left + geometry.frameWidth || y >= top + geometry.frameHeight) return;
+    if (x >= left + geometry.frameWidth || y >= top + geometry.frameHeight) return null;
 
-    onToggle(cellIndex(row, col, geometry.columns, geometry.rows, order));
+    return cellIndex(row, col, geometry.columns, geometry.rows, order);
+  }
+
+  function handleClick(event: MouseEvent<HTMLCanvasElement>): void {
+    const index = hitTest(event);
+    if (index !== null) onToggle(index);
+  }
+
+  function handleMove(event: MouseEvent<HTMLCanvasElement>): void {
+    const index = hitTest(event);
+    setHovered((current) => (current === index ? current : index));
   }
 
   return (
     <div ref={containerRef} className="sheet-preview">
-      <canvas
-        ref={canvasRef}
-        className="sheet-preview__canvas"
-        onClick={handleClick}
-        aria-label={
-          geometry
-            ? `Sprite sheet with ${geometry.cells} numbered cells. Click a cell to include or exclude it.`
-            : 'Uploaded sprite sheet.'
-        }
-        role="img"
-      />
+      <div className="sheet-preview__mat checkerboard">
+        <canvas
+          ref={canvasRef}
+          className="sheet-preview__canvas"
+          onClick={handleClick}
+          onMouseMove={handleMove}
+          onMouseLeave={() => setHovered(null)}
+          aria-label={
+            geometry
+              ? `Sprite sheet with ${geometry.cells} numbered cells. Click a cell to include or exclude it.`
+              : 'Uploaded sprite sheet.'
+          }
+          role="img"
+        />
+      </div>
     </div>
   );
 }

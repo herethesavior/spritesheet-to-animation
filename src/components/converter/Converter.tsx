@@ -52,6 +52,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   const [rowTags, setRowTags] = useState('');
   const [excluded, setExcluded] = useState<ReadonlySet<number>>(() => new Set());
   const [dragging, setDragging] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<{
     message: string;
     tone: 'error' | 'info';
@@ -75,6 +76,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   const loadFile = useCallback(async (file: File | undefined) => {
     if (!file) return;
     setNotice(null);
+    setLoading(true);
     try {
       const loaded = await loadSheetFile(file);
       setSheet(loaded);
@@ -86,6 +88,8 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
         message: error instanceof Error ? error.message : 'Could not load that image.',
         tone: 'error',
       });
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -289,8 +293,19 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
         }
       }}
     >
+      {notice ? (
+        <p
+          className={`notice notice--${notice.tone}`}
+          role={notice.tone === 'error' ? 'alert' : 'status'}
+        >
+          {notice.message}
+        </p>
+      ) : null}
       {!sheet ? (
-        <div className={`dropzone ${dragging ? 'is-dragging' : ''}`}>
+        <div
+          className={`dropzone ${dragging ? 'is-dragging' : ''} ${loading ? 'is-loading' : ''}`}
+          aria-busy={loading}
+        >
           <label className="dropzone__target">
             <input
               className="visually-hidden"
@@ -301,41 +316,64 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 event.currentTarget.value = '';
               }}
             />
-            <SpriteMark />
-            <span className="dropzone__title">Drop a spritesheet here</span>
+            {loading ? <span className="dropzone__spinner" aria-hidden="true" /> : <SpriteMark />}
+            <span className="dropzone__title" aria-live="polite">
+              {loading ? 'Reading sheet…' : 'Drop a spritesheet here'}
+            </span>
             <span className="dropzone__hint">
-              or click to browse · PNG, JPG, WebP, GIF, BMP, AVIF
+              click to browse, or paste an image anywhere on this page
+            </span>
+            <span className="dropzone__formats" aria-hidden="true">
+              {['PNG', 'JPG', 'WebP', 'GIF', 'BMP', 'AVIF'].map((name) => (
+                <span className="dropzone__format" key={name}>
+                  {name}
+                </span>
+              ))}
             </span>
             <span className="dropzone__hint dropzone__hint--limit">
               Animated images use only the first frame.
             </span>
           </label>
           <div className="dropzone__footer">
-            {SAMPLES.map((sample, index) => (
-              <Fragment key={sample.file}>
-                {index > 0 ? <span aria-hidden="true">·</span> : null}
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => void loadSample(sample)}
-                >
-                  {sample.label}
-                </button>
-              </Fragment>
-            ))}
-            <span aria-hidden="true">·</span>
-            <span>Nothing is uploaded</span>
+            <div className="dropzone__samples">
+              {SAMPLES.map((sample, index) => (
+                <Fragment key={sample.file}>
+                  {index > 0 ? <span aria-hidden="true">·</span> : null}
+                  <button
+                    type="button"
+                    className="sample-button"
+                    onClick={() => void loadSample(sample)}
+                  >
+                    {sample.label}
+                  </button>
+                </Fragment>
+              ))}
+            </div>
+            <span className="dropzone__privacy">
+              Nothing is uploaded · files never leave this tab
+            </span>
           </div>
         </div>
       ) : (
         <div className="workspace">
           <div className="workspace__preview">
-            <div className="panel">
+            <div className="panel panel--stage">
               <div className="panel__head">
                 <h2>Sheet</h2>
                 <span className="meta">
-                  {geometry ? `${geometry.columns}×${geometry.rows} cells` : 'Set a valid grid'}
+                  {sheet.width}×{sheet.height} px
+                  {geometry ? ` · ${geometry.columns}×${geometry.rows} cells` : ''}
                 </span>
+                <button
+                  type="button"
+                  className="link-button panel__action"
+                  onClick={() => {
+                    setSheet(null);
+                    setExportState({ kind: 'idle' });
+                  }}
+                >
+                  Change sheet
+                </button>
               </div>
               <SheetPreview
                 sheet={sheet}
@@ -359,37 +397,10 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
           <aside className="workspace__controls">
             <div className="panel">
               <div className="panel__head">
-                <h2>Export</h2>
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => {
-                    setSheet(null);
-                    setExportState({ kind: 'idle' });
-                  }}
-                >
-                  Change sheet
+                <h2>Grid</h2>
+                <button type="button" className="link-button" onClick={detect}>
+                  Auto-detect
                 </button>
-              </div>
-
-              <div className="field">
-                <label htmlFor="format-select">Format</label>
-                <select
-                  id="format-select"
-                  value={format}
-                  onChange={(event) => setFormat(event.currentTarget.value as ExportFormat)}
-                >
-                  {(['Animation', 'Frame images'] as const).map((group) => (
-                    <optgroup key={group} label={group}>
-                      {FORMATS.filter((entry) => entry.group === group).map((entry) => (
-                        <option key={entry.id} value={entry.id}>
-                          {entry.label} (.{entry.extension})
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-                <p className="field__hint">{activeFormat.description}</p>
               </div>
 
               <div className="field-row">
@@ -409,103 +420,19 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 />
               </div>
 
-              <div className="grid-meta">
-                <p className="field__hint" aria-live="polite">
-                  Frame size:{' '}
-                  <strong>
-                    {geometry
-                      ? `${geometry.frameWidth} × ${geometry.frameHeight} px`
-                      : 'set a valid grid'}
-                  </strong>
+              <p className="field__hint grid-size" aria-live="polite">
+                Frame size:{' '}
+                <strong>
+                  {geometry
+                    ? `${geometry.frameWidth} × ${geometry.frameHeight} px`
+                    : 'set a valid grid'}
+                </strong>
+              </p>
+
+              {sliced && !sliced.ok ? (
+                <p className="status status--error" role="alert">
+                  {sliced.message}
                 </p>
-                <button type="button" className="link-button" onClick={detect}>
-                  Auto-detect
-                </button>
-              </div>
-
-              <div className="field-row">
-                <NumberField
-                  label="Speed"
-                  suffix="fps"
-                  value={fps}
-                  min={1}
-                  max={60}
-                  onChange={setFps}
-                />
-                <NumberField
-                  label="Scale"
-                  suffix="×"
-                  value={scale}
-                  min={1}
-                  max={8}
-                  onChange={setScale}
-                />
-              </div>
-
-              {activeFormat.hasLoop ? (
-                <div className="playback-options">
-                  <Toggle label="Loop" checked={loop} onChange={setLoop} />
-                  {activeFormat.hasPingPong ? (
-                    <Toggle label="Ping-pong" checked={pingPong} onChange={setPingPong} />
-                  ) : null}
-                </div>
-              ) : null}
-
-              {activeFormat.hasQuality ? (
-                <NumberField
-                  label="Quality"
-                  suffix="%"
-                  value={quality}
-                  min={1}
-                  max={100}
-                  onChange={setQuality}
-                />
-              ) : null}
-
-              {activeFormat.needsBackground ? (
-                <div className="field">
-                  <label htmlFor="background-color">Background</label>
-                  <input
-                    id="background-color"
-                    type="color"
-                    value={background}
-                    onChange={(event) => setBackground(event.currentTarget.value)}
-                  />
-                  <p className="field__hint">
-                    Used for transparent pixels in formats without alpha.
-                  </p>
-                </div>
-              ) : null}
-
-              {format === 'flic' ? (
-                <div className="field">
-                  <label htmlFor="flic-variant">FLIC variant</label>
-                  <select
-                    id="flic-variant"
-                    value={flicVariant}
-                    onChange={(event) => setFlicVariant(event.currentTarget.value as 'flc' | 'fli')}
-                  >
-                    <option value="flc">FLC - any size (.flc)</option>
-                    <option value="fli">FLI - 320×200 (.fli)</option>
-                  </select>
-                  <p className="field__hint">FLI centers smaller frames on a 320×200 canvas.</p>
-                </div>
-              ) : null}
-
-              {format === 'aseprite' ? (
-                <div className="field">
-                  <label htmlFor="row-tags">Row tag names</label>
-                  <input
-                    id="row-tags"
-                    type="text"
-                    value={rowTags}
-                    onChange={(event) => setRowTags(event.currentTarget.value)}
-                    placeholder="idle, walk, jump"
-                  />
-                  <p className="field__hint">
-                    One tag per row, comma separated. Leave blank for none.
-                  </p>
-                </div>
               ) : null}
 
               <details className="advanced">
@@ -579,90 +506,194 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                   />
                 </div>
               </details>
+            </div>
 
-              <div className="export-summary">
-                <span>
-                  {frameCount} frame{frameCount === 1 ? '' : 's'}
-                  {geometry ? ` · ${geometry.frameWidth}×${geometry.frameHeight}px` : ''}
-                </span>
-                {excluded.size > 0 ? (
-                  <button
-                    type="button"
-                    className="link-button"
-                    onClick={() => setExcluded(new Set())}
-                  >
-                    Include all
-                  </button>
-                ) : null}
+            <div className="panel">
+              <div className="panel__head">
+                <h2>Export</h2>
+                <span className="meta">.{activeFormat.extension}</span>
               </div>
 
-              <button
-                type="button"
-                className="button button--full"
-                disabled={!project || busy}
-                onClick={() => void handleExport()}
-              >
-                {busy ? 'Encoding…' : activeFormat.buttonLabel(frameCount)}
-              </button>
+              <div className="field">
+                <label htmlFor="format-select">Format</label>
+                <select
+                  id="format-select"
+                  value={format}
+                  onChange={(event) => setFormat(event.currentTarget.value as ExportFormat)}
+                >
+                  {(['Animated images', 'Animation projects', 'Frame images'] as const).map(
+                    (group) => (
+                      <optgroup key={group} label={group}>
+                        {FORMATS.filter((entry) => entry.group === group).map((entry) => (
+                          <option key={entry.id} value={entry.id}>
+                            {entry.label} (.{entry.extension})
+                          </option>
+                        ))}
+                      </optgroup>
+                    ),
+                  )}
+                </select>
+                <p className="field__hint">{activeFormat.description}</p>
+              </div>
 
-              {exportState.kind === 'encoding' ? (
-                <div className="progress-wrap">
-                  <div
-                    className="progress"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(exportState.progress * 100)}
-                  >
-                    <div
-                      className="progress__bar"
-                      style={{ width: `${Math.round(exportState.progress * 100)}%` }}
-                    />
-                  </div>
-                  <div className="progress-foot">
-                    <p className="status" aria-live="polite">
-                      {exportState.label ?? 'Encoding…'}
-                    </p>
-                    <button type="button" className="link-button" onClick={cancelEncoding}>
-                      Cancel
-                    </button>
-                  </div>
+              <div className="field-row">
+                <NumberField
+                  label="Speed"
+                  suffix="fps"
+                  value={fps}
+                  min={1}
+                  max={60}
+                  onChange={setFps}
+                />
+                <NumberField
+                  label="Scale"
+                  suffix="×"
+                  value={scale}
+                  min={1}
+                  max={8}
+                  onChange={setScale}
+                />
+              </div>
+
+              {activeFormat.hasLoop ? (
+                <div className="playback-options">
+                  <Toggle label="Loop" checked={loop} onChange={setLoop} />
+                  {activeFormat.hasPingPong ? (
+                    <Toggle label="Ping-pong" checked={pingPong} onChange={setPingPong} />
+                  ) : null}
                 </div>
               ) : null}
 
-              {exportState.kind === 'done' ? (
-                <p className="status status--ok" aria-live="polite">
-                  Saved {exportState.name} · {formatBytes(exportState.size)}.{' '}
-                  <a href={exportState.url} download={exportState.name}>
-                    Download again
-                  </a>
-                </p>
+              {activeFormat.hasQuality ? (
+                <NumberField
+                  label="Quality"
+                  suffix="%"
+                  value={quality}
+                  min={1}
+                  max={100}
+                  onChange={setQuality}
+                />
               ) : null}
 
-              {exportState.kind === 'error' ? (
-                <p className="status status--error" role="alert">
-                  {exportState.message}
-                </p>
+              {activeFormat.needsBackground ? (
+                <div className="field">
+                  <label htmlFor="background-color">Background</label>
+                  <div className="color-control">
+                    <input
+                      id="background-color"
+                      type="color"
+                      value={background}
+                      onChange={(event) => setBackground(event.currentTarget.value)}
+                    />
+                    <span className="color-control__value">{background.toUpperCase()}</span>
+                  </div>
+                  <p className="field__hint">
+                    Used for transparent pixels in formats without alpha.
+                  </p>
+                </div>
               ) : null}
 
-              {sliced && !sliced.ok ? (
-                <p className="status status--error" role="alert">
-                  {sliced.message}
-                </p>
+              {format === 'flic' ? (
+                <div className="field">
+                  <label htmlFor="flic-variant">FLIC variant</label>
+                  <select
+                    id="flic-variant"
+                    value={flicVariant}
+                    onChange={(event) => setFlicVariant(event.currentTarget.value as 'flc' | 'fli')}
+                  >
+                    <option value="flc">FLC - any size (.flc)</option>
+                    <option value="fli">FLI - 320×200 (.fli)</option>
+                  </select>
+                  <p className="field__hint">FLI centers smaller frames on a 320×200 canvas.</p>
+                </div>
               ) : null}
+
+              {format === 'aseprite' ? (
+                <div className="field">
+                  <label htmlFor="row-tags">Row tag names</label>
+                  <input
+                    id="row-tags"
+                    type="text"
+                    value={rowTags}
+                    onChange={(event) => setRowTags(event.currentTarget.value)}
+                    placeholder="idle, walk, jump"
+                  />
+                  <p className="field__hint">
+                    One tag per row, comma separated. Leave blank for none.
+                  </p>
+                </div>
+              ) : null}
+
+              <div className="export-actions">
+                <div className="export-summary">
+                  <span>
+                    {frameCount} frame{frameCount === 1 ? '' : 's'}
+                    {geometry ? ` · ${geometry.frameWidth}×${geometry.frameHeight}px` : ''}
+                  </span>
+                  {excluded.size > 0 ? (
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => setExcluded(new Set())}
+                    >
+                      Include all
+                    </button>
+                  ) : null}
+                </div>
+
+                <button
+                  type="button"
+                  className="button button--full"
+                  disabled={!project || busy}
+                  onClick={() => void handleExport()}
+                >
+                  {busy ? 'Encoding…' : activeFormat.buttonLabel(frameCount)}
+                </button>
+
+                {exportState.kind === 'encoding' ? (
+                  <div className="progress-wrap">
+                    <div
+                      className="progress"
+                      role="progressbar"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(exportState.progress * 100)}
+                    >
+                      <div
+                        className="progress__bar"
+                        style={{ width: `${Math.round(exportState.progress * 100)}%` }}
+                      />
+                    </div>
+                    <div className="progress-foot">
+                      <p className="status" aria-live="polite">
+                        {exportState.label ?? 'Encoding…'}
+                      </p>
+                      <button type="button" className="link-button" onClick={cancelEncoding}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+
+                {exportState.kind === 'done' ? (
+                  <p className="status status--ok" aria-live="polite">
+                    Saved {exportState.name} · {formatBytes(exportState.size)}.{' '}
+                    <a href={exportState.url} download={exportState.name}>
+                      Download again
+                    </a>
+                  </p>
+                ) : null}
+
+                {exportState.kind === 'error' ? (
+                  <p className="status status--error" role="alert">
+                    {exportState.message}
+                  </p>
+                ) : null}
+              </div>
             </div>
           </aside>
         </div>
       )}
-
-      {notice ? (
-        <p
-          className={`notice notice--${notice.tone}`}
-          role={notice.tone === 'error' ? 'alert' : 'status'}
-        >
-          {notice.message}
-        </p>
-      ) : null}
     </section>
   );
 }

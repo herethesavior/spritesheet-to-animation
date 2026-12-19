@@ -728,9 +728,9 @@ button:active {
 /* Show only the four drawn frames in the showcase; the fifth cell is empty.
    The sheet file itself stays intact for the converter sample. */
 .example__crop {
-  flex: 1 1 280px;
+  flex: 1 1 200px;
   min-width: 0;
-  max-width: 360px;
+  max-width: 230px;
   overflow: hidden;
 }
 

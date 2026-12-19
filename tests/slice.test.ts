@@ -57,6 +57,27 @@ describe('sliceSheet', () => {
     expect(pixelAt(result.frames[0].data, 5, 0, 0)).toEqual([...RED]);
   });
 
+  it('places cells correctly with both margins and spacing', () => {
+    const sheet = makeImage(11, 5, (x) => {
+      if (x >= 1 && x < 5) return [...RED];
+      if (x >= 6 && x < 10) return [...GREEN];
+      return [...CLEAR];
+    });
+    const result = sliceSheet(sheet, {
+      ...grid,
+      columns: 2,
+      rows: 1,
+      marginLeft: 1,
+      marginRight: 1,
+      spacingX: 1,
+    });
+
+    expect(result.geometry.frameWidth).toBe(4);
+    expect(result.geometry.strideX).toBe(5);
+    expect(pixelAt(result.frames[0].data, 4, 0, 0)).toEqual([...RED]);
+    expect(pixelAt(result.frames[1].data, 4, 0, 0)).toEqual([...GREEN]);
+  });
+
   it('skips fully transparent cells when asked', () => {
     const sheet = makeImage(8, 4, (x) => (x < 4 ? [...RED] : [...CLEAR]));
     const withoutSkip = sliceSheet(sheet, { ...grid, columns: 2, rows: 1 });

@@ -54,4 +54,10 @@ describe('encodeAseprite', () => {
       /No frames/,
     );
   });
+
+  it('rejects a tag name that does not fit the 16-bit length field', () => {
+    const source = project();
+    source.tags = [{ name: 'x'.repeat(0x10000), from: 0, to: 0, direction: 'forward' }];
+    expect(() => encodeAseprite(source)).toThrow(/too long/);
+  });
 });

@@ -111,7 +111,8 @@ export function muxAnimatedWebp(
 ): Uint8Array {
   if (frames.length === 0) throw new Error('No frames to encode.');
   if (width < 1 || height < 1) throw new Error('The canvas must be at least 1x1.');
-  if (width > 0x4000000 || height > 0x4000000) {
+  // The canvas size is stored as 24-bit "width minus one" fields.
+  if (width > 0x1000000 || height > 0x1000000) {
     throw new Error('The canvas is too large for WebP.');
   }
 

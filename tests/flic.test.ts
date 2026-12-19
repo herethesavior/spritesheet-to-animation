@@ -65,6 +65,7 @@ describe('encodeFlic', () => {
     const decoded = decodeFlic(encodeFlic(source).data);
 
     expect(decoded.type).toBe(0xaf12);
+    expect(decoded.paletteChunkType).toBe(4); // COLOR_256
     expect(decoded.width).toBe(8);
     expect(decoded.height).toBe(6);
     expect(decoded.frames).toHaveLength(2);
@@ -76,9 +77,28 @@ describe('encodeFlic', () => {
     const decoded = decodeFlic(encodeFlic(project(), { variant: 'fli' }).data);
 
     expect(decoded.type).toBe(0xaf11);
+    expect(decoded.paletteChunkType).toBe(11); // COLOR_64, 6-bit components
     expect(decoded.width).toBe(320);
     expect(decoded.height).toBe(200);
     expect(decoded.frames).toHaveLength(2);
+  });
+
+  it('falls back to FLI_COPY when a line overflows the BYTE_RUN packet count', () => {
+    const width = 33_000;
+    const alternating = Uint8Array.from({ length: width }, (_, index) => index % 2);
+    expect(encodeByteRun(alternating).packets).toBeGreaterThan(255);
+
+    const frame = {
+      index: 0,
+      width,
+      height: 1,
+      durationMs: 100,
+      data: makeImage(width, 1, (x) => (x % 2 ? [255, 0, 0, 255] : [0, 0, 0, 255])).data,
+    };
+    const decoded = decodeFlic(encodeFlic({ width, height: 1, frames: [frame], tags: [] }).data);
+
+    expect(decoded.imageChunkTypes).toEqual([16]);
+    expect(decoded.frames[0]).toHaveLength(width * 4);
   });
 
   it('refuses FLI when a frame is larger than 320x200', () => {

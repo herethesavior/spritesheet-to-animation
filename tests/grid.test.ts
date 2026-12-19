@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeGrid, GridError } from '../src/lib/spritesheet/grid';
+import { computeGrid, GridError, remapCellIndex } from '../src/lib/spritesheet/grid';
 import { DEFAULT_GRID } from '../src/lib/spritesheet/types';
 
 describe('computeGrid', () => {
@@ -55,5 +55,23 @@ describe('computeGrid', () => {
 
   it('rejects fractional input', () => {
     expect(() => computeGrid(100, 100, { ...DEFAULT_GRID, columns: 2.5 })).toThrow(GridError);
+  });
+});
+
+describe('remapCellIndex', () => {
+  const grid = { columns: 4, rows: 2 };
+
+  it('keeps the same visual cell when the order flips', () => {
+    // Row 0, column 1 is index 1 row-major and index 2 column-major.
+    expect(remapCellIndex(1, grid, 'row-major', grid, 'column-major')).toBe(2);
+    expect(remapCellIndex(2, grid, 'column-major', grid, 'row-major')).toBe(1);
+  });
+
+  it('keeps the same visual cell when the column count changes', () => {
+    expect(remapCellIndex(5, grid, 'row-major', { columns: 2, rows: 4 }, 'row-major')).toBe(3);
+  });
+
+  it('drops cells that the new grid no longer has', () => {
+    expect(remapCellIndex(7, grid, 'row-major', { columns: 2, rows: 2 }, 'row-major')).toBeNull();
   });
 });

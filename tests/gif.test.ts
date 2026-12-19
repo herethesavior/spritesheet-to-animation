@@ -37,6 +37,23 @@ describe('encodeGif', () => {
     expect(frames[1].patch[3]).toBe(0);
   });
 
+  it('never sends opaque art to the transparency slot in a small palette', () => {
+    const data = new Uint8ClampedArray(102 * 4);
+    for (let pixel = 0; pixel < 101; pixel++) {
+      data.set(pixel === 100 ? [0, 0, 0, 255] : [255, 255, 255, 255], pixel * 4);
+    }
+    const frame = { index: 0, width: 102, height: 1, durationMs: 100, data };
+
+    const file = encodeGif(project([frame]), { maxColors: 2 });
+    const frames = decompressFrames(parseGIF(file.data), true);
+
+    expect(frames[0].transparentIndex).toBe(0);
+    for (let pixel = 0; pixel < 101; pixel++) {
+      expect(frames[0].patch[pixel * 4 + 3], `pixel ${pixel}`).toBe(255);
+    }
+    expect(frames[0].patch[101 * 4 + 3]).toBe(0);
+  });
+
   it('scales pixel art by whole numbers', () => {
     const file = encodeGif(project([solidFrame(0, [255, 0, 0, 255])]), { scale: 3 });
     const parsed = parseGIF(file.data);

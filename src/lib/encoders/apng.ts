@@ -1,5 +1,5 @@
+import { zlibSync } from 'fflate';
 import type { SpriteProject } from '../spritesheet/types';
-import { encodePngBytes } from './png';
 import { assertFrames, type EncodedFile } from './types';
 
 export interface ApngOptions {
@@ -8,22 +8,7 @@ export interface ApngOptions {
   name?: string;
 }
 
-interface PngChunk {
-  type: string;
-  data: Uint8Array;
-}
-
 const PNG_SIGNATURE = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-
-function readUint32(bytes: Uint8Array, offset: number): number {
-  return (
-    ((bytes[offset] << 24) |
-      (bytes[offset + 1] << 16) |
-      (bytes[offset + 2] << 8) |
-      bytes[offset + 3]) >>>
-    0
-  );
-}
 
 function writeUint32(bytes: Uint8Array, offset: number, value: number): void {
   bytes[offset] = (value >>> 24) & 255;
@@ -64,34 +49,26 @@ function serializeChunk(type: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
-function readChunks(png: Uint8Array): PngChunk[] {
-  const chunks: PngChunk[] = [];
-  let offset = 8;
-  while (offset + 12 <= png.length) {
-    const length = readUint32(png, offset);
-    const type = String.fromCharCode(
-      png[offset + 4],
-      png[offset + 5],
-      png[offset + 6],
-      png[offset + 7],
-    );
-    chunks.push({ type, data: png.subarray(offset + 8, offset + 8 + length) });
-    offset += 12 + length;
-    if (type === 'IEND') break;
-  }
-  return chunks;
-}
-
 /**
- * One frame as a standalone RGBA PNG.
+ * RGBA scanlines with filter 0 for one frame, compressed as a zlib stream.
  *
- * PLTE is forbidden so every frame shares the same IHDR colour type; APNG
- * frames must all be compatible with the chunks before the first IDAT.
+ * Every APNG frame must use the same bit depth and color type as IHDR, so
+ * this deliberately always writes 8-bit RGBA instead of letting a PNG codec
+ * choose RGB for opaque frames.
  */
-function encodeFramePng(project: SpriteProject, index: number): Uint8Array {
-  return encodePngBytes(project.width, project.height, project.frames[index].data, {
-    forbidPlte: true,
-  });
+function compressFrame(project: SpriteProject, index: number): Uint8Array {
+  const { width, height } = project;
+  const frame = project.frames[index];
+  const rowBytes = width * 4;
+  const raw = new Uint8Array(height * (rowBytes + 1));
+
+  for (let y = 0; y < height; y++) {
+    const destination = y * (rowBytes + 1);
+    raw[destination] = 0; // filter: none
+    raw.set(frame.data.subarray(y * rowBytes, (y + 1) * rowBytes), destination + 1);
+  }
+
+  return zlibSync(raw, { level: 6 });
 }
 
 /**
@@ -99,20 +76,28 @@ function encodeFramePng(project: SpriteProject, index: number): Uint8Array {
  *
  * APNG is a regular PNG with acTL/fcTL/fdAT chunks, so any PNG reader shows
  * the first frame and APNG-aware viewers play the rest. The container is
- * assembled here rather than by UPNG, whose multi-frame buffer can truncate.
+ * assembled here so every frame shares one IHDR color type.
  */
 export function encodeApng(project: SpriteProject, options: ApngOptions = {}): EncodedFile {
   assertFrames(project.frames);
+  if (project.width < 1 || project.height < 1) {
+    throw new Error('APNG frames must be at least 1x1.');
+  }
+  if (
+    project.frames.some((frame) => frame.width !== project.width || frame.height !== project.height)
+  ) {
+    throw new Error('Every APNG frame must be the same size as the canvas.');
+  }
 
   const animated = project.frames.length > 1;
-  const firstPng = encodeFramePng(project, 0);
-  const firstChunks = readChunks(firstPng);
-  const ihdr = firstChunks.find((chunk) => chunk.type === 'IHDR');
-  if (!ihdr) throw new Error('PNG encoder did not write an IHDR.');
-  const srgb = firstChunks.find((chunk) => chunk.type === 'sRGB');
+  const parts: Uint8Array[] = [PNG_SIGNATURE];
 
-  const parts: Uint8Array[] = [PNG_SIGNATURE, serializeChunk('IHDR', ihdr.data)];
-  if (srgb) parts.push(serializeChunk('sRGB', srgb.data));
+  const ihdr = new Uint8Array(13);
+  writeUint32(ihdr, 0, project.width);
+  writeUint32(ihdr, 4, project.height);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
+  parts.push(serializeChunk('IHDR', ihdr));
 
   if (animated) {
     const actl = new Uint8Array(8);
@@ -123,10 +108,6 @@ export function encodeApng(project: SpriteProject, options: ApngOptions = {}): E
 
   let sequence = 0;
   for (let index = 0; index < project.frames.length; index++) {
-    const png = index === 0 ? firstPng : encodeFramePng(project, index);
-    const chunks = index === 0 ? firstChunks : readChunks(png);
-    const idat = concat(chunks.filter((chunk) => chunk.type === 'IDAT').map((chunk) => chunk.data));
-
     if (animated) {
       const delay = Math.max(0, Math.min(0xffff, Math.round(project.frames[index].durationMs)));
       const fctl = new Uint8Array(26);
@@ -144,12 +125,13 @@ export function encodeApng(project: SpriteProject, options: ApngOptions = {}): E
       parts.push(serializeChunk('fcTL', fctl));
     }
 
+    const compressed = compressFrame(project, index);
     if (index === 0) {
-      parts.push(serializeChunk('IDAT', idat));
+      parts.push(serializeChunk('IDAT', compressed));
     } else {
-      const fdat = new Uint8Array(4 + idat.length);
+      const fdat = new Uint8Array(4 + compressed.length);
       writeUint32(fdat, 0, sequence++);
-      fdat.set(idat, 4);
+      fdat.set(compressed, 4);
       parts.push(serializeChunk('fdAT', fdat));
     }
   }

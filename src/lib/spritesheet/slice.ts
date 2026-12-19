@@ -1,4 +1,4 @@
-import { computeGrid, type GridGeometry } from './grid';
+import { cellPosition, computeGrid, type GridGeometry } from './grid';
 import type { Frame, GridSettings, RgbaImage } from './types';
 
 export interface SliceResult {
@@ -35,17 +35,6 @@ export function isEmptyFrame(data: Uint8ClampedArray): boolean {
   return true;
 }
 
-function cellAt(
-  index: number,
-  geometry: GridGeometry,
-  order: GridSettings['order'],
-): { row: number; col: number } {
-  if (order === 'column-major') {
-    return { row: index % geometry.rows, col: Math.floor(index / geometry.rows) };
-  }
-  return { row: Math.floor(index / geometry.columns), col: index % geometry.columns };
-}
-
 /**
  * Cut a sheet into frames, row-major (left to right, then next row) by
  * default. Frame indices are renumbered after skipping.
@@ -65,7 +54,7 @@ export function sliceSheet(
   let emptySkipped = 0;
 
   for (let cell = 0; cell < requested; cell++) {
-    const { row, col } = cellAt(cell, geometry, settings.order);
+    const { row, col } = cellPosition(cell, geometry, settings.order);
     const left = geometry.originX + col * geometry.strideX;
     const top = geometry.originY + row * geometry.strideY;
     const data = extractRegion(sheet, left, top, geometry.frameWidth, geometry.frameHeight);

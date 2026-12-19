@@ -45,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Reliability: overlapping sheet loads now resolve last-action-wins, a stale export can no longer download after its sheet or settings change, rapid export clicks start one job, and frame exclusions follow their cell when the grid shape or order changes.
+- The frame-order select no longer crashes the converter by reading a React event after dispatch.
+- The sheet preview updates when a replacement sheet has the same dimensions, and tall sheets are bounded in both axes so they cannot allocate a multi-gigabyte canvas.
+- APNG frames all share the IHDR RGBA color type; GIF reserves palette index 0 for transparency and never indexes opaque art into it; FLI uses a COLOR_64 palette; FLIC falls back to FLI_COPY when a line overflows BYTE_RUN's packet count; animated WebP enforces its real 24-bit canvas limit.
+- Oversized image headers are rejected before decoding, and scaled exports are capped so a large sheet at a high scale cannot exhaust memory.
 - Search-console sitemap discovery: `/sitemap.xml` is now published at the
   conventional location (the URL set, or the index when it grows), robots.txt
   advertises it, and the SEO and live audits validate its structure and content

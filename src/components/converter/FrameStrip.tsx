@@ -60,6 +60,7 @@ export function FrameStrip({ frames, excluded, onToggle, limit = 64 }: FrameStri
               key={frame.index}
               type="button"
               className="frame-chip"
+              aria-label={`Frame ${frame.index + 1}`}
               aria-pressed={included}
               title={`Frame ${frame.index + 1}: ${included ? 'click to exclude' : 'click to include'}`}
               onClick={() => onToggle(frame.index)}

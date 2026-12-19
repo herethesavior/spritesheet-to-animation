@@ -3,6 +3,8 @@ export interface DecodedFlic {
   width: number;
   height: number;
   speed: number;
+  paletteChunkType: number;
+  imageChunkTypes: number[];
   frames: Uint8ClampedArray[];
 }
 
@@ -59,6 +61,8 @@ export function decodeFlic(input: Uint8Array): DecodedFlic {
   const palette = new Uint8Array(256 * 3);
   const indexed = new Uint8Array(width * height);
   const frames: Uint8ClampedArray[] = [];
+  const imageChunkTypes: number[] = [];
+  let paletteChunkType = 0;
 
   for (let frame = 0; frame < frameCount; frame++) {
     const frameStart: number = offset;
@@ -75,20 +79,23 @@ export function decodeFlic(input: Uint8Array): DecodedFlic {
       const chunkSize = u32();
       const chunkType = u16();
 
-      if (chunkType === 4) {
+      if (chunkType === 4 || chunkType === 11) {
+        paletteChunkType = chunkType;
+        const shift = chunkType === 11 ? 2 : 0;
         const packets = u16();
         let color = 0;
         for (let packet = 0; packet < packets; packet++) {
           color += u8();
           const count = u8() || 256;
           for (let index = 0; index < count; index++) {
-            palette[(color + index) * 3] = u8();
-            palette[(color + index) * 3 + 1] = u8();
-            palette[(color + index) * 3 + 2] = u8();
+            palette[(color + index) * 3] = u8() << shift;
+            palette[(color + index) * 3 + 1] = u8() << shift;
+            palette[(color + index) * 3 + 2] = u8() << shift;
           }
           color += count;
         }
       } else if (chunkType === 15) {
+        imageChunkTypes.push(15);
         for (let y = 0; y < height; y++) {
           u8(); // packet count, ignored
           let x = 0;
@@ -102,6 +109,9 @@ export function decodeFlic(input: Uint8Array): DecodedFlic {
             }
           }
         }
+      } else if (chunkType === 16) {
+        imageChunkTypes.push(16);
+        indexed.set(input.subarray(offset, offset + width * height));
       }
 
       offset = chunkStart + chunkSize;
@@ -120,5 +130,5 @@ export function decodeFlic(input: Uint8Array): DecodedFlic {
     if (offset !== frameStart + frameSize) throw new Error('Frame size mismatch');
   }
 
-  return { type, width, height, speed, frames };
+  return { type, width, height, speed, paletteChunkType, imageChunkTypes, frames };
 }

@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { formatBytes, triggerDownload } from '../../lib/browser/download';
 import { loadSheetFile } from '../../lib/browser/image';
 import { detectGrid } from '../../lib/spritesheet/detect';
+import { remapCellIndex } from '../../lib/spritesheet/grid';
 import { pingPongSequence } from '../../lib/spritesheet/sequence';
 import { isEmptyFrame, sliceSheet } from '../../lib/spritesheet/slice';
 import { buildRowTags } from '../../lib/spritesheet/tags';
@@ -60,7 +61,25 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   const [exportState, setExportState] = useState<ExportState>({ kind: 'idle' });
   const [hydrated, setHydrated] = useState(false);
   const lastUrlRef = useRef<string | null>(null);
+  const loadRequestRef = useRef(0);
+  const exportRunRef = useRef(0);
+  const exportBusyRef = useRef(false);
+  const previousGridRef = useRef<{
+    columns: number;
+    rows: number;
+    order: GridSettings['order'];
+  } | null>(null);
   const activeFormat = getFormat(format);
+
+  /** Abandon the current export so a stale result can never land. */
+  const invalidateExport = useCallback(() => {
+    exportRunRef.current += 1;
+    if (exportBusyRef.current) {
+      exportBusyRef.current = false;
+      cancelEncoding();
+    }
+    setExportState({ kind: 'idle' });
+  }, []);
 
   useEffect(() => {
     setHydrated(true);
@@ -69,53 +88,108 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   useEffect(
     () => () => {
       if (lastUrlRef.current) URL.revokeObjectURL(lastUrlRef.current);
+      exportRunRef.current += 1;
+      if (exportBusyRef.current) cancelEncoding();
     },
     [],
   );
 
-  const loadFile = useCallback(async (file: File | undefined) => {
-    if (!file) return;
+  const beginLoad = useCallback(() => {
+    const request = ++loadRequestRef.current;
     setNotice(null);
     setLoading(true);
-    try {
-      const loaded = await loadSheetFile(file);
-      const detected = detectGrid(loaded);
+    invalidateExport();
+    return request;
+  }, [invalidateExport]);
+
+  const finishLoad = useCallback((request: number) => {
+    if (request === loadRequestRef.current) setLoading(false);
+  }, []);
+
+  const cancelLoad = useCallback(() => {
+    loadRequestRef.current += 1;
+    setLoading(false);
+  }, []);
+
+  const applySheet = useCallback(
+    (
+      request: number,
+      loaded: RgbaImage,
+      overrides?: { columns: number; rows: number; fps: number },
+    ): boolean => {
+      if (request !== loadRequestRef.current) return false;
+
       setSheet(loaded);
-      setGrid((current) => ({
-        ...DEFAULT_GRID,
-        // Run detection on load; when it cannot tell, keep the current grid.
-        columns: detected.columns ?? current.columns,
-        rows: detected.rows ?? current.rows,
-      }));
+      if (overrides) {
+        setGrid({ ...DEFAULT_GRID, columns: overrides.columns, rows: overrides.rows });
+        setFps(overrides.fps);
+      } else {
+        const detected = detectGrid(loaded);
+        setGrid((current) => ({
+          ...DEFAULT_GRID,
+          // Run detection on load; when it cannot tell, keep the current grid.
+          columns: detected.columns ?? current.columns,
+          rows: detected.rows ?? current.rows,
+        }));
+      }
       setExcluded(new Set());
       setExportState({ kind: 'idle' });
-    } catch (error) {
-      setNotice({
-        message: error instanceof Error ? error.message : 'Could not load that image.',
-        tone: 'error',
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      return true;
+    },
+    [],
+  );
+
+  const loadFile = useCallback(
+    async (
+      file: File | undefined,
+      request?: number,
+      overrides?: { columns: number; rows: number; fps: number },
+    ): Promise<boolean> => {
+      if (!file) return false;
+      const activeRequest = request ?? beginLoad();
+      if (activeRequest !== loadRequestRef.current) return false;
+
+      try {
+        const loaded = await loadSheetFile(file);
+        return applySheet(activeRequest, loaded, overrides);
+      } catch (error) {
+        if (activeRequest === loadRequestRef.current) {
+          setNotice({
+            message: error instanceof Error ? error.message : 'Could not load that image.',
+            tone: 'error',
+          });
+        }
+        return false;
+      } finally {
+        finishLoad(activeRequest);
+      }
+    },
+    [applySheet, beginLoad, finishLoad],
+  );
 
   const loadSample = useCallback(
     async (sample: (typeof SAMPLES)[number]) => {
+      const request = beginLoad();
       try {
         const response = await fetch(`${import.meta.env.BASE_URL}samples/${sample.file}`);
         if (!response.ok) throw new Error('Sample sheet is unavailable.');
         const blob = await response.blob();
-        await loadFile(new File([blob], sample.file, { type: blob.type || 'image/png' }));
-        setGrid({ ...DEFAULT_GRID, columns: sample.columns, rows: sample.rows });
-        setFps(sample.fps);
-      } catch (error) {
-        setNotice({
-          message: error instanceof Error ? error.message : 'Could not load the sample.',
-          tone: 'error',
+        await loadFile(new File([blob], sample.file, { type: blob.type || 'image/png' }), request, {
+          columns: sample.columns,
+          rows: sample.rows,
+          fps: sample.fps,
         });
+      } catch (error) {
+        if (request === loadRequestRef.current) {
+          setNotice({
+            message: error instanceof Error ? error.message : 'Could not load the sample.',
+            tone: 'error',
+          });
+        }
+        finishLoad(request);
       }
     },
-    [loadFile],
+    [beginLoad, finishLoad, loadFile],
   );
 
   useEffect(() => {
@@ -134,16 +208,35 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   useEffect(() => {
     const preventDefault = (event: DragEvent) => event.preventDefault();
     const handleDrop = (event: DragEvent) => {
+      const file = event.dataTransfer?.files?.[0];
+      if (!file) {
+        // Let text drops into fields behave normally; block everything else
+        // so dropping a link cannot navigate away.
+        const target = event.target;
+        if (target instanceof Element && target.closest('input, textarea, [contenteditable]')) {
+          return;
+        }
+        event.preventDefault();
+        setDragging(false);
+        return;
+      }
       event.preventDefault();
       setDragging(false);
-      const file = event.dataTransfer?.files?.[0];
-      if (file) void loadFile(file);
+      void loadFile(file);
+    };
+    const stopDragging = () => setDragging(false);
+    const handleDragLeave = (event: DragEvent) => {
+      if (!event.relatedTarget) stopDragging();
     };
     window.addEventListener('dragover', preventDefault);
     window.addEventListener('drop', handleDrop);
+    window.addEventListener('dragleave', handleDragLeave);
+    window.addEventListener('dragend', stopDragging);
     return () => {
       window.removeEventListener('dragover', preventDefault);
       window.removeEventListener('drop', handleDrop);
+      window.removeEventListener('dragleave', handleDragLeave);
+      window.removeEventListener('dragend', stopDragging);
     };
   }, [loadFile]);
 
@@ -171,6 +264,37 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   }, [sliced, excluded, grid.skipEmpty]);
 
   const geometry = sliced?.ok ? sliced.value.geometry : null;
+
+  // Excluded cells belong to the sprite the user clicked, not to a sequence
+  // position. When the grid's shape or ordering changes, carry each exclusion
+  // to the same visual cell (and drop it if that cell no longer exists).
+  useEffect(() => {
+    const next = geometry ? { columns: geometry.columns, rows: geometry.rows } : null;
+    const previous = previousGridRef.current;
+
+    if (
+      next &&
+      previous &&
+      (previous.columns !== next.columns ||
+        previous.rows !== next.rows ||
+        previous.order !== grid.order)
+    ) {
+      setExcluded((current) => {
+        if (current.size === 0) return current;
+        const mapped = new Set<number>();
+        for (const index of current) {
+          const nextIndex = remapCellIndex(index, previous, previous.order, next, grid.order);
+          if (nextIndex !== null) mapped.add(nextIndex);
+        }
+        return mapped;
+      });
+    }
+
+    // Keep the last valid grid while the user is mid-edit (for example, after
+    // typing a column count that does not fit yet), so fixing it still maps
+    // the selection correctly.
+    if (next) previousGridRef.current = { ...next, order: grid.order };
+  }, [geometry, grid.order]);
 
   const rowTagList = useMemo<AnimationTag[]>(() => {
     if (format !== 'aseprite' || !geometry) return [];
@@ -208,6 +332,20 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     };
   }, [sliced, animationFrames, rowTagList, fps]);
 
+  // Any change to the source or export settings makes an in-flight or
+  // completed export stale: stop it and clear its result. The tuple gives the
+  // effect one honest dependency for the whole export configuration.
+  const exportInputs = useMemo(
+    () => [project, format, scale, loop, quality, background, flicVariant] as const,
+    [project, format, scale, loop, quality, background, flicVariant],
+  );
+  const previousExportInputsRef = useRef(exportInputs);
+  useEffect(() => {
+    if (previousExportInputsRef.current === exportInputs) return;
+    previousExportInputsRef.current = exportInputs;
+    invalidateExport();
+  }, [invalidateExport, exportInputs]);
+
   const toggleFrame = useCallback((index: number) => {
     setExcluded((current) => {
       const next = new Set(current);
@@ -218,7 +356,12 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   }, []);
 
   const handleExport = useCallback(async () => {
-    if (!project) return;
+    if (!project || exportBusyRef.current) return;
+
+    exportBusyRef.current = true;
+    const run = ++exportRunRef.current;
+    const isCurrent = () => run === exportRunRef.current;
+
     setExportState({ kind: 'encoding', progress: 0, label: 'Starting encoder…' });
     try {
       const result = await encodeProject(
@@ -232,9 +375,11 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
           flicVariant,
         },
         (progress, label) => {
-          setExportState({ kind: 'encoding', progress, label });
+          if (isCurrent()) setExportState({ kind: 'encoding', progress, label });
         },
       );
+      if (!isCurrent()) return;
+
       const blob = new Blob([result.data], { type: result.mimeType });
       const url = URL.createObjectURL(blob);
       if (lastUrlRef.current) URL.revokeObjectURL(lastUrlRef.current);
@@ -242,6 +387,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
       setExportState({ kind: 'done', url, name: result.name, size: result.data.byteLength });
       triggerDownload(url, result.name);
     } catch (error) {
+      if (!isCurrent()) return;
       if (error instanceof Error && error.message === 'Encoding cancelled.') {
         setExportState({ kind: 'idle' });
         return;
@@ -250,6 +396,8 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
         kind: 'error',
         message: error instanceof Error ? error.message : 'Encoding failed.',
       });
+    } finally {
+      if (isCurrent()) exportBusyRef.current = false;
     }
   }, [project, format, scale, loop, quality, background, flicVariant]);
 
@@ -370,8 +518,9 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                   type="button"
                   className="link-button panel__action"
                   onClick={() => {
+                    cancelLoad();
                     setSheet(null);
-                    setExportState({ kind: 'idle' });
+                    invalidateExport();
                   }}
                 >
                   Change sheet
@@ -501,12 +650,10 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                     <select
                       id="order-select"
                       value={grid.order}
-                      onChange={(event) =>
-                        setGrid((current) => ({
-                          ...current,
-                          order: event.currentTarget.value as GridSettings['order'],
-                        }))
-                      }
+                      onChange={(event) => {
+                        const order = event.currentTarget.value as GridSettings['order'];
+                        setGrid((current) => ({ ...current, order }));
+                      }}
                     >
                       <option value="row-major">Row by row</option>
                       <option value="column-major">Column by column</option>
@@ -673,6 +820,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                     <div
                       className="progress"
                       role="progressbar"
+                      aria-label="Export progress"
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(exportState.progress * 100)}
@@ -686,7 +834,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                       <p className="status" aria-live="polite">
                         {exportState.label ?? 'Encoding…'}
                       </p>
-                      <button type="button" className="link-button" onClick={cancelEncoding}>
+                      <button type="button" className="link-button" onClick={invalidateExport}>
                         Cancel
                       </button>
                     </div>

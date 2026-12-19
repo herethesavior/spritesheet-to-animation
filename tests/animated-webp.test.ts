@@ -101,4 +101,9 @@ describe('muxAnimatedWebp', () => {
   it('rejects an empty frame list', () => {
     expect(() => muxAnimatedWebp([], 8, 8)).toThrow();
   });
+
+  it('rejects a canvas that does not fit the 24-bit size fields', () => {
+    expect(() => muxAnimatedWebp(frames(), 0x1000001, 8)).toThrow(/too large/);
+    expect(() => muxAnimatedWebp(frames(), 8, 0x1000001)).toThrow(/too large/);
+  });
 });

@@ -29,7 +29,7 @@ Most "spritesheet to GIF" tools only do GIF. This one covers the whole output ma
 | PCX | frame sequence |
 | ICO | multi-size icon |
 
-Every conversion runs locally in a Web Worker. There is no backend, no account, and no upload endpoint. Animated formats produce one file, Aseprite produces one project, Pixly produces a ZIP with its manifest and PNG sheet, and still formats produce one file per frame inside a ZIP (or one ICO per frame).
+Every conversion runs locally in a Web Worker. There is no backend, no account, and no upload endpoint. Animated formats produce one file, Aseprite produces one project, Pixly produces a ZIP with its manifest and PNG sheet, and still formats produce one file per frame (packed into a ZIP when there is more than one, or one ICO per frame).
 
 ## The converter
 

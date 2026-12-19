@@ -4,6 +4,8 @@ import { MAX_SHEET_DIMENSION, MAX_SHEET_PIXELS, validateSheetSize } from '../src
 import { encodeAseprite } from '../src/lib/encoders/aseprite';
 import { encodeFlic } from '../src/lib/encoders/flic';
 import { encodeGif } from '../src/lib/encoders/gif';
+import { encodePcx } from '../src/lib/encoders/pcx';
+import { encodeTga } from '../src/lib/encoders/tga';
 import { zipFiles } from '../src/lib/encoders/zip';
 import { prepareProject } from '../src/lib/spritesheet/project';
 import type { Frame, SpriteProject } from '../src/lib/spritesheet/types';
@@ -91,6 +93,64 @@ describe('prepareProject', () => {
 
   it('rejects an empty project', () => {
     expect(() => prepareProject(project([]), 2)).toThrow(/No frames/);
+  });
+
+  it('rejects mismatched frame sizes before an encoder sees them', () => {
+    expect(() =>
+      prepareProject(
+        {
+          width: 2,
+          height: 2,
+          frames: [solidFrame(0, [1, 2, 3, 255]), solidFrame(1, [1, 2, 3, 255], 1)],
+          tags: [],
+        },
+        1,
+      ),
+    ).toThrow(/same size/);
+  });
+
+  it('refuses a scaled export that would exhaust memory', () => {
+    // Dimensions alone are enough: the guard must run before any pixel buffer
+    // is allocated, so the placeholder data is never read.
+    const big: Frame = {
+      index: 0,
+      width: 4000,
+      height: 4000,
+      durationMs: 100,
+      data: new Uint8ClampedArray(0),
+    };
+    expect(() =>
+      prepareProject({ width: 4000, height: 4000, frames: [big, big, big], tags: [] }, 2),
+    ).toThrow(/32 megapixels/);
+  });
+
+  it('rejects a non-positive scale', () => {
+    expect(() => prepareProject(project([solidFrame(0, [1, 2, 3, 255])]), 0)).toThrow(/at least 1/);
+  });
+});
+
+describe('format dimension limits', () => {
+  const tooWide: Frame = {
+    index: 0,
+    width: 70_000,
+    height: 1,
+    durationMs: 100,
+    data: new Uint8ClampedArray(0),
+  };
+
+  it('GIF refuses a side that does not fit its 16-bit fields', () => {
+    expect(() => encodeGif({ width: 70_000, height: 1, frames: [tooWide], tags: [] })).toThrow(
+      /65535/,
+    );
+  });
+
+  it('TGA refuses a side that does not fit its 16-bit fields', () => {
+    expect(() => encodeTga(tooWide)).toThrow(/65535/);
+  });
+
+  it('PCX refuses a width whose padded scanline does not fit', () => {
+    expect(() => encodePcx(tooWide)).toThrow(/65534/);
+    expect(() => encodePcx({ ...tooWide, width: 65_535 })).toThrow(/65534/);
   });
 });
 

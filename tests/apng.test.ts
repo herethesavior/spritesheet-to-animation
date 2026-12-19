@@ -1,4 +1,4 @@
-import { crc32 } from 'node:zlib';
+import { crc32, inflateSync } from 'node:zlib';
 import { PNG } from 'pngjs';
 import { describe, expect, it } from 'vitest';
 import { encodeApng } from '../src/lib/encoders/apng';
@@ -32,6 +32,23 @@ function acTL(bytes: Uint8Array) {
   const chunk = parsed.chunks.find((entry) => entry.type === 'acTL');
   if (!chunk) throw new Error('missing acTL');
   return chunk;
+}
+
+/** Inflate one frame's image data and report the shared IHDR color type. */
+function frameData(bytes: Uint8Array, index: number) {
+  const parsed = parseApng(bytes);
+  const ihdr = parsed.chunks.find((entry) => entry.type === 'IHDR');
+  if (!ihdr) throw new Error('missing IHDR');
+
+  const payload =
+    index === 0
+      ? parsed.chunks.filter((entry) => entry.type === 'IDAT').map((entry) => entry.data)
+      : [parsed.chunks.filter((entry) => entry.type === 'fdAT')[index - 1].data.subarray(4)];
+
+  return {
+    colorType: ihdr.data[9],
+    raw: new Uint8Array(inflateSync(Buffer.concat(payload.map((part) => Buffer.from(part))))),
+  };
 }
 
 describe('encodeApng', () => {
@@ -76,5 +93,32 @@ describe('encodeApng', () => {
     const parsed = parseApng(encodeApng(project(1)).data);
     expect(parsed.animation).toBeNull();
     expect(parsed.frameControls).toHaveLength(0);
+  });
+
+  it('rejects a frame that does not match the canvas', () => {
+    expect(() =>
+      encodeApng({ width: 2, height: 2, frames: [solidFrame(0, [1, 2, 3, 255], 1)], tags: [] }),
+    ).toThrow(/same size/);
+  });
+
+  it('keeps every frame in the IHDR color type when alpha varies', () => {
+    const opaque = solidFrame(0, [255, 0, 0, 255]);
+    const translucent = solidFrame(1, [0, 255, 0, 128]);
+
+    for (const frames of [
+      [opaque, translucent],
+      [translucent, opaque],
+    ]) {
+      const file = encodeApng({ width: 2, height: 2, frames, tags: [] });
+      for (const index of [0, 1]) {
+        const decoded = frameData(file.data, index);
+        expect(decoded.colorType).toBe(6); // RGBA
+        // Two rows, each with a filter byte and two RGBA pixels.
+        expect(decoded.raw).toHaveLength(2 * (1 + 2 * 4));
+        expect(decoded.raw[0]).toBe(0);
+        expect(decoded.raw[1 + 8]).toBe(0);
+        expect(decoded.raw[4]).toBe(frames[index].data[3]);
+      }
+    }
   });
 });

@@ -1,4 +1,4 @@
-import type { GridSettings } from './types';
+import type { FrameOrder, GridSettings } from './types';
 
 export interface GridGeometry {
   columns: number;
@@ -28,15 +28,45 @@ export class GridError extends Error {
   }
 }
 
+type GridAxes = Pick<GridGeometry, 'columns' | 'rows'>;
+
 /** Cell index for a row/column position, matching sliceSheet's order. */
 export function cellIndex(
   row: number,
   col: number,
   columns: number,
   rows: number,
-  order: 'row-major' | 'column-major',
+  order: FrameOrder,
 ): number {
   return order === 'column-major' ? col * rows + row : row * columns + col;
+}
+
+/** Row and column for a cell index in the current sequence order. */
+export function cellPosition(
+  index: number,
+  grid: GridAxes,
+  order: FrameOrder,
+): { row: number; col: number } {
+  if (order === 'column-major') {
+    return { row: index % grid.rows, col: Math.floor(index / grid.rows) };
+  }
+  return { row: Math.floor(index / grid.columns), col: index % grid.columns };
+}
+
+/**
+ * Keep a cell selection attached to the same visual cell when the grid's
+ * shape or ordering changes. Returns null when that cell no longer exists.
+ */
+export function remapCellIndex(
+  index: number,
+  from: GridAxes,
+  fromOrder: FrameOrder,
+  to: GridAxes,
+  toOrder: FrameOrder,
+): number | null {
+  const { row, col } = cellPosition(index, from, fromOrder);
+  if (row >= to.rows || col >= to.columns) return null;
+  return cellIndex(row, col, to.columns, to.rows, toOrder);
 }
 
 function requireInt(value: number, name: string, min: number): number {

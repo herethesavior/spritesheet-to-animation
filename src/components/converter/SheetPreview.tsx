@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { cellIndex, type GridGeometry } from '../../lib/spritesheet/grid';
 import type { GridSettings, RgbaImage } from '../../lib/spritesheet/types';
 
+/** Keep the preview readable without letting a tall sheet balloon memory. */
+const MAX_PREVIEW_HEIGHT = 520;
+
 interface SheetPreviewProps {
   sheet: RgbaImage;
   geometry: GridGeometry | null;
@@ -19,6 +22,7 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scaledRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
+  const sourceRef = useRef<RgbaImage | null>(null);
   const [availableWidth, setAvailableWidth] = useState(0);
   const [hovered, setHovered] = useState<number | null>(null);
 
@@ -38,8 +42,14 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
     if (!canvas || availableWidth === 0) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const displayWidth = Math.min(availableWidth, 760);
-    const displayHeight = Math.max(1, Math.round((displayWidth * sheet.height) / sheet.width));
+    // Bound both axes: a tall narrow sheet must not allocate a canvas millions
+    // of pixels high just because its width fits.
+    const fit = Math.min(
+      Math.min(availableWidth, 760) / sheet.width,
+      MAX_PREVIEW_HEIGHT / sheet.height,
+    );
+    const displayWidth = Math.max(1, Math.round(sheet.width * fit));
+    const displayHeight = Math.max(1, Math.round(sheet.height * fit));
     const pixelWidth = Math.round(displayWidth * dpr);
     const pixelHeight = Math.round(displayHeight * dpr);
 
@@ -54,7 +64,12 @@ export function SheetPreview({ sheet, geometry, order, excluded, onToggle }: She
     if (!context) return;
 
     // Cache only the display-sized sheet. Keeping a full-resolution copy
-    // would double memory for large sheets.
+    // would double memory for large sheets. The key must also change when the
+    // pixels change: two different sheets can share the same dimensions.
+    if (sourceRef.current !== sheet) {
+      sourceRef.current = sheet;
+      scaledRef.current = null;
+    }
     const key = `${sheet.width}x${sheet.height}@${pixelWidth}x${pixelHeight}`;
     let scaled = scaledRef.current;
     if (!scaled || scaled.key !== key) {

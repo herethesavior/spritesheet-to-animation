@@ -157,27 +157,49 @@ export function encodeFlic(project: SpriteProject, options: FlicOptions = {}): E
     if (frameIndex === 0) {
       const paletteStart = writer.length;
       writer.u32(0);
-      writer.u16(4); // COLOR_256
+      // FLI predates the 8-bit palette: it stores 6-bit components in a
+      // COLOR_64 chunk. FLC uses the full-range COLOR_256 chunk.
+      writer.u16(variant === 'fli' ? 11 : 4);
       writer.u16(1); // one packet
       writer.u8(0); // skip none
       writer.u8(0); // 0 means 256 colors
       for (let index = 0; index < 256; index++) {
         const color = palette[index] ?? [0, 0, 0];
-        writer.u8(color[0]);
-        writer.u8(color[1]);
-        writer.u8(color[2]);
+        if (variant === 'fli') {
+          writer.u8(Math.min(63, Math.round(color[0] / 4)));
+          writer.u8(Math.min(63, Math.round(color[1] / 4)));
+          writer.u8(Math.min(63, Math.round(color[2] / 4)));
+        } else {
+          writer.u8(color[0]);
+          writer.u8(color[1]);
+          writer.u8(color[2]);
+        }
       }
       writer.patchU32(paletteStart, writer.length - paletteStart);
     }
 
-    const imageStart = writer.length;
-    writer.u32(0);
-    writer.u16(15); // BYTE_RUN
+    const lines: ByteRun[] = [];
+    let tooManyPackets = false;
     for (let y = 0; y < height; y++) {
       const line = indexed[frameIndex].subarray(y * width, (y + 1) * width);
       const encoded = encodeByteRun(line);
-      writer.u8(encoded.packets > 255 ? 0 : encoded.packets);
-      writer.bytes(encoded.data);
+      if (encoded.packets > 255) tooManyPackets = true;
+      lines.push(encoded);
+    }
+
+    const imageStart = writer.length;
+    writer.u32(0);
+    if (tooManyPackets) {
+      // BYTE_RUN's packet count is one byte per line. For very wide noisy
+      // frames, fall back to the uncompressed chunk instead of truncating it.
+      writer.u16(16); // FLI_COPY
+      writer.bytes(indexed[frameIndex]);
+    } else {
+      writer.u16(15); // BYTE_RUN
+      for (const encoded of lines) {
+        writer.u8(encoded.packets);
+        writer.bytes(encoded.data);
+      }
     }
     if ((writer.length - imageStart) % 2 !== 0) writer.u8(0); // chunks are even-sized
     writer.patchU32(imageStart, writer.length - imageStart);

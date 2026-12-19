@@ -36,6 +36,12 @@ export function encodeGif(project: SpriteProject, options: GifOptions = {}): Enc
   const frames = project.frames.map((frame) => scaleFrame(frame, scale));
   const width = frames[0].width;
   const height = frames[0].height;
+  if (width < 1 || height < 1 || width > 0xffff || height > 0xffff) {
+    throw new Error('GIF frames must be between 1 and 65535 pixels per side.');
+  }
+  if (frames.some((frame) => frame.width !== width || frame.height !== height)) {
+    throw new Error('Every GIF frame must be the same size.');
+  }
 
   const paletteInput = frames;
   const needsTransparency = hasMostlyTransparentPixel(paletteInput);
@@ -49,17 +55,41 @@ export function encodeGif(project: SpriteProject, options: GifOptions = {}): Enc
     palette = [...palette, [0, 0, 0, 0]];
     transparentIndex = palette.length - 1;
   }
-  const hasTransparency = transparentIndex >= 0;
+  // The format has no other way to mark the canvas background transparent:
+  // disposal-to-background uses index 0. Put transparency there.
+  if (needsTransparency && transparentIndex !== 0) {
+    [palette[0], palette[transparentIndex]] = [palette[transparentIndex], palette[0]];
+    transparentIndex = 0;
+  }
+  const hasTransparency = needsTransparency;
+  const opaqueEntries = palette
+    .map((color, index) => ({ color, index }))
+    .filter((entry) => (entry.color[3] ?? 255) !== 0);
+  const opaquePalette = opaqueEntries.map((entry) => entry.color);
 
   const gif = GIFEncoder();
   let carryMs = 0;
 
   frames.forEach((frame, index) => {
-    const indexed = applyPalette(frame.data, palette, 'rgba4444');
+    let indexed: Uint8Array;
+    if (!hasTransparency) {
+      indexed = applyPalette(frame.data, palette, 'rgba4444');
+    } else {
+      // Index opaque pixels only against opaque entries, then translate back
+      // to the global palette. A quantizer can otherwise send real art to the
+      // transparency slot when the palette is small.
+      const opaqueIndexed =
+        opaquePalette.length > 0
+          ? applyPalette(frame.data, opaquePalette, 'rgba4444')
+          : new Uint8Array(frame.width * frame.height);
+      indexed = new Uint8Array(opaqueIndexed.length);
+      for (let pixel = 0; pixel < opaqueIndexed.length; pixel++) {
+        indexed[pixel] =
+          opaquePalette.length > 0 ? opaqueEntries[opaqueIndexed[pixel]].index : transparentIndex;
+      }
 
-    // GIF transparency is 1-bit: force every mostly-transparent pixel to the
-    // transparent palette entry instead of its nearest opaque color.
-    if (hasTransparency) {
+      // GIF transparency is 1-bit: force every mostly-transparent pixel to the
+      // transparent palette entry.
       for (let pixel = 0; pixel < indexed.length; pixel++) {
         if (frame.data[pixel * 4 + 3] < 128) indexed[pixel] = transparentIndex;
       }

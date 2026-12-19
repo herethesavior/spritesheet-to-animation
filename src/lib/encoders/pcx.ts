@@ -30,6 +30,10 @@ function writeRleLine(writer: ByteWriter, line: Uint8Array): void {
 
 /** 8-bit indexed PCX with a 256-color palette. */
 export function encodePcx(frame: Frame, options: PcxOptions = {}): EncodedFile {
+  // xmax/ymax and the even bytes-per-line field are all 16-bit.
+  if (frame.width < 1 || frame.height < 1 || frame.width > 65534 || frame.height > 65535) {
+    throw new Error('PCX frames must be at most 65534 pixels wide and 65535 tall.');
+  }
   const flattened = flattenFrame(frame, options.background ?? [255, 255, 255]);
   const palette = quantize(flattened.data, 256, { format: 'rgb565' });
   const indexed = applyPalette(flattened.data, palette, 'rgb565');

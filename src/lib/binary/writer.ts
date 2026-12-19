@@ -70,6 +70,9 @@ export class ByteWriter {
   /** Length-prefixed UTF-8 string (Aseprite STRING). */
   string(value: string): void {
     const bytes = new TextEncoder().encode(value);
+    if (bytes.length > 0xffff) {
+      throw new Error('Text is too long for this format (maximum 65535 bytes).');
+    }
     this.u16(bytes.length);
     this.bytes(bytes);
   }

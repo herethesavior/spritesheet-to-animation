@@ -8,6 +8,9 @@ export interface TgaOptions {
 
 /** Uncompressed 32-bit TGA, top-left origin. */
 export function encodeTga(frame: Frame, options: TgaOptions = {}): EncodedFile {
+  if (frame.width < 1 || frame.height < 1 || frame.width > 0xffff || frame.height > 0xffff) {
+    throw new Error('TGA frames must be between 1 and 65535 pixels per side.');
+  }
   const writer = new ByteWriter(18 + frame.width * frame.height * 4);
 
   writer.u8(0); // no ID field

@@ -39,6 +39,9 @@ This document tracks what each format can represent and how it is verified.
 - **Pixly**: XML 1.5 manifest plus a companion PNG sheet. The legacy
   `totalCollumns`/`collumn` spelling is required. The PNG is stored bottom-up
   relative to the XML rows, matching the original format.
+- **BMP**: 32-bit `BI_RGB` keeps the alpha byte, but the BMP specification
+  treats that byte as unused, so some readers show the image opaque. Readers
+  that understand 32-bit BGRA (game engines, most image libraries) keep it.
 - **WebP / JPEG**: encoded by the browser through `OffscreenCanvas`. JPEG
   composites transparency onto the chosen background.
 - **PCX**: 8-bit indexed, 256-color palette, no alpha.

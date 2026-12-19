@@ -1,4 +1,5 @@
 import type { RgbaImage } from '../spritesheet/types';
+import { readImageSize } from './image-header';
 
 export const MAX_SHEET_DIMENSION = 8192;
 /**
@@ -13,7 +14,7 @@ function isImage(file: File): boolean {
   return file.type.startsWith('image/') || SUPPORTED.test(file.name);
 }
 
-/** Reject images that could exhaust memory before anything is allocated. */
+/** Reject images that could exhaust memory once their dimensions are known. */
 export function validateSheetSize(width: number, height: number): void {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) {
     throw new Error('That image has no pixels.');
@@ -41,6 +42,12 @@ export async function loadSheetFile(file: File): Promise<RgbaImage> {
   if (!isImage(file)) {
     throw new Error('That file is not an image. Use PNG, JPG, WebP, GIF, BMP, or AVIF.');
   }
+
+  // Reject implausible dimensions from the header before the browser decodes
+  // the whole file. Formats we cannot parse still get checked after decoding.
+  const header = new Uint8Array(await file.slice(0, 1024 * 1024).arrayBuffer());
+  const declared = readImageSize(header);
+  if (declared) validateSheetSize(declared.width, declared.height);
 
   let bitmap: ImageBitmap;
   try {

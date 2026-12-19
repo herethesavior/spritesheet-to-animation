@@ -21,6 +21,11 @@ export interface FormatDefinition {
   hasPingPong?: boolean;
 }
 
+/** A single frame downloads as-is; several are packed into a ZIP. */
+function frameButton(count: number, name: string): string {
+  return `Download ${count} ${name}${count === 1 ? '' : 's'}${count === 1 ? '' : ' (ZIP)'}`;
+}
+
 export const FORMATS: FormatDefinition[] = [
   {
     id: 'gif',
@@ -84,8 +89,8 @@ export const FORMATS: FormatDefinition[] = [
     label: 'PNG frames',
     extension: 'png',
     group: 'Frame images',
-    description: 'Lossless frame sequence, packed into a ZIP.',
-    buttonLabel: (count) => `Download ${count} PNG${count === 1 ? '' : 's'} (ZIP)`,
+    description: 'Lossless frame sequence; several frames are packed into a ZIP.',
+    buttonLabel: (count) => frameButton(count, 'PNG'),
   },
   {
     id: 'webp-frames',
@@ -93,7 +98,7 @@ export const FORMATS: FormatDefinition[] = [
     extension: 'webp',
     group: 'Frame images',
     description: 'Modern compression with alpha, one file per frame.',
-    buttonLabel: (count) => `Download ${count} WebP${count === 1 ? '' : 's'} (ZIP)`,
+    buttonLabel: (count) => frameButton(count, 'WebP'),
     hasQuality: true,
   },
   {
@@ -102,7 +107,7 @@ export const FORMATS: FormatDefinition[] = [
     extension: 'jpg',
     group: 'Frame images',
     description: 'Small opaque files. Transparency becomes the background color.',
-    buttonLabel: (count) => `Download ${count} JPG${count === 1 ? '' : 's'} (ZIP)`,
+    buttonLabel: (count) => frameButton(count, 'JPG'),
     hasQuality: true,
     needsBackground: true,
   },
@@ -112,7 +117,7 @@ export const FORMATS: FormatDefinition[] = [
     extension: 'bmp',
     group: 'Frame images',
     description: 'Uncompressed bitmap, one per frame.',
-    buttonLabel: (count) => `Download ${count} BMP${count === 1 ? '' : 's'} (ZIP)`,
+    buttonLabel: (count) => frameButton(count, 'BMP'),
   },
   {
     id: 'tga-frames',
@@ -120,7 +125,7 @@ export const FORMATS: FormatDefinition[] = [
     extension: 'tga',
     group: 'Frame images',
     description: '32-bit Targa, popular in game pipelines.',
-    buttonLabel: (count) => `Download ${count} TGA${count === 1 ? '' : 's'} (ZIP)`,
+    buttonLabel: (count) => frameButton(count, 'TGA'),
   },
   {
     id: 'qoi-frames',
@@ -128,7 +133,7 @@ export const FORMATS: FormatDefinition[] = [
     extension: 'qoi',
     group: 'Frame images',
     description: 'Lossless and fast, one file per frame.',
-    buttonLabel: (count) => `Download ${count} QOI${count === 1 ? '' : 's'} (ZIP)`,
+    buttonLabel: (count) => frameButton(count, 'QOI'),
   },
   {
     id: 'pcx-frames',
@@ -136,7 +141,7 @@ export const FORMATS: FormatDefinition[] = [
     extension: 'pcx',
     group: 'Frame images',
     description: '8-bit indexed PCX. Transparency becomes the background color.',
-    buttonLabel: (count) => `Download ${count} PCX${count === 1 ? '' : 's'} (ZIP)`,
+    buttonLabel: (count) => frameButton(count, 'PCX'),
     needsBackground: true,
   },
   {

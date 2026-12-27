@@ -8,7 +8,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
   intro="Blur comes from interpolation. Two rules - nearest neighbor and whole-number factors - keep every pixel a clean square."
   path="/guides/scale-pixel-art/"
   published="2026-12-19"
-  updated="2026-12-19"
+  updated="2026-12-27"
 >
   <h2 id="why-pixel-art-blurs-when-it-grows">Why pixel art blurs when it grows</h2>
   <p>
@@ -28,6 +28,15 @@ import GuidePage from '../../layouts/GuidePage.astro';
     pixels get two screen pixels and others get three, which looks uneven even with nearest
     neighbor. If you need a specific size, pad or crop the canvas instead of scaling
     fractionally.
+  </p>
+
+  <p>
+    Worked example with a 32 px sprite: displayed at 64, 96, or 128 px wide (2×, 3×, 4×),
+    every source pixel becomes an identical block. Displayed at 80 px (2.5×), some source
+    pixels get two screen pixels and others get three, so vertical strokes come out
+    uneven widths even though nothing is blurred. If 80 px is a hard layout constraint,
+    padding the canvas to a whole-number scale and cropping the result back to 80 px
+    keeps the pixels even.
   </p>
 
   <h2 id="in-this-converter">In this converter</h2>

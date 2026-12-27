@@ -8,7 +8,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
   intro="Both are web image formats. They disagree on almost everything that matters for sprite art."
   path="/guides/gif-vs-webp/"
   published="2026-12-19"
-  updated="2026-12-19"
+  updated="2026-12-27"
 >
   <h2 id="quick-answer">Quick answer</h2>
   <ul>
@@ -63,6 +63,19 @@ import GuidePage from '../../layouts/GuidePage.astro';
     GIF remains the most universally accepted animated file; WebP and APNG are smaller and
     keep full alpha. <a href="/spritesheet-to-png/">APNG</a> is the lossless animated option - a good fit when exact pixels
     matter more than file size.
+  </p>
+
+  <h2 id="measured-on-the-sample">Measured on this site's sample</h2>
+  <p>
+    The sample downloads linked from the <a href="/formats/">formats page</a> include the same eight-frame
+    32×32 slime sheet exported three ways at default settings: GIF 1,466 bytes, APNG 1,733
+    bytes, and animated WebP 4,324 bytes. The animated WebP is the largest of the three —
+    the opposite of the usual expectation — because each frame is encoded as a still WebP
+    by the browser (through the quality control, so lossy; this converter has no lossless
+    WebP option) and then muxed into one file, and at 32×32 that per-frame overhead
+    dominates. On larger, photographic-style animation the balance flips and animated WebP
+    is typically far smaller than GIF. The honest rule is the one in the table above:
+    export both and compare on your own frames instead of trusting either claim.
   </p>
 
   <h2 id="pixel-art-specifics">Pixel-art specifics</h2>

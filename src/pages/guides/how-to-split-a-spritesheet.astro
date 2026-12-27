@@ -8,7 +8,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
   intro="A spritesheet is one image holding many frames. Splitting it is the first step before editing, re-timing, or importing the art into an engine."
   path="/guides/how-to-split-a-spritesheet/"
   published="2026-12-19"
-  updated="2026-12-19"
+  updated="2026-12-27"
 >
   <p>
     Every spritesheet is a rectangle of pixels cut into a grid. The only things that can go
@@ -84,6 +84,11 @@ spacingX / spacingY   = the gap between neighbouring cells</code></pre>
   <p>
     The <a href="/spritesheet-splitter/">spritesheet splitter</a> covers the frame formats,
     and the <a href="/spritesheet-to-gif/">GIF converter</a> covers the animated one.
+  </p>
+
+  <h2 id="worked-example">Worked example with the bundled samples</h2>
+  <p>
+    The converter's sample buttons run this whole process on real art. <em>Try the slime</em> loads the 128×64 sheet from the figure above as a 4×2 grid — eight 32×32 frames, no margins or spacing — and exporting PNG frames produces <code>frame_000.png</code> through <code>frame_007.png</code> in playback order. <em>Try the soldier</em> is the partially-filled case: a 480×96 sheet set as 5×1 with "skip empty cells" on, so the fifth, empty cell is dropped and four frames export. If your own sheet behaves differently from these two, the grid — not the exporter — is almost always the thing to re-check.
   </p>
 
   <h2 id="common-problems">Common problems</h2>

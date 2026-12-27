@@ -8,7 +8,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
   intro="GIF is old and wasteful, but it is still the format that plays everywhere. These are the changes that actually shrink a sprite animation."
   path="/guides/optimize-gif/"
   published="2026-12-19"
-  updated="2026-12-19"
+  updated="2026-12-27"
 >
   <h2 id="why-gif-files-get-big">Why GIF files get big</h2>
   <p>
@@ -58,6 +58,17 @@ import GuidePage from '../../layouts/GuidePage.astro';
     The <a href="/spritesheet-to-gif/">GIF converter</a> uses one palette for every frame,
     carries delay rounding between frames so the loop keeps its length, and lets you exclude
     cells and scale by whole numbers before encoding. Those are the settings that matter most.
+  </p>
+
+  <h2 id="a-measured-example">A measured example</h2>
+  <p>
+    The sample GIF downloadable from the <a href="/spritesheet-to-gif/">GIF converter page</a> is the bundled slime sheet at
+    native size: eight 32×32 frames at 12 fps, 1,466 bytes total. That size is mostly
+    small dimensions and a shared palette doing their work. Exporting the same sheet at
+    4× scale would make 128×128 frames — sixteen times the pixels per frame — which is
+    why the scale control is the most expensive setting in the exporter: the pixel count
+    grows with the square of the scale factor before compression even starts. If a GIF
+    must be displayed larger, prefer scaling at display time (see <a href="/guides/scale-pixel-art/">scaling pixel art without blur</a>) and keep the file at native size.
   </p>
 
   <h2 id="when-to-stop-optimizing-gif">When to stop optimizing GIF</h2>

@@ -1,26 +1,41 @@
----
+﻿---
 const year = new Date().getFullYear();
 const githubUrl = 'https://github.com/herethesavior/spritesheet-to-animation';
 ---
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    <span>© {year} Spritesheet to Animation · MIT licensed</span>
-    <span>
-      <a href="/formats/">Formats</a>
-      <span aria-hidden="true"> · </span>
-      <a href="/guides/">Guides</a>
-      <span aria-hidden="true"> · </span>
-      <a href="/about/">About</a>
-      <span aria-hidden="true"> · </span>
-      <a href="/privacy/">Privacy</a>
-      <span aria-hidden="true"> · </span>
-      <a href="/terms/">Terms</a>
-      <span aria-hidden="true"> · </span>
-      <a href="/contact/">Contact</a>
-      <span aria-hidden="true"> · </span>
-      <a href="/changelog/">Changelog</a>
-      <span aria-hidden="true"> · </span>
-      <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
-    </span>
+    <div class="site-footer__brand">
+      <p class="site-footer__name">Spritesheet to Animation</p>
+      <p class="site-footer__tagline">Browser-only sprite sheet converter.</p>
+      <p class="site-footer__meta">© {year} · MIT licensed</p>
+    </div>
+
+    <nav class="site-footer__nav" aria-label="Footer">
+      <div class="site-footer__group">
+        <p class="site-footer__heading">Product</p>
+        <ul class="site-footer__list">
+          <li><a href="/formats/">Formats</a></li>
+          <li><a href="/guides/">Guides</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__group">
+        <p class="site-footer__heading">Project</p>
+        <ul class="site-footer__list">
+          <li><a href="/about/">About</a></li>
+          <li><a href="/changelog/">Changelog</a></li>
+          <li><a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__group">
+        <p class="site-footer__heading">Support &amp; legal</p>
+        <ul class="site-footer__list">
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/terms/">Terms</a></li>
+        </ul>
+      </div>
+    </nav>
   </div>
 </footer>

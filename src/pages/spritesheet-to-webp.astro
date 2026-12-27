@@ -36,8 +36,12 @@ const description =
   <h2>Animated WebP</h2>
   <p>
     WebP can hold an animation, and this converter exports one: choose <em>Animated WebP</em> in the format menu for a single file with full alpha, per-frame timing, a loop option,
-    and the same quality control. It is usually much smaller than the same animation as GIF.
-    For maximum compatibility in chat apps and older viewers, GIF is still the safer share
+    and the same quality control. It is usually much smaller than the same animation as GIF
+    on larger, photographic-style art — but not on the tiny sample above: the bundled
+    32×32 slime sheet exports as a 4,324-byte animated WebP versus a 1,466-byte GIF, because
+    each frame is a browser-encoded still with its own overhead. The WebP frame sequence of
+    the same sheet is 976–1,026 bytes per frame (7,341-byte ZIP). Test both formats on your
+    own sheet. For maximum compatibility in chat apps and older viewers, GIF is still the safer share
     format; for editing, use the frame sequence or Aseprite.
   </p>
 

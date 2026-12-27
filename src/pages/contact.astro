@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Contact and Support - Spritesheet to Animation';
+const description =
+  'How to report a bug, request a format, or ask a question about this browser-only spritesheet converter, and what to include in a report.';
+---
+<BaseLayout title={title} description={description}>
+  <article class="guide-page">
+    <header class="container guide-page__header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Contact</span>
+      </nav>
+      <h1>Contact and support</h1>
+      <p class="hero__lead">
+        Bugs, missing formats, and questions are handled in the open on GitHub, where they stay
+        searchable for the next person with the same problem.
+      </p>
+    </header>
+
+    <div class="container prose">
+      <h2>Open an issue</h2>
+      <p>
+        Use the <a href="https://github.com/herethesavior/spritesheet-to-animation/issues" rel="noopener">GitHub issue tracker</a> for
+        bug reports, format requests, and questions about a specific export. There is no
+        contact form, email address, or account system on this site — the converter runs
+        entirely in your browser, and support follows the same open model as the code.
+      </p>
+      <p>
+        This is an independent project maintained on a best-effort basis. There is no
+        guaranteed response time or support contract; reports with the details below are the
+        fastest to act on.
+      </p>
+
+      <h2>What to include in a report</h2>
+      <p>A report is much easier to reproduce with all of these:</p>
+      <ul>
+        <li>The sheet's pixel dimensions, and the grid you set — columns, rows, and any margins or spacing.</li>
+        <li>The export format and settings you chose, such as speed, scale, quality, or background color.</li>
+        <li>Your browser and operating system.</li>
+        <li>What you expected, what happened instead, and the exact error message if one appeared.</li>
+        <li>The steps you took, in order, so the result can be reproduced.</li>
+      </ul>
+
+      <h2>Protect your art in public reports</h2>
+      <p>
+        The issue tracker is public. <strong>Do not attach private, confidential, or unreleased
+        artwork to an issue.</strong> Nothing is uploaded automatically by this site — a file is
+        only shared if you deliberately attach it yourself — but once posted, an issue and its
+        attachments are visible to everyone and are processed by GitHub under its own terms. If
+        your art is not public, describe the dimensions and settings instead; most grid and
+        export problems can be diagnosed from numbers alone.
+      </p>
+
+      <h2>Before you report</h2>
+      <p>
+        The <a href="/formats/">format matrix</a> explains what each export preserves and shows same-sheet sample outputs,
+        and the <a href="/guides/">guides</a> cover splitting sheets, finding rows and columns, margins and spacing,
+        and frame sizes. A format question that is already answered there is faster to resolve
+        by reading than by waiting on an issue.
+      </p>
+
+      <h2>Privacy questions</h2>
+      <p>
+        Questions about the <a href="/privacy/">privacy policy</a> can be raised in the same tracker. Do not include
+        personal information or private files in a public post; describe the concern in words
+        and it can be followed up there.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

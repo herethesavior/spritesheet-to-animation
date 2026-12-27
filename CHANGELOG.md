@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Terms of Use page (`/terms/`) linked from the footer, covering ownership of
   converted sheets, acceptable use, as-is provision, and trademark use.
+- Contact and support page (`/contact/`) describing GitHub-issue support, what a
+  useful report includes, and why private artwork should not be attached publicly.
 - Animated PNG (APNG) and animated WebP exports with loop control. APNG frames
   are assembled as acTL/fcTL/fdAT chunks; animated WebP muxes the browser's
   still frames into a RIFF animation. Both are covered by chunk-level decoders

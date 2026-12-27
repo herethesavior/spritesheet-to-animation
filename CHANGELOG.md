@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the footer, so site changes are visible without opening the repository.
 - Privacy page now discloses the light/dark theme stored in local storage and
   the GitHub/Cloudflare processing that applies after following external links.
+- Measured same-sheet sample sizes on the BMP, QOI, TGA, JPEG, PCX, ICO, PNG,
+  and WebP pages and on the formats matrix, plus a verification section.
+- Homepage FAQ now states the input limits (8,192 px per side, 16 megapixels,
+  first-frame-only animated input); About gained an accessibility section.
+- All external links now open in a new tab with `rel="noopener noreferrer"`.
 - Animated PNG (APNG) and animated WebP exports with loop control. APNG frames
   are assembled as acTL/fcTL/fdAT chunks; animated WebP muxes the browser's
   still frames into a RIFF animation. Both are covered by chunk-level decoders

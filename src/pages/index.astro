@@ -293,6 +293,16 @@ const jsonLd = {
           </p>
         </details>
         <details>
+          <summary>Are there limits I should know about?</summary>
+          <p>
+            Sheets up to 8,192 px on a side and 16 megapixels are accepted, so very large
+            sheets stay stable in a browser tab. Animated inputs (GIF, WebP, APNG) are read
+            from their first frame only — this tool starts from a sheet. JSON/XML atlas
+            import and MP4/WebM video export are not supported; the <a href="/formats/">formats page</a> lists
+            exactly what is and is not covered.
+          </p>
+        </details>
+        <details>
           <summary>Does it work with pixel art?</summary>
           <p>
             Yes. Frames are copied without smoothing, scaling uses nearest-neighbor, and the

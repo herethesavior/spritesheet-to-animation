@@ -107,7 +107,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.0] - 2026-12-19
 
-First public build.
+First public build. Published before tag/release versioning was adopted, so
+this build has no GitHub tag or release; 0.2.0 above is the first tagged
+release.
 
 ### Added
 

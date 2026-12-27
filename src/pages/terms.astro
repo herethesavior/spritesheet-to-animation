@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Terms of Use - Spritesheet to Animation';
+const description =
+  'The terms for using this browser-only spritesheet converter: your sheets stay yours, the tool is provided as is, and outputs are your responsibility.';
+---
+<BaseLayout title={title} description={description}>
+  <article class="guide-page">
+    <header class="container guide-page__header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Terms</span>
+      </nav>
+      <h1>Terms of Use</h1>
+      <p class="hero__lead">
+        Plain rules for a small browser tool: your art stays yours, we make no promises about
+        compatibility, and what you export is your responsibility.
+      </p>
+      <p class="meta">Effective December 27, 2026</p>
+    </header>
+
+    <div class="container prose">
+      <h2>What this site is</h2>
+      <p>
+        Spritesheet to Animation is a free tool that converts sprite sheets into animations,
+        editable projects, and frame images entirely in your browser. There is no account and
+        no upload: your files are processed on your device and never sent to a server — see the <a href="/privacy/">privacy page</a> for details. The converter code is open source under the MIT
+        license on <a href="https://github.com/herethesavior/spritesheet-to-animation" rel="noopener">GitHub</a>;
+        using this website does not grant you any rights in the site beyond what these terms
+        and that license allow.
+      </p>
+
+      <h2>Your sheets and your rights</h2>
+      <ul>
+        <li>
+          You keep all rights in the sprite sheets you convert. Converting a sheet does not
+          transfer ownership to this site, and nothing you convert here becomes our content.
+        </li>
+        <li>
+          You are responsible for having the right to use the art you convert — for example,
+          your own work, properly licensed assets, or material you may freely use. Do not use
+          this tool to infringe anyone's copyright or other rights.
+        </li>
+        <li>
+          Support happens in the public GitHub issue tracker. <strong>Do not attach private,
+          confidential, or unreleased art to a public issue.</strong> Nothing is uploaded
+          automatically; a file is only shared if you deliberately attach it yourself. If the
+          art is not public, describe the problem with dimensions and settings instead.
+        </li>
+      </ul>
+
+      <h2>Acceptable use</h2>
+      <p>
+        Use the site for lawful purposes. In particular, do not attempt to disrupt the site or
+        its hosting, misrepresent exported files as work you have the rights to distribute, or
+        use the tool to infringe intellectual-property or privacy rights of others.
+      </p>
+
+      <h2>Provided "as is"</h2>
+      <p>
+        The converter is provided as is, without warranties of any kind, express or implied.
+        That includes whether a particular output will open in a particular editor, engine, or
+        player, and whether it suits your project. Export formats are implemented from public
+        specifications and checked with automated tests, but compatibility with every
+        third-party tool cannot be guaranteed. Legacy formats that are no longer actively
+        developed by their original authors — such as Pixly — are provided on a best-effort
+        basis. Check any exported file in its target application before relying on it.
+      </p>
+
+      <h2>Limitation of liability</h2>
+      <p>
+        To the maximum extent permitted by applicable law, this site and its author are not
+        liable for indirect, incidental, or consequential damages, or for loss of data or
+        files, arising from use of the tool or reliance on its outputs. Your browser holds the
+        working files; closing the tab discards them, so keep your own copies of originals.
+      </p>
+
+      <h2>Names and trademarks</h2>
+      <p>
+        Aseprite, Pixly, FLIC, Unity, Godot, and other product names mentioned on this site
+        identify the formats or tools those pages interoperate with. They are used for
+        identification only; this site is not affiliated with or endorsed by their owners.
+      </p>
+
+      <h2>External links and advertising</h2>
+      <p>
+        This site links to external resources such as GitHub and official engine documentation,
+        and may display advertisements served by Google AdSense. Those services are operated by
+        third parties under their own terms; the converter works the same whether ads load or
+        not. See the <a href="/privacy/">privacy page</a> for how advertising cookies work.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        These terms may be updated as the site changes; the effective date above shows when
+        this version took effect. Continued use of the site after an update means you accept
+        the updated terms.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms can be raised in the <a href="https://github.com/herethesavior/spritesheet-to-animation/issues" rel="noopener">GitHub issue tracker</a>.
+      </p>
+      <p class="meta">
+        These terms describe how this specific site operates; they are general information
+        about using the tool, not legal advice about your own projects or rights.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

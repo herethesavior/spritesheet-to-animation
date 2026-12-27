@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Dark-mode version of the homepage workspace screenshot, crossfading with the
+  site theme inside a padded frame that blends with the page background.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

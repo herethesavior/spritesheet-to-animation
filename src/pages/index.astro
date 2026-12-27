@@ -114,14 +114,29 @@ const jsonLd = {
         </div>
       </div>
       <figure class="workspace-shot">
-        <img
-          src="/samples/converter-workspace.jpg"
-          alt="The converter workspace with Mira's 5 by 5 walk sheet loaded: numbered grid overlay on the sheet, grid and export controls, animation preview, and frame strip"
-          width="1120"
-          height="1089"
-          loading="lazy"
-          decoding="async"
-        />
+        <div class="workspace-shot__frame">
+          <div class="workspace-shot__stack">
+            <img
+              class="workspace-shot__img workspace-shot__img--light"
+              src="/samples/converter-workspace.jpg"
+              alt="The converter workspace with Mira's 5 by 5 walk sheet loaded: numbered grid overlay on the sheet, grid and export controls, animation preview, and frame strip"
+              width="1120"
+              height="1089"
+              loading="lazy"
+              decoding="async"
+            />
+            <img
+              class="workspace-shot__img workspace-shot__img--dark"
+              src="/samples/converter-workspace-dark.jpg"
+              alt=""
+              aria-hidden="true"
+              width="1120"
+              height="1089"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
         <figcaption>
           The workspace as it looks with a sheet loaded — numbered grid overlay, live frame-size
           readout, animation preview, and export controls. This is Mira's sheet (5×5, 256×256

@@ -707,10 +707,35 @@ button:active {
   margin: 22px 0 26px;
 }
 
-.workspace-shot img {
+.workspace-shot__frame {
+  padding: 16px;
+  background: var(--paper);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.workspace-shot__stack {
+  display: grid;
+}
+
+.workspace-shot__img {
+  grid-area: 1 / 1;
   width: 100%;
   height: auto;
   border-radius: 6px;
+  transition: opacity var(--duration-base) var(--ease);
+}
+
+.workspace-shot__img--dark {
+  opacity: 0;
+}
+
+:root[data-theme="dark"] .workspace-shot__img--light {
+  opacity: 0;
+}
+
+:root[data-theme="dark"] .workspace-shot__img--dark {
+  opacity: 1;
 }
 
 .example__media {

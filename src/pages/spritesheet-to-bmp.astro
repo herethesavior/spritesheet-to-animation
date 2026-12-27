@@ -34,11 +34,15 @@ const description =
     instead, or composite the frame onto the background you want.
   </p>
 
-  <h2>File size</h2>
+  <h2>File size, measured on the sample</h2>
   <p>
-    Each frame is roughly <code>width × height × 4</code> bytes before the ZIP compresses it.
-    Flat pixel art compresses well, so the download is usually much smaller than the raw
-    bitmaps.
+    The downloadable sample above is the bundled slime sheet exported as eight 32×32 BMP
+    frames. Each file is exactly 4,150 bytes uncompressed: a 54-byte header plus
+    32 × 32 × 4 bytes of 32-bit pixel data. Eight frames are therefore 33,200 bytes before
+    compression, and the ZIP download is 2,126 bytes — the ZIP does the shrinking, because
+    flat pixel art compresses well. Extracted, though, a BMP frame sequence stays large:
+    multiply <code>width × height × 4</code> by your frame size and frame count to estimate
+    any sheet before exporting.
   </p>
 
   <h2>Frequently asked questions</h2>

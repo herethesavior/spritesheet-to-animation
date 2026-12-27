@@ -1,6 +1,6 @@
 {
   "name": "spritesheet-to-animation",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Convert sprite sheets into GIF, Aseprite, WebP, PNG frames, and more - in your browser.",
   "type": "module",
   "private": true,

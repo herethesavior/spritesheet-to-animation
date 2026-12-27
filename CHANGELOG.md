@@ -7,10 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-28
+
 ### Added
 
 - Dark-mode version of the homepage workspace screenshot, crossfading with the
   site theme inside a padded frame that blends with the page background.
+
+### Changed
+
+- Footer links reorganized into clear Product, Project, and Support & legal
+  groups so site, project, and policy links are easier to scan.
 
 ## [0.2.0] - 2026-12-27
 

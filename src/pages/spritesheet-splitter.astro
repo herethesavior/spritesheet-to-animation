@@ -37,18 +37,7 @@ const description =
 
   <h2>How to work out the frame size</h2>
   <p>
-    For a sheet with no margins or spacing, each frame is simply:
-  </p>
-  <pre><code>frameWidth  = sheetWidth  / columns
-frameHeight = sheetHeight / rows</code></pre>
-  <p>
-    With a margin around the sheet and a gap between cells:
-  </p>
-  <pre><code>frameWidth  = (sheetWidth  - left - right  - gapX * (columns - 1)) / columns
-frameHeight = (sheetHeight - top  - bottom - gapY * (rows    - 1)) / rows</code></pre>
-  <p>
-    If the numbers do not divide evenly, the leftover pixels are reported under the preview.
-    Common frame sizes are 16, 24, 32, 48, 64, 96, 128, and 256 px.
+    Divide the sheet size by the number of columns and rows; with margins or spacing, subtract those first. The <a href="/guides/spritesheet-frame-size/">frame size calculator and guide</a> works through the full formula with margins and spacing, common sizes, and atlas metadata — and the converter shows the resulting frame size, plus any leftover pixels, live under the preview as you type. The companion guides on <a href="/guides/sprite-sheet-rows-columns/">finding rows and columns</a> and <a href="/guides/sprite-sheet-margin-spacing/">margins and spacing</a> cover the two measurements that usually need checking.
   </p>
 
   <h2>Output formats</h2>

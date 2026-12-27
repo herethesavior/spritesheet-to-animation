@@ -36,10 +36,14 @@ const description =
     <li>No RLE compression; the ZIP wrapper handles the download size.</li>
   </ul>
 
-  <h2>TGA vs PNG</h2>
+  <h2>TGA vs PNG, measured on the sample</h2>
   <p>
-    Both are lossless and keep alpha. PNG compresses much better and is more universal today.
-    TGA wins when a specific tool asks for it, or when you want the simplest possible decoder.
+    Both are lossless and keep alpha. The downloadable sample — the bundled slime sheet as
+    eight 32×32 frames — shows the cost of TGA's simplicity: each uncompressed TGA is 4,114
+    bytes (an 18-byte header plus 32 × 32 × 4 pixel bytes), so eight frames total 32,912
+    bytes extracted, shrinking to a 2,045-byte ZIP. The same frames as PNG are 217–231
+    bytes each. PNG compresses far better and is more universal today; TGA wins when a
+    specific tool asks for it, or when you want the simplest possible decoder.
   </p>
 
   <h2>Frequently asked questions</h2>

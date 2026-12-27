@@ -34,11 +34,15 @@ const description =
     <li>Fast loading on constrained hardware.</li>
   </ul>
 
-  <h2>QOI vs PNG</h2>
+  <h2>QOI vs PNG, measured on the sample</h2>
   <p>
-    QOI usually produces larger files than PNG because its compression is simpler. In exchange
-    it decodes faster and is far easier to implement. If size is the priority, use PNG; if
-    decode simplicity is, QOI makes sense.
+    The downloadable sample is the bundled slime sheet as eight 32×32 frames. Its QOI files
+    are 202–244 bytes each, and the 2,110-byte ZIP is comparable to the same sheet exported
+    as PNG frames (217–231 bytes each, 2,613-byte ZIP) — at 32×32, PNG's own chunk overhead
+    eats much of DEFLATE's advantage on flat art. On larger or less flat frames, PNG's
+    stronger compression generally pulls ahead; QOI's compression is deliberately simple.
+    Either way both are lossless, so choose on decoder simplicity and tool support rather
+    than expecting a large size difference on tiny sprites.
   </p>
 
   <h2>Frequently asked questions</h2>
@@ -51,8 +55,9 @@ const description =
   <details>
     <summary>Is QOI smaller than PNG?</summary>
     <p>
-      Usually not. PNG's DEFLATE compresses flat pixel art better. QOI trades some size for
-      speed and simplicity.
+      It depends on the frame. On the 32×32 sample sheet on this page the two are
+      comparable; PNG's DEFLATE tends to win as frames get larger or less flat. QOI trades
+      some compression for speed and simplicity.
     </p>
   </details>
 

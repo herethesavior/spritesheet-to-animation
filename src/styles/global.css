@@ -702,6 +702,17 @@ button:active {
   margin: 22px 0 26px;
 }
 
+/* Full-width screenshot of the real workspace (not pixel art: no pixelated rendering). */
+.workspace-shot {
+  margin: 22px 0 26px;
+}
+
+.workspace-shot img {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
 .example__media {
   display: flex;
   flex-wrap: wrap;

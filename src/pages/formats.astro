@@ -72,33 +72,33 @@ const jsonLd = [
       </table>
 
       <h2>Same sheet, measured</h2>
-  <p>
-    Generic size claims are cheap; here is this converter measured on one sheet. The sample
-    downloads on each format page come from the bundled 128×64 slime sheet (eight 32×32
-    frames) at the converter's default settings. Single animated or project files:
-  </p>
-  <table>
-    <thead>
-      <tr><th>Output</th><th>Bytes</th><th>Notes</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>GIF</td><td>1,466</td><td>Smallest here; 256 colors, 1-bit alpha</td></tr>
-      <tr><td>Aseprite project</td><td>1,670</td><td>Editable frames, durations, and grid</td></tr>
-      <tr><td>APNG</td><td>1,733</td><td>Lossless, full alpha</td></tr>
-      <tr><td>FLIC (.flc)</td><td>3,344</td><td>8-bit indexed, no alpha</td></tr>
-      <tr><td>Animated WebP</td><td>4,324</td><td>Largest here — see note below</td></tr>
-    </tbody>
-  </table>
-  <p>
-    Animated WebP is often much smaller than GIF on larger, photographic-style animation.
-    On this tiny flat sprite it is not: each frame is encoded as a still WebP by the
-    browser and then muxed, so per-frame overhead dominates at 32×32. Frame-sequence ZIPs
-    for the same sheet show the same lesson — PNG (2,613 bytes), QOI (2,110), TGA (2,045),
-    BMP (2,126), and PCX (2,242) all zip down similarly even though the extracted BMP and
-    TGA frames are ~33,000 bytes, while WebP (7,341) and JPEG (9,245) frames are the
-    largest downloads despite being the "compressed" formats. Always export both ways and
-    compare on your own art; the table above is one data point, not a law.
-  </p>
+      <p>
+        Generic size claims are cheap; here is this converter measured on one sheet. The sample
+        downloads on each format page come from the bundled 128×64 slime sheet (eight 32×32
+        frames) at the converter's default settings. Single animated or project files:
+      </p>
+      <table>
+        <thead>
+          <tr><th>Output</th><th>Bytes</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>GIF</td><td>1,466</td><td>Smallest here; 256 colors, 1-bit alpha</td></tr>
+          <tr><td>Aseprite project</td><td>1,670</td><td>Editable frames, durations, and grid</td></tr>
+          <tr><td>APNG</td><td>1,733</td><td>Lossless, full alpha</td></tr>
+          <tr><td>FLIC (.flc)</td><td>3,344</td><td>8-bit indexed, no alpha</td></tr>
+          <tr><td>Animated WebP</td><td>4,324</td><td>Largest here — see note below</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Animated WebP is often much smaller than GIF on larger, photographic-style animation.
+        On this tiny flat sprite it is not: each frame is encoded as a still WebP by the
+        browser and then muxed, so per-frame overhead dominates at 32×32. Frame-sequence ZIPs
+        for the same sheet show the same lesson — PNG (2,613 bytes), QOI (2,110), TGA (2,045),
+        BMP (2,126), and PCX (2,242) all zip down similarly even though each extracted
+        eight-frame BMP or TGA set totals ~33,000 bytes, while WebP (7,341) and JPEG (9,245)
+        frame ZIPs are the largest downloads despite being the "compressed" formats. Always
+        export both ways and compare on your own art; the table above is one data point, not a law.
+      </p>
 
   <h2>Convert to each format</h2>
       <ul class="related">

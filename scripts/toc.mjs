@@ -85,8 +85,24 @@ for (const entry of readdirSync(guidesDir)) {
     continue;
   }
 
+  const articleEnd = restored.indexOf('</article>', position);
+  const closeDiv = restored.lastIndexOf('</div>', articleEnd);
+  if (articleEnd === -1 || closeDiv === -1 || closeDiv < position) {
+    console.error(`toc: prose container end not found in ${file}`);
+    process.exitCode = 1;
+    continue;
+  }
+
+  // Wrap content + a sticky TOC aside (desktop) in a two-column layout.
+  const inner = restored.slice(position + marker.length, closeDiv);
   const output =
-    restored.slice(0, position + marker.length) + toc + restored.slice(position + marker.length);
+    restored.slice(0, position) +
+    '<div class="container guide-layout"><div class="prose guide-layout__content">' +
+    inner +
+    '</div><aside class="guide-layout__toc" aria-label="On this page">' +
+    toc +
+    '</aside></div>' +
+    restored.slice(closeDiv + '</div>'.length);
   writeFileSync(file, output);
   pages++;
 }

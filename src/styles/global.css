@@ -1918,6 +1918,137 @@ button:active {
   text-underline-offset: 3px;
 }
 
+.site-footer button.site-footer__settings {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-footer button.site-footer__settings:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Consent banner ---------- */
+.consent-banner {
+  position: fixed;
+  inset-inline-end: 16px;
+  bottom: 16px;
+  z-index: 90;
+  width: min(420px, calc(100vw - 32px));
+}
+
+.consent-banner__card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+}
+
+.consent-banner__title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.consent-banner__text {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.consent-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.consent-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+}
+
+.consent-btn:hover {
+  border-color: var(--input-hover);
+  background: var(--surface-soft);
+}
+
+.consent-btn--primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.consent-btn--primary:hover {
+  border-color: transparent;
+  background: var(--accent-hover);
+}
+
+.consent-banner__card .consent-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.consent-banner__manage {
+  margin-top: 14px;
+  padding-top: 6px;
+  border-top: var(--hairline);
+}
+
+.consent-banner__toggle {
+  margin: 10px 0;
+}
+
+.consent-banner__note {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .consent-banner {
+    inset-inline-end: 12px;
+    bottom: 12px;
+    width: min(420px, calc(100vw - 24px));
+  }
+
+  .consent-banner__actions .consent-btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (pointer: coarse) {
+  .consent-btn {
+    min-height: 44px;
+  }
+
+  .site-footer button.site-footer__settings {
+    min-height: 40px;
+  }
+}
+
 /* ---------- Content pages ---------- */
 .tool-page,
 .guide-page {

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import ConsentBanner from '../components/ConsentBanner.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 
@@ -63,6 +64,67 @@ const schema =
         }
       })();
     </script>
+    <script is:inline>
+      // Advertising-consent state, decided before any page script runs so a
+      // future ad loader can gate on it. Region is estimated from time zone
+      // and locale (the static host provides no geo signal); unknown signals
+      // fail safe to the strict EEA/UK/Switzerland treatment.
+      (() => {
+        const restrictedRegions = new Set([
+          'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR',
+          'HR', 'HU', 'IE', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'PL', 'PT',
+          'RO', 'SE', 'SI', 'SK',
+        ]);
+        const europeanLanguages = new Set([
+          'bg', 'cs', 'da', 'de', 'el', 'es', 'et', 'fi', 'fr', 'hr', 'hu', 'it', 'lt', 'lv',
+          'nl', 'no', 'nb', 'nn', 'pl', 'pt', 'ro', 'sk', 'sl', 'sv',
+        ]);
+        const detectRegion = () => {
+          try {
+            const options = Intl.DateTimeFormat().resolvedOptions();
+            if ((options.timeZone || '').startsWith('Europe/')) return 'restricted';
+            const locale = new Intl.Locale(options.locale || '');
+            if (locale.region && restrictedRegions.has(locale.region)) return 'restricted';
+            if (!locale.region && locale.language && europeanLanguages.has(locale.language)) {
+              return 'restricted';
+            }
+            return options.timeZone || locale.region ? 'standard' : 'restricted';
+          } catch {
+            return 'restricted';
+          }
+        };
+        const region = detectRegion();
+        let choice = null;
+        try {
+          const raw = localStorage.getItem('ad-consent');
+          if (raw) choice = JSON.parse(raw);
+        } catch {
+          choice = null;
+        }
+        document.documentElement.dataset.consentRegion = region;
+        window.SprAdConsent = {
+          region,
+          choice,
+          // Personalized ads in restricted regions require a Google-certified
+          // CMP (IAB TCF). Until one is integrated, they stay off there even
+          // if the visitor accepted the notice above.
+          personalizedAdsAllowed() {
+            if (region === 'restricted') return false;
+            return !choice || choice.personalized !== false;
+          },
+          save(next) {
+            choice = { v: 1, region, ts: new Date().toISOString(), ...next };
+            try {
+              localStorage.setItem('ad-consent', JSON.stringify(choice));
+            } catch {
+              // Storage blocked: the choice lasts for this page only.
+            }
+            window.SprAdConsent.choice = choice;
+            window.dispatchEvent(new CustomEvent('ad-consent-changed', { detail: choice }));
+          },
+        };
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical.href} />
@@ -113,5 +175,6 @@ const schema =
       <slot />
     </main>
     <Footer />
+    <ConsentBanner />
   </body>
 </html>

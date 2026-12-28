@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { cellIndex, type GridGeometry } from '../../lib/spritesheet/grid';
+import { cellIndex, cellPosition, type GridGeometry } from '../../lib/spritesheet/grid';
 import type { GridSettings, RgbaImage } from '../../lib/spritesheet/types';
 
 /** Keep the preview readable without letting a tall sheet balloon memory. */
@@ -13,6 +13,8 @@ interface SheetPreviewProps {
   excluded: ReadonlySet<number>;
   /** Cells the current settings will never include (empty cells when skipped). */
   locked: ReadonlySet<number>;
+  /** Cell currently shown in the animation preview, or null to not highlight. */
+  highlightCell: number | null;
   onToggle: (index: number) => void;
 }
 
@@ -26,10 +28,12 @@ export function SheetPreview({
   order,
   excluded,
   locked,
+  highlightCell,
   onToggle,
 }: SheetPreviewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayRef = useRef<HTMLCanvasElement>(null);
   const scaledRef = useRef<{ key: string; canvas: HTMLCanvasElement } | null>(null);
   const sourceRef = useRef<RgbaImage | null>(null);
   const [availableWidth, setAvailableWidth] = useState(0);
@@ -164,6 +168,60 @@ export function SheetPreview({
     }
   }, [sheet, geometry, order, excluded, locked, availableWidth, hovered]);
 
+  // The playing-frame outline lives on a separate overlay canvas so following
+  // playback at 12+ fps never redraws the whole sheet: clear, one cell, done.
+  useEffect(() => {
+    const base = canvasRef.current;
+    const overlay = overlayRef.current;
+    if (!base || !overlay || availableWidth === 0) return;
+    if (overlay.width !== base.width || overlay.height !== base.height) {
+      overlay.width = base.width;
+      overlay.height = base.height;
+      overlay.style.width = base.style.width;
+      overlay.style.height = base.style.height;
+    }
+
+    const context = overlay.getContext('2d');
+    if (!context) return;
+    context.clearRect(0, 0, overlay.width, overlay.height);
+    if (highlightCell === null || !geometry) return;
+
+    const { row, col } = cellPosition(highlightCell, geometry, order);
+    const scaleX = overlay.width / sheet.width;
+    const scaleY = overlay.height / sheet.height;
+    const x = (geometry.originX + col * geometry.strideX) * scaleX;
+    const y = (geometry.originY + row * geometry.strideY) * scaleY;
+    const width = geometry.frameWidth * scaleX;
+    const height = geometry.frameHeight * scaleY;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // Soft tint first, then a light keyline, then the accent band inside it:
+    // a form no other cell state uses (grid lines are thin, hover is a fill).
+    context.fillStyle = 'rgba(255, 90, 31, 0.13)';
+    context.fillRect(x, y, width, height);
+
+    const keyline = Math.max(1, dpr);
+    context.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    context.lineWidth = keyline;
+    context.strokeRect(
+      x + keyline / 2,
+      y + keyline / 2,
+      Math.max(0, width - keyline),
+      Math.max(0, height - keyline),
+    );
+
+    const band = Math.max(2, 2 * dpr);
+    const inset = keyline + band / 2;
+    context.strokeStyle = 'rgba(255, 90, 31, 0.95)';
+    context.lineWidth = band;
+    context.strokeRect(
+      x + inset,
+      y + inset,
+      Math.max(0, width - inset * 2),
+      Math.max(0, height - inset * 2),
+    );
+  }, [sheet, geometry, order, availableWidth, highlightCell]);
+
   function hitTest(event: MouseEvent<HTMLCanvasElement>): number | null {
     if (!geometry) return null;
     const canvas = canvasRef.current;
@@ -208,11 +266,16 @@ export function SheetPreview({
             geometry
               ? `Sprite sheet with ${geometry.cells} numbered cells.${
                   locked.size > 0 ? ' Empty cells are excluded while the skip option is on.' : ''
+                }${
+                  highlightCell !== null
+                    ? ' The thick-outlined cell is the frame playing in the preview below.'
+                    : ''
                 } Click a cell to include or exclude it.`
               : 'Uploaded sprite sheet.'
           }
           role="img"
         />
+        <canvas ref={overlayRef} className="sheet-preview__overlay" />
       </div>
     </div>
   );

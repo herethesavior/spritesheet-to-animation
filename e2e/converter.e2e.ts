@@ -156,6 +156,39 @@ test('turning loop off stops the preview on the last frame', async ({ page }) =>
   await expect(page.getByText('Frame 8 / 8')).toBeVisible();
 });
 
+test('playing frame is highlighted in the sheet and strip until toggled off', async ({ page }) => {
+  await openSample(page);
+  await page.getByLabel('Loop').uncheck();
+
+  // The preview holds on the last frame, so the highlight is stable to assert.
+  await expect(page.getByRole('button', { name: 'Play preview' })).toBeVisible({
+    timeout: 5000,
+  });
+  await expect(page.getByText('Frame 8 / 8')).toBeVisible();
+
+  const current = page.locator('.frame-chip[aria-current="true"]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveAttribute('aria-label', 'Frame 8');
+
+  const overlayPainted = () =>
+    page.evaluate(() => {
+      const overlay = document.querySelector<HTMLCanvasElement>('.sheet-preview__overlay');
+      if (!overlay) return false;
+      const context = overlay.getContext('2d');
+      if (!context) return false;
+      const data = context.getImageData(0, 0, overlay.width, overlay.height).data;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] > 200 && data[i] > 200 && data[i + 1] < 160) return true;
+      }
+      return false;
+    });
+  await expect.poll(overlayPainted).toBe(true);
+
+  await page.getByLabel('Highlight playing frame').uncheck();
+  await expect(page.locator('.frame-chip[aria-current="true"]')).toHaveCount(0);
+  await expect.poll(overlayPainted).toBe(false);
+});
+
 test('workspace screenshot', async ({ page }) => {
   await openSample(page);
   await page.screenshot({ path: 'test-results/workspace.png', fullPage: true });

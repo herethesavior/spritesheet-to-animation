@@ -1,17 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SpriteProject } from '../../lib/spritesheet/types';
+import { Toggle } from './fields';
 
 interface AnimationPreviewProps {
   project: SpriteProject | null;
   fps: number;
   /** When false, playback stops on the last frame instead of wrapping. */
   loop?: boolean;
+  /** Position in the playback sequence; owned by the converter so the sheet
+      and frame strip can highlight the same frame. */
+  index: number;
+  onIndexChange: (index: number) => void;
+  highlightPlaying: boolean;
+  onHighlightPlayingChange: (value: boolean) => void;
 }
 
 /** Plays the extracted frames at the chosen speed. */
-export function AnimationPreview({ project, fps, loop = true }: AnimationPreviewProps) {
+export function AnimationPreview({
+  project,
+  fps,
+  loop = true,
+  index,
+  onIndexChange,
+  highlightPlaying,
+  onHighlightPlayingChange,
+}: AnimationPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const frameCount = project?.frames.length ?? 0;
 
@@ -28,17 +42,15 @@ export function AnimationPreview({ project, fps, loop = true }: AnimationPreview
     }
     const delay = Math.max(20, 1000 / Math.max(1, fps));
     const timer = window.setTimeout(() => {
-      setIndex((current) => {
-        const next = current + 1;
-        if (next < frameCount) return next;
-        return loop ? 0 : current;
-      });
+      const next = index + 1;
+      if (next < frameCount) onIndexChange(next);
+      else if (loop) onIndexChange(0);
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [playing, fps, frameCount, loop, index]);
+  }, [playing, fps, frameCount, loop, index, onIndexChange]);
 
   const togglePlayback = () => {
-    if (!playing && !loop && index >= frameCount - 1) setIndex(0);
+    if (!playing && !loop && index >= frameCount - 1) onIndexChange(0);
     setPlaying((value) => !value);
   };
 
@@ -112,6 +124,13 @@ export function AnimationPreview({ project, fps, loop = true }: AnimationPreview
           {frame.width}×{frame.height} px
         </span>
         <span className="anim__meta">{fps} fps</span>
+        <div className="anim__highlight">
+          <Toggle
+            label="Highlight playing frame"
+            checked={highlightPlaying}
+            onChange={onHighlightPlayingChange}
+          />
+        </div>
       </div>
     </div>
   );

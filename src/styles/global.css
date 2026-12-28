@@ -49,6 +49,12 @@
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
   --font-mono:
     ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* Page frame: one wide column, one reading column, one gutter scale.
+     Breakpoints below only retune these three values. */
+  --container-wide: 1120px;
+  --reading-width: 800px;
+  --page-gutter: 20px;
 }
 
 :root[data-theme="dark"] {
@@ -198,13 +204,13 @@ button:active {
 
 /* ---------- Utilities ---------- */
 .container {
-  width: min(1120px, 100% - 40px);
+  width: min(var(--container-wide), 100% - 2 * var(--page-gutter));
   margin-inline: auto;
 }
 
 /* Same reading column as the page headers and prose. */
 .container--narrow {
-  max-width: 800px;
+  max-width: var(--reading-width);
 }
 
 .visually-hidden {
@@ -281,6 +287,8 @@ button:active {
   font-weight: 700;
   letter-spacing: -0.025em;
   font-size: 16px;
+  /* Never wrap the wordmark onto two lines beside the nav (320px phones). */
+  white-space: nowrap;
 }
 
 .brand__mark {
@@ -302,6 +310,9 @@ button:active {
 
 .nav a {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   color: var(--muted);
   text-decoration: none;
   font-weight: 500;
@@ -312,7 +323,7 @@ button:active {
   content: "";
   position: absolute;
   right: 0;
-  bottom: -5px;
+  bottom: 2px;
   left: 0;
   height: 1.5px;
   border-radius: 2px;
@@ -502,7 +513,7 @@ button:active {
 
 /* On a tool page the empty dropzone reads as one column with the header. */
 .tool-page .dropzone {
-  max-width: 800px;
+  max-width: var(--reading-width);
   margin-inline: auto;
 }
 
@@ -703,16 +714,30 @@ button:active {
   margin: 22px 0 26px;
 }
 
-/* Full-width screenshot of the real workspace (not pixel art: no pixelated rendering). */
+/* Screenshot of the real workspace (not pixel art: no pixelated rendering).
+   Capped well below the 1121px source and centered: displayed smaller than
+   captured, so it stays crisp instead of being stretched to the column width
+   (the tall crop would otherwise dominate the page at full width). */
 .workspace-shot {
-  margin: 22px 0 26px;
+  width: min(100%, 920px);
+  margin: 28px auto 32px;
 }
 
 .workspace-shot__frame {
-  padding: 16px;
+  padding: clamp(10px, 1.8vw, 18px);
   background: var(--paper);
-  border: var(--hairline);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.workspace-shot figcaption {
+  max-width: 62ch;
+  margin: 14px auto 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  text-align: center;
 }
 
 .workspace-shot__stack {
@@ -1455,6 +1480,7 @@ button:active {
 }
 
 .sheet-preview__mat {
+  position: relative;
   display: inline-flex;
   max-width: 100%;
   overflow: hidden;
@@ -1467,6 +1493,14 @@ button:active {
   max-width: 100%;
   cursor: crosshair;
   image-rendering: pixelated;
+}
+
+/* Playing-frame outline, drawn on its own canvas above the sheet. */
+.sheet-preview__overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
 }
 
 .anim {
@@ -1521,8 +1555,19 @@ button:active {
   font-variant-numeric: tabular-nums;
 }
 
-.anim__meta:last-child {
+.anim__highlight {
   margin-left: auto;
+}
+
+.anim__highlight label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+/* biome-ignore lint/style/noDescendingSpecificity: bar toggle must drop the field toggle margin */
+.anim__highlight .toggle {
+  margin: 0;
 }
 
 /* ---------- Frame strip ---------- */
@@ -1592,6 +1637,18 @@ button:active {
   font-size: 10px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* The frame the preview is showing: a doubled accent ring, distinct from the
+   single hover border. */
+.frame-chip.is-current {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.frame-chip.is-current > span:last-of-type {
+  color: var(--accent-ink);
+  font-weight: 700;
 }
 
 /* ---------- Marketing sections ---------- */
@@ -1868,7 +1925,7 @@ button:active {
 
 .tool-page__header,
 .guide-page__header {
-  max-width: 800px;
+  max-width: var(--reading-width);
   margin-inline: auto;
   margin-bottom: 30px;
 }
@@ -1884,6 +1941,9 @@ button:active {
 }
 
 .breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   color: var(--muted);
   text-decoration: none;
 }
@@ -1915,7 +1975,7 @@ button:active {
 }
 
 .prose {
-  max-width: 800px;
+  max-width: var(--reading-width);
   margin-inline: auto;
   padding: 34px 0 0;
 }
@@ -1930,6 +1990,9 @@ button:active {
 }
 
 .section__more .link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: 0.08em;
@@ -2178,6 +2241,9 @@ button:active {
 }
 
 .prose .toc a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   color: var(--prose-ink);
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
@@ -2416,7 +2482,7 @@ button:active {
 
 @media (max-width: 720px) {
   .container {
-    width: min(1120px, 100% - 28px);
+    --page-gutter: 14px;
   }
 
   .prose .toc ol {
@@ -2508,6 +2574,22 @@ button:active {
   .brand {
     font-size: 15px;
   }
+
+  /* Tables squeeze instead of scrolling wherever they can: smaller type,
+     tighter cells, and headers that may wrap onto two lines. The widest
+     tables (the formats matrix) still scroll inside their own box. */
+  .prose table {
+    font-size: 12.5px;
+  }
+
+  .prose th,
+  .prose td {
+    padding: 8px;
+  }
+
+  .prose th {
+    white-space: normal;
+  }
 }
 
 /* Larger touch targets on touch screens. */
@@ -2542,25 +2624,72 @@ button:active {
   .sample-button {
     padding: 9px 14px;
   }
+
+  /* Standalone text links grow to comfortable touch rows; inline links in
+     sentences keep their text flow. */
+  .nav a {
+    min-height: 40px;
+  }
+
+  .breadcrumbs a {
+    min-height: 36px;
+  }
+
+  .prose .toc a {
+    min-height: 36px;
+  }
+
+  .section__more .link-button {
+    min-height: 40px;
+  }
+
+  .site-footer .site-footer__list a {
+    min-height: 40px;
+  }
+
+  .site-footer__list {
+    gap: 2px;
+  }
+
+  .anim__highlight label {
+    min-height: 40px;
+  }
 }
 
 /* Use the extra room on big displays, without stretching prose. */
 @media (min-width: 1440px) {
   .container {
-    width: min(1200px, 100% - 64px);
+    --container-wide: 1200px;
+    --page-gutter: 32px;
   }
 }
 
 /* Small phones: tighter chrome, smaller hero. */
 @media (max-width: 400px) {
   .brand {
-    font-size: 14px;
+    font-size: 13px;
     gap: 8px;
   }
 
   .brand__mark {
     width: 24px;
     height: 24px;
+  }
+
+  /* Keep the three badges on one deliberate line at 320px. */
+  .hero__badges {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .badge + .badge::before {
+    margin: 0 7px;
+  }
+
+  /* The eight-cell 404 sheet is 294px at full size; trim its mat to fit 320px. */
+  .missing-sheet {
+    gap: 3px;
+    padding: 8px;
   }
 
   .hero h1 {

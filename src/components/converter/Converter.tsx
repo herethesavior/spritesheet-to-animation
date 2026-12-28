@@ -56,6 +56,8 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
   const [scale, setScale] = useState(1);
   const [loop, setLoop] = useState(true);
   const [pingPong, setPingPong] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const [highlightPlaying, setHighlightPlaying] = useState(true);
   const [quality, setQuality] = useState(90);
   const [background, setBackground] = useState('#ffffff');
   const [flicVariant, setFlicVariant] = useState<'flc' | 'fli'>('flc');
@@ -129,6 +131,7 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
       if (request !== loadRequestRef.current) return false;
 
       setSheet(loaded);
+      setPreviewIndex(0);
       if (overrides) {
         setGrid({
           ...DEFAULT_GRID,
@@ -360,6 +363,14 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
     };
   }, [sliced, animationFrames, rowTagList, fps]);
 
+  // The cell the preview is showing right now: the playback position mapped
+  // back through the (possibly ping-pong mirrored) frame list to a cell index.
+  const currentCell =
+    animationFrames.length > 0
+      ? (animationFrames[Math.min(previewIndex, animationFrames.length - 1)]?.index ?? null)
+      : null;
+  const highlightCell = highlightPlaying ? currentCell : null;
+
   // Any change to the source or export settings makes an in-flight or
   // completed export stale: stop it and clear its result. The tuple gives the
   // effect one honest dependency for the whole export configuration.
@@ -560,10 +571,14 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 order={grid.order}
                 excluded={excluded}
                 locked={lockedCells}
+                highlightCell={highlightCell}
                 onToggle={toggleFrame}
               />
               <p className="field__hint">
                 Click a cell or a frame below to include or exclude it.
+                {highlightPlaying
+                  ? ' The thick-outlined cell is the frame playing in the preview.'
+                  : ''}
                 {grid.skipEmpty ? ' Empty cells stay excluded while Skip empty cells is on.' : ''}
               </p>
               {geometry && (geometry.remainderX > 0 || geometry.remainderY > 0) ? (
@@ -576,8 +591,17 @@ export default function Converter({ initialFormat = DEFAULT_FORMAT }: ConverterP
                 project={project}
                 fps={fps}
                 loop={activeFormat.hasLoop ? loop : true}
+                index={previewIndex}
+                onIndexChange={setPreviewIndex}
+                highlightPlaying={highlightPlaying}
+                onHighlightPlayingChange={setHighlightPlaying}
               />
-              <FrameStrip frames={stripFrames} excluded={excluded} onToggle={toggleFrame} />
+              <FrameStrip
+                frames={stripFrames}
+                excluded={excluded}
+                highlightCell={highlightCell}
+                onToggle={toggleFrame}
+              />
             </div>
           </div>
 

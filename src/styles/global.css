@@ -53,8 +53,8 @@
   /* Page frame: one wide column, one reading column, one gutter scale.
      Breakpoints below only retune these three values. */
   --container-wide: 1120px;
-  --reading-width: 800px;
-  --page-gutter: 20px;
+  --reading-width: 960px;
+  --page-gutter: 24px;
 }
 
 :root[data-theme="dark"] {
@@ -305,8 +305,8 @@ button:active {
 .nav {
   display: flex;
   align-items: center;
-  gap: 22px;
-  font-size: 14px;
+  gap: 24px;
+  font-size: 15px;
 }
 
 .nav a {
@@ -440,8 +440,8 @@ button:active {
 }
 
 .hero h1 {
-  margin: 0 auto 18px;
-  max-width: 16ch;
+  margin: 0 auto 20px;
+  max-width: 18ch;
   font-size: clamp(2.2rem, 7vw, 4.6rem);
   line-height: 1.01;
   letter-spacing: -0.045em;
@@ -456,10 +456,11 @@ button:active {
 }
 
 .hero__lead {
-  max-width: 62ch;
+  max-width: 66ch;
   margin: 0 auto;
   color: var(--muted);
-  font-size: clamp(1rem, 2vw, 1.15rem);
+  font-size: clamp(1.02rem, 1.8vw, 1.2rem);
+  line-height: 1.7;
 }
 
 .hero__badges {
@@ -1654,12 +1655,12 @@ button:active {
 
 /* ---------- Marketing sections ---------- */
 .section {
-  padding: clamp(48px, 7vw, 76px) 0 0;
+  padding: clamp(56px, 7vw, 84px) 0 0;
 }
 
 .section__head {
-  max-width: 720px;
-  margin-bottom: 30px;
+  max-width: 760px;
+  margin-bottom: 34px;
 }
 
 .section h2 {
@@ -1672,7 +1673,9 @@ button:active {
 .section__lead {
   margin: 0;
   color: var(--muted);
-  max-width: 64ch;
+  max-width: 68ch;
+  font-size: clamp(1.02rem, 1.6vw, 1.125rem);
+  line-height: 1.75;
 }
 
 /* A format index, not twelve cards: one ledger of hairline rows. */
@@ -1727,7 +1730,7 @@ button:active {
 
 .format-card strong {
   display: block;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
   transition: color var(--duration-fast) var(--ease);
@@ -1735,9 +1738,9 @@ button:active {
 
 .format-card em {
   display: block;
-  margin-top: 1px;
+  margin-top: 2px;
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
@@ -1780,8 +1783,8 @@ button:active {
 .step p {
   margin: 0;
   color: var(--muted);
-  font-size: var(--text-md);
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.7;
 }
 
 /* FAQ rows share one accordion rhythm instead of separate cards. */
@@ -1838,11 +1841,11 @@ button:active {
 
 /* ---------- Footer ---------- */
 .site-footer {
-  margin-top: clamp(56px, 8vw, 96px);
+  margin-top: clamp(64px, 8vw, 104px);
   border-top: 1px solid var(--line);
-  padding: 28px 0 40px;
+  padding: 32px 0 44px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .site-footer__inner {
@@ -1850,7 +1853,7 @@ button:active {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 28px 40px;
+  gap: 32px 48px;
 }
 
 .site-footer__brand {
@@ -1860,7 +1863,7 @@ button:active {
 .site-footer__name {
   margin: 0;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -1869,13 +1872,13 @@ button:active {
   margin: 6px 0 0;
   max-width: 28ch;
   color: var(--muted);
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .site-footer__meta {
   margin: 14px 0 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .site-footer__nav {
@@ -2059,7 +2062,7 @@ button:active {
 .guide-page__header {
   max-width: var(--reading-width);
   margin-inline: auto;
-  margin-bottom: 30px;
+  margin-bottom: 36px;
 }
 
 .breadcrumbs {
@@ -2067,8 +2070,8 @@ button:active {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
-  font-size: 13px;
+  margin-bottom: 18px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -2100,20 +2103,30 @@ button:active {
 }
 
 .page-lead {
-  max-width: 62ch;
+  max-width: 68ch;
   margin: 0;
   color: var(--muted);
-  font-size: clamp(1rem, 2vw, 1.15rem);
+  font-size: clamp(1.02rem, 1.8vw, 1.2rem);
+  line-height: 1.7;
 }
 
 .prose {
   max-width: var(--reading-width);
   margin-inline: auto;
-  padding: 34px 0 0;
+  padding: 40px 0 0;
+  font-size: 17px;
+  line-height: 1.75;
 }
 
 .prose--flush {
   padding-top: 0;
+}
+
+/* Wider page, but keep long-form reading lines comfortable. */
+.prose > details,
+.prose > .note,
+.prose > blockquote {
+  max-width: 80ch;
 }
 
 /* A "see more" line after a section's main content. */
@@ -2161,9 +2174,9 @@ button:active {
 
 .prose p,
 .prose li {
-  max-width: 72ch;
+  max-width: 80ch;
   color: var(--prose-ink);
-  line-height: 1.65;
+  line-height: 1.75;
 }
 
 .prose a {
@@ -2420,9 +2433,9 @@ button:active {
 
 .guide-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 0 32px;
-  margin-top: 32px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0 36px;
+  margin-top: 36px;
   border-top: var(--hairline);
 }
 
@@ -2438,14 +2451,14 @@ button:active {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 18px 0 20px;
+  gap: 8px;
+  padding: 22px 0 24px;
   border-bottom: var(--hairline);
 }
 
 .guide-card .meta {
   color: var(--accent-ink);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2465,7 +2478,8 @@ button:active {
 .guide-card h2,
 .guide-card h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
+  line-height: 1.3;
   letter-spacing: -0.02em;
 }
 
@@ -2484,7 +2498,8 @@ button:active {
 .guide-card p {
   margin: 0 0 6px;
   color: var(--muted);
-  font-size: var(--text-sm);
+  font-size: 15px;
+  line-height: 1.7;
 }
 
 .guide-card .link-button {
@@ -2614,7 +2629,12 @@ button:active {
 
 @media (max-width: 720px) {
   .container {
-    --page-gutter: 14px;
+    --page-gutter: 16px;
+  }
+
+  .prose {
+    font-size: 16px;
+    line-height: 1.7;
   }
 
   .prose .toc ol {
@@ -2655,8 +2675,9 @@ button:active {
     font-size: clamp(2.2rem, 5vw, 3.6rem);
   }
 
-  .hero__lead {
-    font-size: 1rem;
+  .hero__lead,
+  .page-lead {
+    font-size: 1.05rem;
   }
 
   .hero__badges {
@@ -2683,8 +2704,9 @@ button:active {
     font-size: clamp(2rem, 4.2vw, 2.9rem);
   }
 
-  .hero__lead {
-    font-size: 0.95rem;
+  .hero__lead,
+  .page-lead {
+    font-size: 1.02rem;
   }
 
   .converter {
@@ -2791,7 +2813,7 @@ button:active {
 /* Use the extra room on big displays, without stretching prose. */
 @media (min-width: 1440px) {
   .container {
-    --container-wide: 1200px;
+    --container-wide: 1240px;
     --page-gutter: 32px;
   }
 }

@@ -947,7 +947,7 @@ button:active {
 }
 
 .showcase-grid .example__sheet--soldier {
-  width: 125%;
+  width: auto;
   max-width: none;
   height: 100%;
 }

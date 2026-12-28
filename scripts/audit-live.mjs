@@ -32,7 +32,7 @@ try {
   if (notFound?.status() !== 404) problems.push(`404 route: HTTP ${notFound?.status()}`);
 
   // The retargeted Aseprite guide keeps its old URL working.
-  const redirect = await fetch(new URL('/guides/formats/spritesheet-to-aseprite/', base), {
+  const redirect = await fetch(new URL('/guides/spritesheet-to-aseprite/', base), {
     redirect: 'manual',
   });
   if (redirect.status !== 301) problems.push(`old Aseprite guide: HTTP ${redirect.status}`);

@@ -2320,13 +2320,13 @@ button:active {
 /* Guide layout: header/content + sticky table of contents (desktop). */
 .guide-layout {
   display: grid;
-  grid-template-columns: minmax(0, min(51rem, 100%)) 290px;
+  grid-template-columns: minmax(0, 52rem) minmax(0, 280px);
   grid-template-areas:
     "header toc"
     "content toc";
   gap: 0 44px;
   align-items: start;
-  justify-content: start;
+  justify-content: center;
 }
 
 .guide-layout__header {

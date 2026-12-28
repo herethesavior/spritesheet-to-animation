@@ -25,6 +25,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are more compact, small-phone header and 404 layout fixes, and the page
   width/gutter/reading-column values are now shared design tokens.
 
+### Fixed
+
+- Corrected a splitting-guide claim about lossy outputs (GIF and FLIC also
+  reduce the palette to 256 colors), linked JPEG/WebP/ICO mentions in guides
+  contextually, and clarified the advertising-consent wording in the privacy
+  page.
+
 ## [0.2.1] - 2026-12-28
 
 ### Added

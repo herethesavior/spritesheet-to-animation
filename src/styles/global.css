@@ -483,7 +483,7 @@ button:active {
 }
 
 .badge + .badge::before {
-  content: "Â·";
+  content: "·";
   margin: 0 10px;
   color: var(--line-strong);
 }
@@ -1703,7 +1703,7 @@ button:active {
 
 /* A quiet trailing arrow keeps the row reading as a link on touch screens. */
 .format-card::after {
-  content: "â†’";
+  content: "→";
   margin-left: auto;
   color: var(--line-strong);
   font-size: var(--text-sm);
@@ -2146,7 +2146,7 @@ button:active {
 }
 
 .section__more .link-button::after {
-  content: " â†’";
+  content: " →";
 }
 
 .prose h2 {
@@ -2330,6 +2330,21 @@ button:active {
   justify-content: center;
 }
 
+.guide-layout--tool {
+  grid-template-areas:
+    "header ."
+    "converter converter"
+    "content toc";
+}
+
+.guide-layout__converter {
+  grid-area: converter;
+  min-width: 0;
+}
+.guide-layout__converter .tool-page__converter {
+  margin-bottom: 32px;
+}
+
 .guide-layout__header {
   grid-area: header;
   min-width: 0;
@@ -2372,14 +2387,18 @@ button:active {
     gap: 0;
   }
 
+  .guide-layout--tool {
+    grid-template-areas:
+      "header"
+      "converter"
+      "toc"
+      "content";
+  }
+
   .guide-layout__toc {
     position: static;
     max-height: none;
     overflow: visible;
-  }
-
-  .guide-layout__toc .toc {
-    margin: 0 0 40px;
   }
 }
 
@@ -2396,6 +2415,12 @@ button:active {
 
 .guide-layout__toc .toc {
   margin: 0;
+}
+
+@media (max-width: 1200px) {
+  .guide-layout__toc .toc {
+    margin: 0 0 48px;
+  }
 }
 
 .toc details {
@@ -2633,7 +2658,7 @@ button:active {
 }
 
 .guide-card .link-button::after {
-  content: " â†’";
+  content: " →";
 }
 
 .guide-card:hover .link-button {

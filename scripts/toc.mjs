@@ -115,14 +115,18 @@ for (const file of files) {
   let after = restored.slice(closeDiv + '</div>'.length);
 
   // Guide/content pages: header + sticky TOC aside on desktop, natural stack on mobile.
-  // Tool/format pages: keep header+converter above; same content+TOC layout for prose.
+  // Tool/format pages: keep header position; converter full-width; TOC below converter.
   let header = '';
-  const innerHeaderMatch = inner.match(/^<header class="(?:guide-page__header|tool-page__header)">[\s\S]*?<\/header>/);
+  const innerHeaderMatch = inner.match(
+    /^<header class="(?:guide-page__header|tool-page__header)">[\s\S]*?<\/header>/,
+  );
   if (innerHeaderMatch) {
     header = innerHeaderMatch[0];
     inner = inner.slice(innerHeaderMatch[0].length);
   } else {
-    const outerHeaderMatch = before.match(/<header class="container (?:guide-page__header|tool-page__header)">[\s\S]*?<\/header>\s*$/);
+    const outerHeaderMatch = before.match(
+      /<header class="container (?:guide-page__header|tool-page__header)">[\s\S]*?<\/header>\s*$/,
+    );
     if (outerHeaderMatch) {
       header = outerHeaderMatch[0].replace(
         /class="container ((?:guide-page__header|tool-page__header))"/,
@@ -132,17 +136,69 @@ for (const file of files) {
     }
   }
 
-  const output =
-    before +
-    '<div class="container guide-layout">' +
-    (header ? `<div class="guide-layout__header">${header}</div>` : '') +
-    '<aside class="guide-layout__toc" aria-label="On this page">' +
-    toc +
-    '</aside>' +
-    '<div class="prose guide-layout__content">' +
-    inner +
-    '</div></div>' +
-    after;
+  // For tool pages, pull converter out so it can span full width below header.
+  let converter = '';
+  const convStart = inner.indexOf('<div class="tool-page__converter">');
+  if (convStart !== -1) {
+    // find matching closing div for this wrapper (handles nested divs)
+    let depth = 0;
+    let i = convStart;
+    let end = -1;
+    while (i < inner.length) {
+      const nextOpen = inner.indexOf('<div', i);
+      const nextClose = inner.indexOf('</div>', i);
+      if (nextClose === -1) break;
+      if (nextOpen !== -1 && nextOpen < nextClose) {
+        depth++;
+        i = nextOpen + 4;
+      } else {
+        depth--;
+        i = nextClose + 6;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    if (end !== -1) {
+      converter = inner.slice(convStart, end);
+      inner = inner.slice(0, convStart) + inner.slice(end);
+    }
+  }
+
+  const isToolLayout = !!converter;
+  const layoutClass = isToolLayout
+    ? 'container guide-layout guide-layout--tool'
+    : 'container guide-layout';
+
+  const output = isToolLayout
+    ? before +
+      '<div class="' +
+      layoutClass +
+      '">' +
+      (header ? `<div class="guide-layout__header">${header}</div>` : '') +
+      '<div class="guide-layout__converter">' +
+      converter +
+      '</div>' +
+      '<aside class="guide-layout__toc" aria-label="On this page">' +
+      toc +
+      '</aside>' +
+      '<div class="prose guide-layout__content">' +
+      inner +
+      '</div></div>' +
+      after
+    : before +
+      '<div class="' +
+      layoutClass +
+      '">' +
+      (header ? `<div class="guide-layout__header">${header}</div>` : '') +
+      '<aside class="guide-layout__toc" aria-label="On this page">' +
+      toc +
+      '</aside>' +
+      '<div class="prose guide-layout__content">' +
+      inner +
+      '</div></div>' +
+      after;
 
   writeFileSync(file, output);
   pages++;

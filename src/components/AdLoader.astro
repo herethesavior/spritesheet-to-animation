@@ -1,19 +1,19 @@
 ---
 /*
- * Google AdSense auto-ads loader, gated by advertising consent.
+ * Google AdSense auto-ads loader with Consent Mode signals.
  *
- * Publisher ID matches the live ads.txt seller line. The script is only
- * injected after the consent gate (see ConsentBanner / SprAdConsent) says
- * advertising may load for this visitor:
- * - Restricted regions (EEA/UK/Switzerland): never while
+ * Publisher ID matches the live ads.txt seller line. Personalization is
+ * controlled by Consent Mode v2 signals, sent before the ad script loads
+ * and updated live when the visitor changes their choice:
+ * - Standard regions: the script always loads so ads keep showing.
+ *   Personalized signals stay denied until the visitor allows personalized
+ *   ads; declining (or not having chosen yet) serves non-personalized ads.
+ * - Restricted regions (EEA/UK/Switzerland): the script never loads while
  *   EEA_CERTIFIED_CMP_READY is false. Personalized ads there require a
  *   Google-certified CMP (e.g. the European regulations message enabled in
  *   the AdSense console under Privacy & messaging). Flip the flag to true
  *   only after that message is enabled and tested — then the script loads
  *   there only for visitors who accepted personalized ads.
- * - Standard regions: loads unless the visitor declined; declining takes
- *   effect from the next page load (an already-loaded script cannot be
- *   unloaded), which is the opt-out model those regions use.
  */
 ---
 
@@ -21,17 +21,46 @@
   (() => {
     const CLIENT_ID = 'ca-pub-1356152339320097';
     const EEA_CERTIFIED_CMP_READY = false;
+
+    // Consent Mode v2: signal defaults must be set before adsbygoogle.js.
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+    window.gtag = gtag;
+    const consentRegion = () => window['SprAdConsent']?.region;
+    const restricted = () => consentRegion() === 'restricted';
+    // Outside restricted regions ads stay on; only personalization is optional.
+    // In restricted regions everything stays denied (and the script does not load).
+    gtag('consent', 'default', {
+      ad_storage: restricted() ? 'denied' : 'granted',
+      ad_user_data: restricted() ? 'denied' : 'granted',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500,
+    });
+
+    const applyChoice = () => {
+      const personalized = !restricted() && window['SprAdConsent']?.choice?.personalized === true;
+      gtag('consent', 'update', {
+        ad_storage: restricted() ? 'denied' : 'granted',
+        ad_user_data: restricted() ? 'denied' : 'granted',
+        ad_personalization: personalized ? 'granted' : 'denied',
+      });
+    };
+    applyChoice();
+
     let injected = false;
-    const mayLoad = () => {
+    const mayLoadScript = () => {
       const consent = window['SprAdConsent'];
       if (!consent) return false;
       if (consent.region === 'restricted') {
         return EEA_CERTIFIED_CMP_READY && consent.choice?.personalized === true;
       }
-      return consent.personalizedAdsAllowed();
+      return true;
     };
     const inject = () => {
-      if (injected || !mayLoad()) return;
+      if (injected || !mayLoadScript()) return;
       injected = true;
       const script = document.createElement('script');
       script.async = true;
@@ -46,7 +75,10 @@
         window.setTimeout(inject, 0);
       }
     };
-    window.addEventListener('ad-consent-changed', schedule);
+    window.addEventListener('ad-consent-changed', () => {
+      applyChoice();
+      schedule();
+    });
     if (document.readyState === 'complete') schedule();
     else window.addEventListener('load', schedule);
   })();

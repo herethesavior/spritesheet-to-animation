@@ -53,7 +53,7 @@ test('manage choices saves granular consent in restricted regions', async ({ bro
   await page.reload();
 
   await page.getByRole('button', { name: 'Manage choices' }).click();
-  await page.getByLabel('Personalized advertising').uncheck();
+  await page.getByLabel('Personalized ads').uncheck();
   await page.getByRole('button', { name: 'Save my choices' }).click();
 
   await expect
@@ -64,7 +64,7 @@ test('manage choices saves granular consent in restricted regions', async ({ bro
   await context.close();
 });
 
-test('ad script loads for standard regions that have not declined', async ({ browser }) => {
+test('ad script loads for standard regions even before a choice is made', async ({ browser }) => {
   const context = await browser.newContext({ timezoneId: 'America/New_York' });
   const page = await context.newPage();
   await page.route('**pagead2.googlesyndication.com**', (route) => route.abort());
@@ -75,11 +75,19 @@ test('ad script loads for standard regions that have not declined', async ({ bro
   await expect
     .poll(() => page.locator('script[src*="pagead2.googlesyndication.com"]').count())
     .toBe(1);
+  // No choice yet means ads may show, but personalization is not allowed.
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as ConsentWindow).SprAdConsent?.personalizedAdsAllowed()),
+    )
+    .toBe(false);
 
   await context.close();
 });
 
-test('declined visitors in standard regions load no ad script', async ({ browser }) => {
+test('standard-region decline keeps ads loading but turns personalization off', async ({
+  browser,
+}) => {
   const context = await browser.newContext({ timezoneId: 'America/New_York' });
   await context.addInitScript(() =>
     localStorage.setItem(
@@ -90,9 +98,41 @@ test('declined visitors in standard regions load no ad script', async ({ browser
   const page = await context.newPage();
   await page.route('**pagead2.googlesyndication.com**', (route) => route.abort());
   await page.goto('/');
-  await page.waitForTimeout(500);
 
-  await expect(page.locator('script[src*="pagead2.googlesyndication.com"]')).toHaveCount(0);
+  await expect
+    .poll(() => page.locator('script[src*="pagead2.googlesyndication.com"]').count())
+    .toBe(1);
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as ConsentWindow).SprAdConsent?.personalizedAdsAllowed()),
+    )
+    .toBe(false);
+
+  await context.close();
+});
+
+test('standard-region allow turns personalization on and keeps ads loading', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  await context.addInitScript(() =>
+    localStorage.setItem(
+      'ad-consent',
+      JSON.stringify({ v: 1, region: 'standard', personalized: true, measurement: true }),
+    ),
+  );
+  const page = await context.newPage();
+  await page.route('**pagead2.googlesyndication.com**', (route) => route.abort());
+  await page.goto('/');
+
+  await expect
+    .poll(() => page.locator('script[src*="pagead2.googlesyndication.com"]').count())
+    .toBe(1);
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as ConsentWindow).SprAdConsent?.personalizedAdsAllowed()),
+    )
+    .toBe(true);
 
   await context.close();
 });
@@ -118,6 +158,7 @@ test('restricted regions load no ad script even after accepting', async ({ brows
 test('non-European time zone gets the compact notice', async ({ browser }) => {
   const context = await browser.newContext({ timezoneId: 'America/New_York' });
   const page = await context.newPage();
+  await page.route('**pagead2.googlesyndication.com**', (route) => route.abort());
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -126,12 +167,38 @@ test('non-European time zone gets the compact notice', async ({ browser }) => {
   await expect(page.locator('[data-consent-strict]')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Manage choices' })).toHaveCount(0);
 
-  await page.getByRole('button', { name: 'Decline personalized ads' }).click();
+  await page.getByRole('button', { name: 'Turn off personalized ads' }).click();
   await expect
     .poll(() =>
       page.evaluate(() => (window as ConsentWindow).SprAdConsent?.personalizedAdsAllowed()),
     )
     .toBe(false);
+  // Ads still load in standard regions; only personalization is off.
+  await expect
+    .poll(() => page.locator('script[src*="pagead2.googlesyndication.com"]').count())
+    .toBe(1);
+
+  await context.close();
+});
+
+test('standard-region allow button enables personalization', async ({ browser }) => {
+  const context = await browser.newContext({ timezoneId: 'America/New_York' });
+  const page = await context.newPage();
+  await page.route('**pagead2.googlesyndication.com**', (route) => route.abort());
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Allow personalized ads' }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as ConsentWindow).SprAdConsent?.personalizedAdsAllowed()),
+    )
+    .toBe(true);
+  await expect
+    .poll(() => page.locator('script[src*="pagead2.googlesyndication.com"]').count())
+    .toBe(1);
+  await expect(page.locator('[data-consent-banner]')).toBeHidden();
 
   await context.close();
 });

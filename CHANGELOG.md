@@ -16,13 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the frame strip), so it is easy to spot which frame to include or exclude.
   A "Highlight playing frame" toggle in the preview bar (on by default) turns
   it off.
-- Region-aware advertising consent notice: visitors in EEA/UK/Switzerland time
-  zones or locales get a strict consent card (accept, reject, or granular
-  choices), other regions a compact notice. The choice is stored on-device and
-  can be changed anytime via Cookie settings in the footer. Personalized ads
-  stay off in restricted regions until a Google-certified consent platform is
-  integrated. The AdSense auto-ads script now loads only through this gate:
-  visitors who decline load no ad script at all.
+- Region-aware advertising consent notice and AdSense auto-ads loader (publisher
+  `pub-1356152339320097`). In EEA/UK/Switzerland, ad code does not load until a
+  Google-certified consent platform is integrated. Outside those regions, ads
+  load normally and the choice only turns personalized ads on or off (non-personalized
+  ads remain when personalization is off). The choice is stored on-device and can
+  be changed anytime via Cookie settings in the footer.
 
 ### Changed
 

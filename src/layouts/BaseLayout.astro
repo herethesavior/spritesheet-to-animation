@@ -106,12 +106,12 @@ const schema =
         window.SprAdConsent = {
           region,
           choice,
-          // Personalized ads in restricted regions require a Google-certified
-          // CMP (IAB TCF). Until one is integrated, they stay off there even
-          // if the visitor accepted the notice above.
+          // Personalized ads need an explicit allow everywhere; in
+          // restricted regions they also need a Google-certified CMP
+          // (IAB TCF), which is not integrated yet.
           personalizedAdsAllowed() {
             if (region === 'restricted') return false;
-            return !choice || choice.personalized !== false;
+            return choice?.personalized === true;
           },
           save(next) {
             choice = { v: 1, region, ts: new Date().toISOString(), ...next };

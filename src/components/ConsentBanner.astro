@@ -10,22 +10,22 @@
  * Google-certified CMP integrated with IAB TCF. Until one is integrated,
  * `personalizedAdsAllowed()` stays false there no matter what the visitor
  * picks here, and AdLoader (src/components/AdLoader.astro) injects no ad
- * code in those regions. Outside them, ads follow an opt-out model: they
- * load unless the visitor declined. AdLoader checks this gate first.
+ * code in those regions. Outside them, ads always load; this choice only
+ * switches personalization on or off via Consent Mode signals.
  */
 ---
 
 <div class="consent-banner" data-consent-banner hidden>
   <div class="consent-banner__card" role="region" aria-label="Cookie consent">
     <div data-consent-standard hidden>
-      <p class="consent-banner__title" tabindex="-1" data-consent-title>Personalized ads</p>
+      <p class="consent-banner__title" tabindex="-1" data-consent-title>Ads on this site</p>
       <p class="consent-banner__text">
-        Ads may be tailored to you using cookies from this and other sites. If you decline, no
-        ads will load here. The converter works the same either way.
+        We use cookies to show ads that are more relevant to you. If you turn this off, you'll
+        still see ads &mdash; they just won't be based on your activity.
       </p>
       <div class="consent-banner__actions">
         <button type="button" class="consent-btn" data-consent-reject>
-          Decline personalized ads
+          Turn off personalized ads
         </button>
         <button type="button" class="consent-btn consent-btn--primary" data-consent-accept>
           Allow personalized ads
@@ -36,8 +36,8 @@
     <div data-consent-strict hidden>
       <p class="consent-banner__title" tabindex="-1" data-consent-title>Your privacy choices</p>
       <p class="consent-banner__text">
-        Ads on this site use cookies. In your region, personalized ads are not shown yet.
-        Your choice below is saved on this device.
+        We use cookies for ads and to measure how they perform. In the UK, EEA, and Switzerland,
+        personalized ads are off for now. You can save your choice below.
       </p>
       <div class="consent-banner__actions">
         <button type="button" class="consent-btn" data-consent-reject>Reject all</button>
@@ -51,13 +51,13 @@
       <div class="consent-banner__manage" data-consent-manage-panel hidden>
         <div class="toggle consent-banner__toggle">
           <input id="consent-personalized" type="checkbox" checked />
-          <label for="consent-personalized">Personalized advertising</label>
-          <p class="field__hint">Ads tailored to you, based on the sites you visit.</p>
+          <label for="consent-personalized">Personalized ads</label>
+          <p class="field__hint">Ads based on your activity on this and other sites.</p>
         </div>
         <div class="toggle consent-banner__toggle">
           <input id="consent-measurement" type="checkbox" checked />
           <label for="consent-measurement">Ad measurement</label>
-          <p class="field__hint">Helps count how ads are doing.</p>
+          <p class="field__hint">Helps us understand how ads perform.</p>
         </div>
         <div class="consent-banner__actions">
           <button type="button" class="consent-btn consent-btn--primary" data-consent-save>

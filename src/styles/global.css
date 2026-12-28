@@ -961,7 +961,7 @@ button:active {
 
 @media (max-width: 1100px) {
   .showcase-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .showcase-grid__workspace {
@@ -970,18 +970,6 @@ button:active {
 
   .showcase-media {
     min-height: 180px;
-  }
-}
-
-@media (max-width: 1100px) {
-  .showcase-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .showcase-grid__workspace.workspace-shot,
-  .showcase-grid__wide {
-    grid-column: auto;
-    grid-row: auto;
   }
 }
 

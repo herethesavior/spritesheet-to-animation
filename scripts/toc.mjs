@@ -167,38 +167,33 @@ for (const file of files) {
   }
 
   const isToolLayout = !!converter;
+  const isGuidesIndex = file.replace(/\\/g, '/').endsWith('/guides/index.html');
   const layoutClass = isToolLayout
     ? 'container guide-layout guide-layout--tool'
-    : 'container guide-layout';
+    : isGuidesIndex
+      ? 'container guide-layout guide-layout--no-toc'
+      : 'container guide-layout';
 
   const output = isToolLayout
     ? before +
-      '<div class="' +
-      layoutClass +
-      '">' +
+      '<div class="' + layoutClass + '">' +
       (header ? `<div class="guide-layout__header">${header}</div>` : '') +
-      '<div class="guide-layout__converter">' +
-      converter +
-      '</div>' +
-      '<aside class="guide-layout__toc" aria-label="On this page">' +
-      toc +
-      '</aside>' +
-      '<div class="prose guide-layout__content">' +
-      inner +
-      '</div></div>' +
+      '<div class="guide-layout__converter">' + converter + '</div>' +
+      '<aside class="guide-layout__toc" aria-label="On this page">' + toc + '</aside>' +
+      '<div class="prose guide-layout__content">' + inner + '</div></div>' +
       after
-    : before +
-      '<div class="' +
-      layoutClass +
-      '">' +
-      (header ? `<div class="guide-layout__header">${header}</div>` : '') +
-      '<aside class="guide-layout__toc" aria-label="On this page">' +
-      toc +
-      '</aside>' +
-      '<div class="prose guide-layout__content">' +
-      inner +
-      '</div></div>' +
-      after;
+    : isGuidesIndex
+      ? before +
+        '<div class="' + layoutClass + '">' +
+        (header ? `<div class="guide-layout__header">${header}</div>` : '') +
+        '<div class="prose guide-layout__content">' + inner + '</div></div>' +
+        after
+      : before +
+        '<div class="' + layoutClass + '">' +
+        (header ? `<div class="guide-layout__header">${header}</div>` : '') +
+        '<aside class="guide-layout__toc" aria-label="On this page">' + toc + '</aside>' +
+        '<div class="prose guide-layout__content">' + inner + '</div></div>' +
+        after;
 
   writeFileSync(file, output);
   pages++;

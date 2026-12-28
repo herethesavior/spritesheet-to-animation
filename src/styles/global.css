@@ -2337,6 +2337,12 @@ button:active {
     "content toc";
 }
 
+.guide-layout--no-toc {
+  grid-template-areas:
+    "header ."
+    "content content";
+}
+
 .guide-layout__converter {
   grid-area: converter;
   min-width: 0;
@@ -2350,10 +2356,11 @@ button:active {
   min-width: 0;
 }
 
-.guide-layout__header .guide-page__header {
+.guide-layout__header .guide-page__header,
+.guide-layout__header .tool-page__header {
   max-width: none;
   margin-inline: 0;
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 
 .guide-layout__content {
@@ -2395,6 +2402,12 @@ button:active {
       "content";
   }
 
+  .guide-layout--no-toc {
+    grid-template-areas:
+      "header"
+      "content";
+  }
+
   .guide-layout__toc {
     position: static;
     max-height: none;
@@ -2419,7 +2432,7 @@ button:active {
 
 @media (max-width: 1200px) {
   .guide-layout__toc .toc {
-    margin: 0 0 48px;
+    margin: 0 0 32px;
   }
 }
 

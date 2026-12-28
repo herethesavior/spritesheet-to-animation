@@ -15,9 +15,9 @@ async function expectNoViolations(page: Page): Promise<void> {
 
 const pages = [
   '/',
-  '/spritesheet-to-gif/',
-  '/spritesheet-to-aseprite/',
-  '/spritesheet-splitter/',
+  '/formats/spritesheet-to-gif/',
+  '/formats/spritesheet-to-aseprite/',
+  '/formats/spritesheet-splitter/',
   '/formats/',
   '/guides/how-to-split-a-spritesheet/',
   '/guides/spritesheet-frame-size/',

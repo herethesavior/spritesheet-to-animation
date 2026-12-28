@@ -105,7 +105,7 @@ test('skipping empty cells locks the empty cell in the sheet preview', async ({ 
 });
 
 test('tool pages offer a sample output download', async ({ page }) => {
-  await page.goto('/spritesheet-to-qoi/');
+  await page.goto('/formats/spritesheet-to-qoi/');
   await expect(page.getByText('Sample output')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Download sample' })).toHaveAttribute(
     'href',
@@ -298,8 +298,8 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     // Every page type, not just the converter.
     for (const path of [
       '/',
-      '/spritesheet-splitter/',
-      '/spritesheet-to-png/',
+      '/formats/spritesheet-splitter/',
+      '/formats/spritesheet-to-png/',
       '/formats/',
       '/guides/spritesheet-frame-size/',
     ]) {
@@ -320,19 +320,19 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
 }
 
 const formatPages: [string, string][] = [
-  ['/spritesheet-to-gif/', 'gif'],
-  ['/spritesheet-to-aseprite/', 'aseprite'],
-  ['/spritesheet-to-flc/', 'flic'],
-  ['/spritesheet-to-pixly/', 'pixly'],
-  ['/spritesheet-to-png/', 'png-frames'],
-  ['/spritesheet-to-webp/', 'webp-frames'],
-  ['/spritesheet-to-jpeg/', 'jpeg-frames'],
-  ['/spritesheet-to-bmp/', 'bmp-frames'],
-  ['/spritesheet-to-tga/', 'tga-frames'],
-  ['/spritesheet-to-qoi/', 'qoi-frames'],
-  ['/spritesheet-to-pcx/', 'pcx-frames'],
-  ['/spritesheet-to-ico/', 'ico'],
-  ['/spritesheet-splitter/', 'png-frames'],
+  ['/formats/spritesheet-to-gif/', 'gif'],
+  ['/formats/spritesheet-to-aseprite/', 'aseprite'],
+  ['/formats/spritesheet-to-flc/', 'flic'],
+  ['/formats/spritesheet-to-pixly/', 'pixly'],
+  ['/formats/spritesheet-to-png/', 'png-frames'],
+  ['/formats/spritesheet-to-webp/', 'webp-frames'],
+  ['/formats/spritesheet-to-jpeg/', 'jpeg-frames'],
+  ['/formats/spritesheet-to-bmp/', 'bmp-frames'],
+  ['/formats/spritesheet-to-tga/', 'tga-frames'],
+  ['/formats/spritesheet-to-qoi/', 'qoi-frames'],
+  ['/formats/spritesheet-to-pcx/', 'pcx-frames'],
+  ['/formats/spritesheet-to-ico/', 'ico'],
+  ['/formats/spritesheet-splitter/', 'png-frames'],
 ];
 
 for (const [path, format] of formatPages) {
@@ -351,7 +351,7 @@ for (const [path, format] of formatPages) {
 
 test('content pages screenshot', async ({ page }) => {
   const pages: [string, string][] = [
-    ['/spritesheet-to-gif/', 'tool-page'],
+    ['/formats/spritesheet-to-gif/', 'tool-page'],
     ['/guides/how-to-split-a-spritesheet/', 'guide'],
     ['/formats/', 'formats'],
     ['/guides/', 'guides'],

@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-28
+
+### Added
+
+- Playing-frame highlight in the converter: the cell currently shown in the
+  animation preview gets a thick outline on the sheet (and a matching ring in
+  the frame strip), so it is easy to spot which frame to include or exclude.
+  A "Highlight playing frame" toggle in the preview bar (on by default) turns
+  it off.
+
+### Changed
+
+- Website-wide UI polish: the homepage workspace screenshot is now capped and
+  centered instead of stretched to the full column (with a smaller variant for
+  phones), navigation and touch targets are larger, tables on small screens
+  are more compact, small-phone header and 404 layout fixes, and the page
+  width/gutter/reading-column values are now shared design tokens.
+
 ## [0.2.1] - 2026-12-28
 
 ### Added

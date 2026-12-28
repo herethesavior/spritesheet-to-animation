@@ -287,8 +287,9 @@ button:active {
   font-weight: 700;
   letter-spacing: -0.025em;
   font-size: 16px;
-  /* Never wrap the wordmark onto two lines beside the nav (320px phones). */
-  white-space: nowrap;
+  /* Tight leading keeps the two-line wordmark (320px phones, where the full
+     name plus nav exceeds the container) as tall as the theme toggle. */
+  line-height: 1.15;
 }
 
 .brand__mark {

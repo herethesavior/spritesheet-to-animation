@@ -1920,9 +1920,8 @@ button:active {
 
 .site-footer button.site-footer__settings {
   appearance: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
+  display: inline;
+  min-height: 0;
   padding: 0;
   border: 0;
   background: none;

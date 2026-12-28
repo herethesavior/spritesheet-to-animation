@@ -69,31 +69,32 @@ const guides = [
 ---
 <BaseLayout title={title} description={description}>
   <article class="guide-page">
-    <header class="container guide-page__header">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <span>Guides</span>
-      </nav>
-      <h1>Sprite sheet guides</h1>
-      <p class="page-lead">
-        Practical guides for splitting sprite sheets, preparing animation frames, choosing export formats, and working with game development tools.
-      </p>
-    </header>
+    <div class="container prose">
+      <header class="guide-page__header">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Guides</span>
+        </nav>
+        <h1>Sprite sheet guides</h1>
+        <p class="hero__lead">
+          Practical guides for splitting sprite sheets, preparing animation frames, choosing export formats, and working with game development tools.
+        </p>
+      </header>
 
-    <div class="container container--narrow">
       <p class="section__lead">
         Each guide focuses on a specific workflow, with practical examples, technical explanations, and tips for avoiding common problems. Use them alongside the free converter to help you get from a sprite sheet to animation-ready assets.
       </p>
 
+      <h2 class="block-heading">Browse guides</h2>
       <div class="guide-list">
         {
           guides.map((guide) => (
             <article class="guide-card">
               <span class="meta">{guide.tag}</span>
-              <h2>
+              <h3>
                 <a class="guide-card__link" href={guide.href}>{guide.title}</a>
-              </h2>
+              </h3>
               <p>{guide.description}</p>
               <span class="link-button" aria-hidden="true">
                 Read the guide
@@ -106,7 +107,7 @@ const guides = [
       <h2 class="block-heading">Start with the converter</h2>
       <p class="section__lead">
         If you already have a sheet, the <a href="/">spritesheet converter</a> handles GIF,
-        APNG, animated WebP, Aseprite, PNG, WebP, and more formats in one place. The <a href="/formats/">format matrix</a> explains what each output preserves, and the <a href="/spritesheet-splitter/">splitter</a> is the fastest way to just get frames out.
+        APNG, animated WebP, Aseprite, PNG, WebP, and more formats in one place. The <a href="/formats/">format matrix</a> explains what each output preserves, and the <a href="/formats/spritesheet-splitter/">splitter</a> is the fastest way to just get frames out.
       </p>
     </div>
   </article>

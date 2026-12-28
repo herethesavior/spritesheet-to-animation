@@ -31,8 +31,15 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(Astro.url.pathname, site);
 const ogImage = new URL('/og.png', site);
 
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Spritesheet to Animation',
+  url: new URL('/', site).href,
+};
+
 // Every indexable page gets at least a WebPage schema.
-const schema =
+const pageSchema =
   jsonLd ??
   (noindex
     ? null
@@ -43,6 +50,14 @@ const schema =
         description,
         url: canonical.href,
       });
+
+const schema = noindex
+  ? null
+  : pageSchema
+    ? Array.isArray(pageSchema)
+      ? [websiteSchema, ...pageSchema]
+      : [websiteSchema, pageSchema]
+    : websiteSchema;
 ---
 <!doctype html>
 <html lang="en">

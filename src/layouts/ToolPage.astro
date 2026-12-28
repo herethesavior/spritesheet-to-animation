@@ -42,23 +42,23 @@ const jsonLd = [
 ---
 <BaseLayout title={title} description={description} jsonLd={jsonLd}>
   <article class="tool-page">
-    <header class="container tool-page__header">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <a href="/formats/">Formats</a>
-        <span aria-hidden="true">/</span>
-        <span>{heading}</span>
-      </nav>
-      <h1>{heading}</h1>
-      <p class="hero__lead">{intro}</p>
-    </header>
-
-    <div class="container">
-      <Converter client:load initialFormat={format} />
-    </div>
-
     <div class="container prose">
+      <header class="tool-page__header">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/formats/">Formats</a>
+          <span aria-hidden="true">/</span>
+          <span>{heading}</span>
+        </nav>
+        <h1>{heading}</h1>
+        <p class="hero__lead">{intro}</p>
+      </header>
+
+      <div class="tool-page__converter">
+        <Converter client:load initialFormat={format} />
+      </div>
+
       <FormatExamples format={format} />
       <slot />
     </div>

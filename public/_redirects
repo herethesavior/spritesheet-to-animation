@@ -6,3 +6,31 @@
 # The old Aseprite guide was retargeted to avoid overlapping with the
 # /spritesheet-to-aseprite/ converter page.
 /guides/spritesheet-to-aseprite/ /guides/aseprite-animation-tags/ 301
+
+# Format pages moved under /formats/.
+/spritesheet-to-gif/ /formats/spritesheet-to-gif/ 301
+/spritesheet-to-gif /formats/spritesheet-to-gif/ 301
+/spritesheet-to-aseprite/ /formats/spritesheet-to-aseprite/ 301
+/spritesheet-to-aseprite /formats/spritesheet-to-aseprite/ 301
+/spritesheet-to-png/ /formats/spritesheet-to-png/ 301
+/spritesheet-to-png /formats/spritesheet-to-png/ 301
+/spritesheet-to-webp/ /formats/spritesheet-to-webp/ 301
+/spritesheet-to-webp /formats/spritesheet-to-webp/ 301
+/spritesheet-to-jpeg/ /formats/spritesheet-to-jpeg/ 301
+/spritesheet-to-jpeg /formats/spritesheet-to-jpeg/ 301
+/spritesheet-to-bmp/ /formats/spritesheet-to-bmp/ 301
+/spritesheet-to-bmp /formats/spritesheet-to-bmp/ 301
+/spritesheet-to-tga/ /formats/spritesheet-to-tga/ 301
+/spritesheet-to-tga /formats/spritesheet-to-tga/ 301
+/spritesheet-to-qoi/ /formats/spritesheet-to-qoi/ 301
+/spritesheet-to-qoi /formats/spritesheet-to-qoi/ 301
+/spritesheet-to-pcx/ /formats/spritesheet-to-pcx/ 301
+/spritesheet-to-pcx /formats/spritesheet-to-pcx/ 301
+/spritesheet-to-ico/ /formats/spritesheet-to-ico/ 301
+/spritesheet-to-ico /formats/spritesheet-to-ico/ 301
+/spritesheet-to-flc/ /formats/spritesheet-to-flc/ 301
+/spritesheet-to-flc /formats/spritesheet-to-flc/ 301
+/spritesheet-to-pixly/ /formats/spritesheet-to-pixly/ 301
+/spritesheet-to-pixly /formats/spritesheet-to-pixly/ 301
+/spritesheet-splitter/ /formats/spritesheet-splitter/ 301
+/spritesheet-splitter /formats/spritesheet-splitter/ 301

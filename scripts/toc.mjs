@@ -1,5 +1,5 @@
-// Adds a server-rendered, collapsible table of contents to every guide page.
-// Runs after `astro build` (the guides' H2s already carry ids in the source):
+// Adds a server-rendered table of contents to content pages.
+// Runs after `astro build` (page H2s already carry ids in source):
 //   node scripts/toc.mjs
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

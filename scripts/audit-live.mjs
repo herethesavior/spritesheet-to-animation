@@ -32,7 +32,7 @@ try {
   if (notFound?.status() !== 404) problems.push(`404 route: HTTP ${notFound?.status()}`);
 
   // The retargeted Aseprite guide keeps its old URL working.
-  const redirect = await fetch(new URL('/guides/spritesheet-to-aseprite/', base), {
+  const redirect = await fetch(new URL('/guides/formats/spritesheet-to-aseprite/', base), {
     redirect: 'manual',
   });
   if (redirect.status !== 301) problems.push(`old Aseprite guide: HTTP ${redirect.status}`);
@@ -94,8 +94,8 @@ try {
     await page.setViewportSize({ width, height: 844 });
     for (const path of [
       '/',
-      '/spritesheet-to-gif/',
-      '/spritesheet-splitter/',
+      '/formats/spritesheet-to-gif/',
+      '/formats/spritesheet-splitter/',
       '/formats/',
       '/guides/spritesheet-frame-size/',
     ]) {

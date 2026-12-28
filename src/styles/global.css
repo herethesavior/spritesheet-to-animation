@@ -874,29 +874,108 @@ button:active {
   color: var(--ink);
 }
 
-/* Two genuine examples: side by side on laptops and up, stacked on phones. */
-.example-pair {
+/* How-it-works showcase: workspace + sample conversions in one grid. */
+.showcase-grid {
   display: grid;
-  gap: 18px 28px;
-  margin: 22px 0 26px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px 24px;
+  align-items: stretch;
+  margin-top: 28px;
 }
 
-/* The pair owns the outer spacing; each figure sits flush in its column. */
-.example-pair .example {
+.showcase-item {
   margin: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Two short examples on the left balance the tall Mira example on the right. */
-.example-pair__column {
-  display: grid;
-  gap: 18px;
-  align-content: start;
+.showcase-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface);
 }
 
-@media (min-width: 900px) {
-  .example-pair {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
+.showcase-item figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.showcase-grid__workspace {
+  grid-row: span 2;
+}
+
+.showcase-grid__workspace .workspace-shot__frame {
+  padding: 0;
+  min-height: 0;
+  display: block;
+  flex: 1;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 0;
+}
+
+.showcase-grid__workspace figcaption {
+  max-width: none;
+  margin: 10px 0 0;
+  text-align: left;
+}
+
+.showcase-grid .example__sheet {
+  width: min(320px, 100%);
+}
+
+.showcase-grid .example__gif {
+  width: 128px;
+  height: 128px;
+}
+
+.showcase-grid .example__crop {
+  max-width: min(100%, 512px);
+  flex: 1 1 300px;
+}
+
+.showcase-grid .example__sheet--soldier {
+  width: 100%;
+  max-width: none;
+}
+
+.showcase-grid .example__gif--soldier {
+  width: 128px;
+  height: 128px;
+}
+
+@media (max-width: 1100px) {
+  .showcase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .showcase-grid__workspace {
+    grid-row: auto;
+  }
+
+  .showcase-media {
+    min-height: 180px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .showcase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .showcase-grid__workspace.workspace-shot,
+  .showcase-grid__wide {
+    grid-column: auto;
+    grid-row: auto;
   }
 }
 
@@ -2126,7 +2205,7 @@ button:active {
 .prose > details,
 .prose > .note,
 .prose > blockquote {
-  max-width: 80ch;
+  max-width: 68ch;
 }
 
 /* A "see more" line after a section's main content. */
@@ -2174,9 +2253,9 @@ button:active {
 
 :where(.prose) p,
 :where(.prose) li {
-  max-width: 80ch;
+  max-width: 68ch;
   color: var(--prose-ink);
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
 .prose a {
@@ -2349,6 +2428,9 @@ button:active {
 }
 .guide-layout__converter .tool-page__converter {
   margin-bottom: 32px;
+}
+.guide-layout__converter .converter {
+  margin-top: 0;
 }
 
 .guide-layout__header {

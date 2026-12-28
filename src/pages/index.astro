@@ -113,126 +113,97 @@ const jsonLd = {
           <p>Pick an animation, a project file, or a frame sequence. The download starts immediately.</p>
         </div>
       </div>
-      <figure class="workspace-shot">
-        <div class="workspace-shot__frame">
-          <div class="workspace-shot__stack">
-            <img
-              class="workspace-shot__img workspace-shot__img--light"
-              src="/samples/converter-workspace.jpg"
-              srcset="/samples/converter-workspace-640.jpg 640w, /samples/converter-workspace.jpg 1121w"
-              sizes="(max-width: 960px) calc(100vw - 64px), 884px"
-              alt="The converter workspace with Mira's 5 by 5 walk sheet loaded: numbered grid overlay on the sheet, grid and export controls, animation preview, and frame strip"
-              width="1121"
-              height="1090"
-              loading="lazy"
-              decoding="async"
-            />
-            <img
-              class="workspace-shot__img workspace-shot__img--dark"
-              src="/samples/converter-workspace-dark.jpg"
-              srcset="/samples/converter-workspace-dark-640.jpg 640w, /samples/converter-workspace-dark.jpg 1121w"
-              sizes="(max-width: 960px) calc(100vw - 64px), 884px"
-              alt=""
-              aria-hidden="true"
-              width="1121"
-              height="1090"
-              loading="lazy"
-              decoding="async"
-            />
+      <div class="showcase-grid">
+        <figure class="showcase-item showcase-grid__workspace">
+          <div class="showcase-media workspace-shot__frame">
+            <div class="workspace-shot__stack">
+              <img
+                class="workspace-shot__img workspace-shot__img--light"
+                src="/samples/converter-workspace.jpg"
+                srcset="/samples/converter-workspace-640.jpg 640w, /samples/converter-workspace.jpg 1121w"
+                sizes="(max-width: 1100px) calc(100vw - 64px), 760px"
+                alt="The converter workspace with Mira's 5 by 5 walk sheet loaded: numbered grid overlay on the sheet, grid and export controls, animation preview, and frame strip"
+                width="1121"
+                height="1090"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                class="workspace-shot__img workspace-shot__img--dark"
+                src="/samples/converter-workspace-dark.jpg"
+                srcset="/samples/converter-workspace-dark-640.jpg 640w, /samples/converter-workspace-dark.jpg 1121w"
+                sizes="(max-width: 1100px) calc(100vw - 64px), 760px"
+                alt=""
+                aria-hidden="true"
+                width="1121"
+                height="1090"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
           </div>
-        </div>
-        <figcaption>
-          The workspace as it looks with a sheet loaded — numbered grid overlay, live frame-size
-          readout, animation preview, and export controls. This is Mira's sheet (5×5, 256×256
-          frames) from the sample buttons above.
-        </figcaption>
-      </figure>
-      <div class="example-pair">
-        <div class="example-pair__column">
-          <figure class="example">
-            <div class="example__media">
-              <img
-                class="example__sheet"
-                src="/samples/slime.png"
-                alt="Sample sprite sheet: eight 32 by 32 slime frames in a 4 by 2 grid"
-                width="128"
-                height="64"
-                loading="lazy"
-                decoding="async"
-              />
-              <span class="example__arrow" aria-hidden="true">→</span>
-              <img
-                class="example__gif"
-                src="/samples/slime.gif"
-                alt="The sample sheet exported as a looping animated GIF of a bouncing slime"
-                width="32"
-                height="32"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <figcaption>
-              A real 128×64 sheet (eight 32×32 frames) and the GIF this converter exports from
-              it.
-            </figcaption>
-          </figure>
-          <figure class="example">
-            <div class="example__media">
-              <span class="example__crop">
-                <img
-                  class="example__sheet example__sheet--soldier"
-                  src="/samples/soldier-idle.png"
-                  alt="Soldier idle sprite sheet: four drawn frames of a breathing idle in a single row"
-                  width="480"
-                  height="96"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="example__arrow" aria-hidden="true">→</span>
-              <img
-                class="example__gif example__gif--soldier"
-                src="/samples/soldier-idle.gif"
-                alt="The soldier idle exported as a looping animated GIF of four frames"
-                width="96"
-                height="96"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <figcaption>
-              A 480×96 sheet (five 96×96 frames, one empty) - the GIF plays the four drawn
-              frames.
-            </figcaption>
-          </figure>
-        </div>
-        <figure class="example">
-          <div class="example__media">
+          <figcaption>
+            The workspace as it looks with a sheet loaded - numbered grid overlay, live frame-size
+            readout, animation preview, and export controls. This is Mira's sheet (5x5, 256x256
+            frames) from the sample buttons above.
+          </figcaption>
+        </figure>
+
+        <figure class="showcase-item example">
+          <div class="showcase-media">
             <img
               class="example__sheet"
-              src="/samples/mira-walk-640.png"
-              srcset="/samples/mira-walk-320.png 320w, /samples/mira-walk-640.png 640w"
-              sizes="256px"
-              alt="Mira's 5 by 5 walk-cycle sprite sheet, 25 frames of 256 by 256 pixels"
-              width="640"
-              height="640"
+              src="/samples/slime.png"
+              alt="Sample sprite sheet: eight 32 by 32 slime frames in a 4 by 2 grid"
+              width="128"
+              height="64"
               loading="lazy"
               decoding="async"
             />
             <span class="example__arrow" aria-hidden="true">→</span>
             <img
               class="example__gif"
-              src="/samples/mira-walk.webp"
-              alt="Mira's walk cycle playing as a looping animated WebP"
-              width="128"
-              height="128"
+              src="/samples/slime.gif"
+              alt="The sample sheet exported as a looping animated GIF of a bouncing slime"
+              width="32"
+              height="32"
               loading="lazy"
               decoding="async"
             />
           </div>
           <figcaption>
-            Mira's sheet is a 5×5 grid - 25 frames of 256×256 - exported here as an animated
-            WebP. The slime is a 4×2 grid of 32×32 frames. Same tool, very different sheets.
+            A real 128x64 sheet (eight 32x32 frames) of a bouncing slime, exported here as a
+            looping GIF.
+          </figcaption>
+        </figure>
+
+        <figure class="showcase-item example">
+          <div class="showcase-media">
+            <span class="example__crop">
+              <img
+                class="example__sheet example__sheet--soldier"
+                src="/samples/soldier-idle.png"
+                alt="Soldier idle sprite sheet: four drawn frames of a breathing idle in a single row"
+                width="480"
+                height="96"
+                loading="lazy"
+                decoding="async"
+              />
+            </span>
+            <span class="example__arrow" aria-hidden="true">→</span>
+            <img
+              class="example__gif example__gif--soldier"
+              src="/samples/soldier-idle.gif"
+              alt="The soldier idle exported as a looping animated GIF of four frames"
+              width="96"
+              height="96"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption>
+            A 480x96 sheet (five 96x96 frames, one empty) showing a simple idle breathing cycle.
+            The GIF plays the four drawn frames.
           </figcaption>
         </figure>
       </div>

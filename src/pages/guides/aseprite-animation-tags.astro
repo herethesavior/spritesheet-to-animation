@@ -8,18 +8,18 @@ import GuidePage from '../../layouts/GuidePage.astro';
   intro="Tags turn a timeline into named animations. Here is how to create them, loop them, and carry them out of Aseprite as JSON."
   path="/guides/aseprite-animation-tags/"
   published="2026-12-19"
-  updated="2026-12-19"
+  updated="2026-12-28"
 >
   <h2 id="what-a-tag-is">What a tag is</h2>
   <p>
-    A tag is a named range of frames in an Aseprite timeline. Frames 0-3 might be <code>idle</code>, frames 4-9 <code>walk</code>. A tag also stores a loop direction and an
-    optional repeat count. Tags are what make a single file hold several animations.
+    A tag is a named range of frames in an Aseprite timeline. Frames 1-4 might be <code>idle</code>, frames 5-10 <code>walk</code>. A tag also stores a loop direction and an
+    optional repeat count (0 loops indefinitely in Aseprite's own preview). Tags are what make a single file hold several animations.
   </p>
 
   <h2 id="create-a-tag">Create a tag</h2>
   <ol>
     <li>Select a range of frames in the timeline.</li>
-    <li>Right-click the selection and choose <em>New Tag</em>, or use the tag button in the timeline toolbar.</li>
+    <li>Right-click the selection and choose <em>New Tag</em>, use <em>Frame &gt; Tags &gt; New Tag</em>, or use the tag button in the timeline toolbar.</li>
     <li>Give it a name and press Enter.</li>
     <li>Double-click the tag to rename it, change its frame range, or set its loop direction.</li>
   </ol>
@@ -69,7 +69,7 @@ import GuidePage from '../../layouts/GuidePage.astro';
   <p>In Aseprite, <em>File &gt; Export Sprite Sheet</em> with the JSON data option writes:</p>
   <ul>
     <li><code>frames</code> - each frame's rectangle, duration, and trim data</li>
-    <li><code>meta.frameTags</code> - each tag's name, from, to, and direction</li>
+    <li><code>meta.frameTags</code> - each tag's name, from, to, direction, and repeat</li>
   </ul>
   <p>
     That JSON plus the sheet is what most engines want. Exporting only the PNG loses the tags.

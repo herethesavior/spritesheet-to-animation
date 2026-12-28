@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-28
+
+### Changed
+
+- UI/UX polish pass for desktop readability and layout balance: widened the
+  shared page container on large screens, gave informational pages (guides,
+  formats, about, contact, privacy, terms, changelog, tool pages) a wider
+  layout while keeping long-form text at a comfortable reading measure, and
+  refined typography/spacing (headings, body/leads, navigation, footer, cards,
+  and section rhythm) for a more consistent, professional feel.
+- Improved responsive spacing and small-screen readability for the same shared
+  layout/components without changing converter behavior or page content.
+
 ## [0.2.2] - 2026-12-28
 
 ### Added

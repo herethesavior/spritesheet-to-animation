@@ -899,6 +899,7 @@ button:active {
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--surface);
+  flex-wrap: wrap;
 }
 
 .showcase-item figcaption {
@@ -930,27 +931,30 @@ button:active {
 }
 
 .showcase-grid .example__sheet {
-  width: min(320px, 100%);
+  width: min(240px, 100%);
 }
 
 .showcase-grid .example__gif {
-  width: 128px;
-  height: 128px;
+  width: 112px;
+  height: 112px;
 }
 
 .showcase-grid .example__crop {
-  max-width: min(100%, 512px);
-  flex: 1 1 300px;
+  --soldier-h: clamp(72px, 20vw, 128px);
+  width: min(calc(var(--soldier-h) * 4), 100%);
+  height: var(--soldier-h);
+  flex: 0 1 auto;
 }
 
 .showcase-grid .example__sheet--soldier {
-  width: 100%;
+  width: 125%;
   max-width: none;
+  height: 100%;
 }
 
 .showcase-grid .example__gif--soldier {
-  width: 128px;
-  height: 128px;
+  width: clamp(80px, 10vw, 128px);
+  height: clamp(80px, 10vw, 128px);
 }
 
 @media (max-width: 1100px) {

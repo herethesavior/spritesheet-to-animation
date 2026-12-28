@@ -74,9 +74,14 @@
 
 <script is:inline>
   (() => {
+    const ADS_BANNER_ENABLED = false; // Temporary: re-enable after AdSense approval.
     const consent = window['SprAdConsent'];
     const banner = document.querySelector('[data-consent-banner]');
     if (!consent || !banner) return;
+    if (!ADS_BANNER_ENABLED) {
+      banner.hidden = true;
+      return;
+    }
 
     const strict = banner.querySelector('[data-consent-strict]');
     const standard = banner.querySelector('[data-consent-standard]');

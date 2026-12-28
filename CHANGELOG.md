@@ -23,7 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Moved format converter pages under `/formats/<name>/` (with redirects from
   previous root URLs) and updated internal links/tests to match.
 - Reworked the homepage “How it works” showcase into a compact image-focused grid
-  (workspace plus sample conversions) with clearer spacing and responsive behavior.
+  (workspace plus sample conversions) with clearer spacing and responsive behavior,
+  and sized the soldier sample sheet to match the exported animation preview.
 - Improved responsive spacing and small-screen readability for the same shared
   layout/components without changing converter behavior.
 

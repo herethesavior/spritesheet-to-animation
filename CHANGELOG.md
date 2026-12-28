@@ -21,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   choices), other regions a compact notice. The choice is stored on-device and
   can be changed anytime via Cookie settings in the footer. Personalized ads
   stay off in restricted regions until a Google-certified consent platform is
-  integrated.
+  integrated. The AdSense auto-ads script now loads only through this gate:
+  visitors who decline load no ad script at all.
 
 ### Changed
 

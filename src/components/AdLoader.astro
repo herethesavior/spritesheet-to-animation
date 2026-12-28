@@ -1,0 +1,53 @@
+---
+/*
+ * Google AdSense auto-ads loader, gated by advertising consent.
+ *
+ * Publisher ID matches the live ads.txt seller line. The script is only
+ * injected after the consent gate (see ConsentBanner / SprAdConsent) says
+ * advertising may load for this visitor:
+ * - Restricted regions (EEA/UK/Switzerland): never while
+ *   EEA_CERTIFIED_CMP_READY is false. Personalized ads there require a
+ *   Google-certified CMP (e.g. the European regulations message enabled in
+ *   the AdSense console under Privacy & messaging). Flip the flag to true
+ *   only after that message is enabled and tested — then the script loads
+ *   there only for visitors who accepted personalized ads.
+ * - Standard regions: loads unless the visitor declined; declining takes
+ *   effect from the next page load (an already-loaded script cannot be
+ *   unloaded), which is the opt-out model those regions use.
+ */
+---
+
+<script is:inline>
+  (() => {
+    const CLIENT_ID = 'ca-pub-1356152339320097';
+    const EEA_CERTIFIED_CMP_READY = false;
+    let injected = false;
+    const mayLoad = () => {
+      const consent = window['SprAdConsent'];
+      if (!consent) return false;
+      if (consent.region === 'restricted') {
+        return EEA_CERTIFIED_CMP_READY && consent.choice?.personalized === true;
+      }
+      return consent.personalizedAdsAllowed();
+    };
+    const inject = () => {
+      if (injected || !mayLoad()) return;
+      injected = true;
+      const script = document.createElement('script');
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CLIENT_ID}`;
+      document.head.appendChild(script);
+    };
+    const schedule = () => {
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(inject, { timeout: 2500 });
+      } else {
+        window.setTimeout(inject, 0);
+      }
+    };
+    window.addEventListener('ad-consent-changed', schedule);
+    if (document.readyState === 'complete') schedule();
+    else window.addEventListener('load', schedule);
+  })();
+</script>

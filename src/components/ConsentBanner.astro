@@ -9,24 +9,29 @@
  * Important: personalized ads in restricted regions require a
  * Google-certified CMP integrated with IAB TCF. Until one is integrated,
  * `personalizedAdsAllowed()` stays false there no matter what the visitor
- * picks here, and no ad code may load in those regions. Outside them, ads
- * follow an opt-out model: they may load unless the visitor declined.
- * Any future ad loader must check SprAdConsent before loading anything.
+ * picks here, and AdLoader (src/components/AdLoader.astro) injects no ad
+ * code in those regions. Outside them, ads follow an opt-out model: they
+ * load unless the visitor declined. AdLoader checks this gate first.
  */
 ---
 
 <div class="consent-banner" data-consent-banner hidden>
   <div class="consent-banner__card" role="region" aria-label="Cookie consent">
     <div data-consent-standard hidden>
-      <p class="consent-banner__title" tabindex="-1" data-consent-title>Advertising cookies</p>
+      <p class="consent-banner__title" tabindex="-1" data-consent-title>
+        Personalized advertising
+      </p>
       <p class="consent-banner__text">
-        Outside Europe, we and our partners may use cookies to serve advertising. Decline
-        anytime — it never affects the converter.
+        Outside Europe, personalized ads may use cookies based on your visits to this and other
+        sites. Declining stops the ad script from loading on this device. It never affects the
+        converter.
       </p>
       <div class="consent-banner__actions">
-        <button type="button" class="consent-btn" data-consent-reject>Decline ads</button>
+        <button type="button" class="consent-btn" data-consent-reject>
+          Decline personalized ads
+        </button>
         <button type="button" class="consent-btn consent-btn--primary" data-consent-accept>
-          Accept
+          Accept personalized ads
         </button>
       </div>
     </div>

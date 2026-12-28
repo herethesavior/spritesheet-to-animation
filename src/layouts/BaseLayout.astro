@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AdLoader from '../components/AdLoader.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -167,6 +168,7 @@ const schema =
         <script type="application/ld+json" set:html={JSON.stringify(schema)} />
       )
     }
+    <AdLoader />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

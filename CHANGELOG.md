@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the frame strip), so it is easy to spot which frame to include or exclude.
   A "Highlight playing frame" toggle in the preview bar (on by default) turns
   it off.
+- Region-aware advertising consent notice: visitors in EEA/UK/Switzerland time
+  zones or locales get a strict consent card (accept, reject, or granular
+  choices), other regions a compact notice. The choice is stored on-device and
+  can be changed anytime via Cookie settings in the footer. Personalized ads
+  stay off in restricted regions until a Google-certified consent platform is
+  integrated.
 
 ### Changed
 
@@ -31,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reduce the palette to 256 colors), linked JPEG/WebP/ICO mentions in guides
   contextually, and clarified the advertising-consent wording in the privacy
   page.
+- Corrected the Aseprite tags guide to 1-based frame numbering as shown in
+  Aseprite's timeline.
 
 ## [0.2.1] - 2026-12-28
 

@@ -23,13 +23,20 @@ const slugify = (text) =>
     .trim()
     .replace(/\s+/g, '-') || 'section';
 
-let pages = 0;
-
+const files = [];
 for (const entry of readdirSync(guidesDir)) {
   const directory = join(guidesDir, entry);
   const file = join(directory, 'index.html');
-  if (!statSync(directory).isDirectory() || !existsSync(file)) continue;
+  if (entry !== 'index' && statSync(directory).isDirectory() && existsSync(file)) files.push(file);
+}
+for (const name of ['formats', 'about', 'changelog', 'contact', 'privacy', 'terms']) {
+  const file = join('dist', name, 'index.html');
+  if (existsSync(file)) files.push(file);
+}
 
+let pages = 0;
+
+for (const file of files) {
   const html = readFileSync(file, 'utf8');
   if (html.includes('class="toc"')) continue; // already enhanced
 
@@ -95,21 +102,39 @@ for (const entry of readdirSync(guidesDir)) {
 
   // Wrap content + a sticky TOC aside (desktop) in a two-column layout.
   // Keep DOM order as header, toc, content for a natural mobile stack.
-  const inner = restored.slice(position + marker.length, closeDiv);
-  const headerMatch = inner.match(/^<header class="guide-page__header">[\s\S]*?<\/header>/);
-  const header = headerMatch ? headerMatch[0] : '';
-  const body = headerMatch ? inner.slice(headerMatch[0].length) : inner;
+  let inner = restored.slice(position + marker.length, closeDiv);
+  let header = '';
+  let before = restored.slice(0, position);
+  let after = restored.slice(closeDiv + '</div>'.length);
+
+  const innerHeaderMatch = inner.match(/^<header class="guide-page__header">[\s\S]*?<\/header>/);
+  if (innerHeaderMatch) {
+    header = innerHeaderMatch[0];
+    inner = inner.slice(innerHeaderMatch[0].length);
+  } else {
+    const outerHeaderMatch = before.match(
+      /<header class="container guide-page__header">[\s\S]*?<\/header>\s*$/,
+    );
+    if (outerHeaderMatch) {
+      header = outerHeaderMatch[0].replace(
+        'class="container guide-page__header"',
+        'class="guide-page__header"',
+      );
+      before = before.slice(0, outerHeaderMatch.index);
+    }
+  }
+
   const output =
-    restored.slice(0, position) +
+    before +
     '<div class="container guide-layout">' +
     (header ? `<div class="guide-layout__header">${header}</div>` : '') +
     '<aside class="guide-layout__toc" aria-label="On this page">' +
     toc +
     '</aside>' +
     '<div class="prose guide-layout__content">' +
-    body +
+    inner +
     '</div></div>' +
-    restored.slice(closeDiv + '</div>'.length);
+    after;
   writeFileSync(file, output);
   pages++;
 }

@@ -7,18 +7,18 @@ const description =
   'Convert a sprite sheet to GIF, Aseprite, WebP, FLIC, PNG, BMP, TGA, QOI, PCX, JPEG, ICO, or Pixly - free, fast, and without uploading your art.';
 
 const formats = [
-  { ext: '.gif', name: 'Animated GIF', note: 'One looping file', href: '/spritesheet-to-gif/' },
-  { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers', href: '/spritesheet-to-aseprite/' },
-  { ext: '.flc', name: 'FLIC', note: 'Retro animation', href: '/spritesheet-to-flc/' },
-  { ext: '.anim', name: 'Pixly', note: 'Android project', href: '/spritesheet-to-pixly/' },
-  { ext: '.png', name: 'PNG frames', note: 'Frames or APNG', href: '/spritesheet-to-png/' },
-  { ext: '.webp', name: 'WebP', note: 'Frames or animated', href: '/spritesheet-to-webp/' },
-  { ext: '.jpg', name: 'JPEG', note: 'Small still frames', href: '/spritesheet-to-jpeg/' },
-  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap', href: '/spritesheet-to-bmp/' },
-  { ext: '.tga', name: 'TGA', note: 'Game pipelines', href: '/spritesheet-to-tga/' },
-  { ext: '.qoi', name: 'QOI', note: 'Fast lossless', href: '/spritesheet-to-qoi/' },
-  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic', href: '/spritesheet-to-pcx/' },
-  { ext: '.ico', name: 'ICO', note: 'Multi-size icon', href: '/spritesheet-to-ico/' },
+  { ext: '.gif', name: 'Animated GIF', note: 'One looping file', href: '/formats/spritesheet-to-gif/' },
+  { ext: '.ase', name: 'Aseprite', note: 'Frames, tags, layers', href: '/formats/spritesheet-to-aseprite/' },
+  { ext: '.flc', name: 'FLIC', note: 'Retro animation', href: '/formats/spritesheet-to-flc/' },
+  { ext: '.anim', name: 'Pixly', note: 'Android project', href: '/formats/spritesheet-to-pixly/' },
+  { ext: '.png', name: 'PNG frames', note: 'Frames or APNG', href: '/formats/spritesheet-to-png/' },
+  { ext: '.webp', name: 'WebP', note: 'Frames or animated', href: '/formats/spritesheet-to-webp/' },
+  { ext: '.jpg', name: 'JPEG', note: 'Small still frames', href: '/formats/spritesheet-to-jpeg/' },
+  { ext: '.bmp', name: 'BMP', note: 'Legacy bitmap', href: '/formats/spritesheet-to-bmp/' },
+  { ext: '.tga', name: 'TGA', note: 'Game pipelines', href: '/formats/spritesheet-to-tga/' },
+  { ext: '.qoi', name: 'QOI', note: 'Fast lossless', href: '/formats/spritesheet-to-qoi/' },
+  { ext: '.pcx', name: 'PCX', note: 'DOS-era classic', href: '/formats/spritesheet-to-pcx/' },
+  { ext: '.ico', name: 'ICO', note: 'Multi-size icon', href: '/formats/spritesheet-to-ico/' },
 ];
 
 const site = Astro.site ?? new URL(Astro.url.origin);

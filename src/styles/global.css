@@ -2204,10 +2204,7 @@ button:active {
 }
 
 .prose table {
-  display: block;
   width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
   margin: 18px 0 24px;
   border-top: var(--hairline);
   border-collapse: collapse;
@@ -2317,14 +2314,18 @@ button:active {
   padding: 0 40px 16px 2px;
 }
 
+.tool-page__converter {
+  margin-bottom: 32px;
+}
+
 /* Guide layout: header/content + sticky table of contents (desktop). */
 .guide-layout {
   display: grid;
-  grid-template-columns: minmax(0, 51rem) minmax(280px, 320px);
+  grid-template-columns: minmax(0, 50rem) minmax(260px, 20rem);
   grid-template-areas:
     "header toc"
     "content toc";
-  gap: 0 32px;
+  gap: 0 40px;
   align-items: start;
   justify-content: center;
 }
@@ -2378,7 +2379,7 @@ button:active {
   }
 
   .guide-layout__toc .toc {
-    margin: 0 0 34px;
+    margin: 0 0 40px;
   }
 }
 
@@ -2850,6 +2851,9 @@ button:active {
      tighter cells, and headers that may wrap onto two lines. The widest
      tables (the formats matrix) still scroll inside their own box. */
   .prose table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
     font-size: 12.5px;
   }
 

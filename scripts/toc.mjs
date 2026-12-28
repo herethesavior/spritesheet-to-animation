@@ -24,14 +24,24 @@ const slugify = (text) =>
     .replace(/\s+/g, '-') || 'section';
 
 const files = [];
+const guidesIndex = join(guidesDir, 'index.html');
+if (existsSync(guidesIndex)) files.push(guidesIndex);
 for (const entry of readdirSync(guidesDir)) {
   const directory = join(guidesDir, entry);
   const file = join(directory, 'index.html');
-  if (entry !== 'index' && statSync(directory).isDirectory() && existsSync(file)) files.push(file);
+  if (statSync(directory).isDirectory() && existsSync(file)) files.push(file);
 }
 for (const name of ['formats', 'about', 'changelog', 'contact', 'privacy', 'terms']) {
   const file = join('dist', name, 'index.html');
   if (existsSync(file)) files.push(file);
+}
+const formatDir = join('dist', 'formats');
+if (existsSync(formatDir)) {
+  for (const entry of readdirSync(formatDir)) {
+    if (entry === 'index' || entry === 'index.html') continue;
+    const file = join(formatDir, entry, 'index.html');
+    if (existsSync(file)) files.push(file);
+  }
 }
 
 let pages = 0;
@@ -71,7 +81,7 @@ for (const file of files) {
     return match;
   });
 
-  if (entries.length < 4) continue;
+  if (entries.length < 1) continue;
 
   const toc = [
     '<nav class="toc" aria-label="Table of contents"><details open><summary>On this page</summary><ol>',
@@ -92,7 +102,7 @@ for (const file of files) {
     continue;
   }
 
-  const articleEnd = restored.indexOf('</article>', position);
+  const articleEnd = restored.indexOf('</article></main>', position);
   const closeDiv = restored.lastIndexOf('</div>', articleEnd);
   if (articleEnd === -1 || closeDiv === -1 || closeDiv < position) {
     console.error(`toc: prose container end not found in ${file}`);
@@ -100,25 +110,23 @@ for (const file of files) {
     continue;
   }
 
-  // Wrap content + a sticky TOC aside (desktop) in a two-column layout.
-  // Keep DOM order as header, toc, content for a natural mobile stack.
   let inner = restored.slice(position + marker.length, closeDiv);
-  let header = '';
   let before = restored.slice(0, position);
   let after = restored.slice(closeDiv + '</div>'.length);
 
-  const innerHeaderMatch = inner.match(/^<header class="guide-page__header">[\s\S]*?<\/header>/);
+  // Guide/content pages: header + sticky TOC aside on desktop, natural stack on mobile.
+  // Tool/format pages: keep header+converter above; same content+TOC layout for prose.
+  let header = '';
+  const innerHeaderMatch = inner.match(/^<header class="(?:guide-page__header|tool-page__header)">[\s\S]*?<\/header>/);
   if (innerHeaderMatch) {
     header = innerHeaderMatch[0];
     inner = inner.slice(innerHeaderMatch[0].length);
   } else {
-    const outerHeaderMatch = before.match(
-      /<header class="container guide-page__header">[\s\S]*?<\/header>\s*$/,
-    );
+    const outerHeaderMatch = before.match(/<header class="container (?:guide-page__header|tool-page__header)">[\s\S]*?<\/header>\s*$/);
     if (outerHeaderMatch) {
       header = outerHeaderMatch[0].replace(
-        'class="container guide-page__header"',
-        'class="guide-page__header"',
+        /class="container ((?:guide-page__header|tool-page__header))"/,
+        'class="$1"',
       );
       before = before.slice(0, outerHeaderMatch.index);
     }
@@ -135,8 +143,9 @@ for (const file of files) {
     inner +
     '</div></div>' +
     after;
+
   writeFileSync(file, output);
   pages++;
 }
 
-console.log(`toc: added a table of contents to ${pages} guide pages`);
+console.log(`toc: added a table of contents to ${pages} pages`);

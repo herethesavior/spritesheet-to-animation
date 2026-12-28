@@ -1,5 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const title = 'Supported Formats - GIF, Aseprite, WebP, FLIC, PNG & More';
 const description =
@@ -44,6 +44,23 @@ const jsonLd = [
     </header>
 
     <div class="container prose">
+  <h2>Convert to each format</h2>
+      <ul class="related">
+        <li><a href="/formats/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+        <li><a href="/formats/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
+        <li><a href="/formats/spritesheet-to-flc/">Spritesheet to FLIC</a></li>
+        <li><a href="/formats/spritesheet-to-pixly/">Spritesheet to Pixly</a></li>
+        <li><a href="/formats/spritesheet-to-png/">Spritesheet to PNG</a></li>
+        <li><a href="/formats/spritesheet-to-webp/">Spritesheet to WebP</a></li>
+        <li><a href="/formats/spritesheet-to-jpeg/">Spritesheet to JPEG</a></li>
+        <li><a href="/formats/spritesheet-to-bmp/">Spritesheet to BMP</a></li>
+        <li><a href="/formats/spritesheet-to-tga/">Spritesheet to TGA</a></li>
+        <li><a href="/formats/spritesheet-to-qoi/">Spritesheet to QOI</a></li>
+        <li><a href="/formats/spritesheet-to-pcx/">Spritesheet to PCX</a></li>
+        <li><a href="/formats/spritesheet-to-ico/">Spritesheet to ICO</a></li>
+        <li><a href="/formats/spritesheet-splitter/">Spritesheet splitter</a></li>
+      </ul>
+
       <h2>The short version</h2>
       <table>
         <thead>
@@ -100,22 +117,7 @@ const jsonLd = [
         export both ways and compare on your own art; the table above is one data point, not a law.
       </p>
 
-  <h2>Convert to each format</h2>
-      <ul class="related">
-        <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
-        <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
-        <li><a href="/spritesheet-to-flc/">Spritesheet to FLIC</a></li>
-        <li><a href="/spritesheet-to-pixly/">Spritesheet to Pixly</a></li>
-        <li><a href="/spritesheet-to-png/">Spritesheet to PNG</a></li>
-        <li><a href="/spritesheet-to-webp/">Spritesheet to WebP</a></li>
-        <li><a href="/spritesheet-to-jpeg/">Spritesheet to JPEG</a></li>
-        <li><a href="/spritesheet-to-bmp/">Spritesheet to BMP</a></li>
-        <li><a href="/spritesheet-to-tga/">Spritesheet to TGA</a></li>
-        <li><a href="/spritesheet-to-qoi/">Spritesheet to QOI</a></li>
-        <li><a href="/spritesheet-to-pcx/">Spritesheet to PCX</a></li>
-        <li><a href="/spritesheet-to-ico/">Spritesheet to ICO</a></li>
-        <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
-      </ul>
+
 
       <h2>Animated and project formats</h2>
 
@@ -123,28 +125,28 @@ const jsonLd = [
       <p>
         The universal option: one looping file that plays in chat, browsers, READMEs, and
         social posts. Limited to 256 colors and one-bit transparency. A shared palette across
-        frames prevents flicker. <a href="/spritesheet-to-gif/">Open the GIF converter</a>.
+        frames prevents flicker. <a href="/formats/spritesheet-to-gif/">Open the GIF converter</a>.
       </p>
 
       <h3>APNG (.png)</h3>
       <p>
         One animated PNG: lossless frames with full 8-bit alpha, stored as a normal PNG with
         acTL/fcTL/fdAT chunks. Any PNG reader still shows the first frame, and APNG-aware
-        viewers play the rest. Larger than lossy WebP, but pixel-exact. <a href="/spritesheet-to-png/">Open the PNG converter</a>.
+        viewers play the rest. Larger than lossy WebP, but pixel-exact. <a href="/formats/spritesheet-to-png/">Open the PNG converter</a>.
       </p>
 
       <h3>Animated WebP (.webp)</h3>
       <p>
         One animated WebP with full alpha and per-frame timing, usually far smaller than the
         same GIF. The frames are compressed by the browser's WebP codec and muxed into a single
-        RIFF animation. Supported by every modern browser. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
+        RIFF animation. Supported by every modern browser. <a href="/formats/spritesheet-to-webp/">Open the WebP converter</a>.
       </p>
 
       <h3>Aseprite (.ase, .aseprite)</h3>
       <p>
         An editable project rather than a flat image: one frame per cell, per-frame durations,
         the source grid, and optional row tags such as idle, walk, and jump. Both extensions are
-        the same format. <a href="/spritesheet-to-aseprite/">Open the Aseprite converter</a>.
+        the same format. <a href="/formats/spritesheet-to-aseprite/">Open the Aseprite converter</a>.
       </p>
 
       <h3>FLIC (.flc, .fli)</h3>
@@ -152,14 +154,14 @@ const jsonLd = [
         A 1990s Autodesk animation format still used by retro players and emulators. It is
         8-bit indexed, so colors are quantized to a 256-color palette and transparency is
         flattened onto a background. FLC supports any size; classic FLI is fixed at 320x200,
-        so smaller frames are centered on that canvas. <a href="/spritesheet-to-flc/">Open the FLIC converter</a>.
+        so smaller frames are centered on that canvas. <a href="/formats/spritesheet-to-flc/">Open the FLIC converter</a>.
       </p>
 
       <h3>Pixly project (.anim + .png)</h3>
       <p>
         The Android pixel-art app stores animations as an XML manifest plus a companion PNG
         sheet. The export is a ZIP containing both files, including the format's legacy <code>totalCollumns</code> spelling. Pixly is no longer actively developed, so this is
-        best-effort. <a href="/spritesheet-to-pixly/">Open the Pixly converter</a>.
+        best-effort. <a href="/formats/spritesheet-to-pixly/">Open the Pixly converter</a>.
       </p>
 
       <h2>Still-image and icon formats</h2>
@@ -167,52 +169,52 @@ const jsonLd = [
       <h3>PNG frames (.png)</h3>
       <p>
         Lossless with full alpha and the safest default for pixel art. The export is a ZIP with
-        one PNG per frame, numbered in playback order. For one animated file, use APNG above. <a href="/spritesheet-to-png/">Open the PNG converter</a>.
+        one PNG per frame, numbered in playback order. For one animated file, use APNG above. <a href="/formats/spritesheet-to-png/">Open the PNG converter</a>.
       </p>
 
       <h3>WebP frames (.webp)</h3>
       <p>
         Modern compression with full alpha. The browser encoder is lossy by default, so use
         the quality control and compare against PNG for flat pixel art. One file per frame, in
-        a ZIP; for a single animated file, use Animated WebP above. <a href="/spritesheet-to-webp/">Open the WebP converter</a>.
+        a ZIP; for a single animated file, use Animated WebP above. <a href="/formats/spritesheet-to-webp/">Open the WebP converter</a>.
       </p>
 
       <h3>JPEG (.jpg, .jpeg)</h3>
       <p>
         Small opaque files for previews and thumbnails. There is no transparency, so
         transparent pixels are composited onto the background color you choose. Avoid it for
-        crisp pixel art if quality matters. <a href="/spritesheet-to-jpeg/">Open the JPEG converter</a>.
+        crisp pixel art if quality matters. <a href="/formats/spritesheet-to-jpeg/">Open the JPEG converter</a>.
       </p>
 
       <h3>BMP (.bmp)</h3>
       <p>
         Uncompressed Windows bitmap. Useful for old tools that cannot read PNG. Files are much
-        larger, and 32-bit BMP support varies between readers. <a href="/spritesheet-to-bmp/">Open the BMP converter</a>.
+        larger, and 32-bit BMP support varies between readers. <a href="/formats/spritesheet-to-bmp/">Open the BMP converter</a>.
       </p>
 
       <h3>TGA (.tga)</h3>
       <p>
         32-bit Targa with alpha, a long-standing favorite in game asset pipelines and old
-        engines. Uncompressed output keeps it universally readable. <a href="/spritesheet-to-tga/">Open the TGA converter</a>.
+        engines. Uncompressed output keeps it universally readable. <a href="/formats/spritesheet-to-tga/">Open the TGA converter</a>.
       </p>
 
       <h3>QOI (.qoi)</h3>
       <p>
         Quite OK Image: lossless, simple to decode, and fast. A good choice when a lightweight
-        decoder is easier to embed than libpng. <a href="/spritesheet-to-qoi/">Open the QOI converter</a>.
+        decoder is easier to embed than libpng. <a href="/formats/spritesheet-to-qoi/">Open the QOI converter</a>.
       </p>
 
       <h3>PCX (.pcx)</h3>
       <p>
         A DOS-era indexed format. The export is 8-bit with a 256-color palette, so
-        transparency becomes the chosen background color. <a href="/spritesheet-to-pcx/">Open the PCX converter</a>.
+        transparency becomes the chosen background color. <a href="/formats/spritesheet-to-pcx/">Open the PCX converter</a>.
       </p>
 
       <h3>ICO (.ico)</h3>
       <p>
         A Windows icon container with the selected frame rendered at 16, 24, 32, 48, 64, 128,
         and 256 px. One multi-size ICO is produced per frame; with several frames the icons are
-        packed into a ZIP. <a href="/spritesheet-to-ico/">Open the ICO converter</a>.
+        packed into a ZIP. <a href="/formats/spritesheet-to-ico/">Open the ICO converter</a>.
       </p>
 
       <h2>Choosing an output</h2>
@@ -246,10 +248,10 @@ const jsonLd = [
 
       <h2>Related</h2>
       <ul class="related">
-        <li><a href="/spritesheet-to-gif/">Spritesheet to GIF</a></li>
-        <li><a href="/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
-        <li><a href="/spritesheet-splitter/">Spritesheet splitter</a></li>
-        <li><a href="/spritesheet-to-webp/">Spritesheet to WebP</a></li>
+        <li><a href="/formats/spritesheet-to-gif/">Spritesheet to GIF</a></li>
+        <li><a href="/formats/spritesheet-to-aseprite/">Spritesheet to Aseprite</a></li>
+        <li><a href="/formats/spritesheet-splitter/">Spritesheet splitter</a></li>
+        <li><a href="/formats/spritesheet-to-webp/">Spritesheet to WebP</a></li>
         <li><a href="/guides/">Guides</a></li>
       </ul>
     </div>

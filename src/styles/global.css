@@ -1854,7 +1854,7 @@ button:active {
 }
 
 .site-footer__brand {
-  max-width: 28ch;
+  max-width: 48ch;
 }
 
 .site-footer__name {
@@ -1867,6 +1867,7 @@ button:active {
 
 .site-footer__tagline {
   margin: 6px 0 0;
+  max-width: 28ch;
   color: var(--muted);
   line-height: 1.6;
 }

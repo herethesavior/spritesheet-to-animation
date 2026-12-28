@@ -2400,7 +2400,7 @@ button:active {
 }
 
 .tool-page__converter {
-  margin-bottom: 32px;
+  margin-bottom: 26px;
 }
 
 /* Guide layout: header/content + sticky table of contents (desktop). */
@@ -2433,7 +2433,7 @@ button:active {
   min-width: 0;
 }
 .guide-layout__converter .tool-page__converter {
-  margin-bottom: 32px;
+  margin-bottom: 26px;
 }
 .guide-layout__converter .converter {
   margin-top: 0;

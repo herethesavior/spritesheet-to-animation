@@ -940,8 +940,9 @@ button:active {
 }
 
 .showcase-grid .example__crop {
-  --soldier-h: clamp(72px, 20vw, 128px);
+  --soldier-h: clamp(56px, 13vw, 84px);
   width: min(calc(var(--soldier-h) * 4), 100%);
+  max-width: 100%;
   height: var(--soldier-h);
   flex: 0 1 auto;
 }
@@ -953,8 +954,9 @@ button:active {
 }
 
 .showcase-grid .example__gif--soldier {
-  width: clamp(80px, 10vw, 128px);
-  height: clamp(80px, 10vw, 128px);
+  width: clamp(56px, 13vw, 84px);
+  height: clamp(56px, 13vw, 84px);
+  flex: 0 0 auto;
 }
 
 @media (max-width: 1100px) {
@@ -2447,6 +2449,10 @@ button:active {
   max-width: none;
   margin-inline: 0;
   margin-bottom: 32px;
+}
+
+.guide-layout__header .tool-page__header {
+  margin-bottom: 26px;
 }
 
 .guide-layout__content {

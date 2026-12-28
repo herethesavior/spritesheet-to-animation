@@ -56,20 +56,19 @@ const jsonLd = [
   modifiedTime={updated}
 >
   <article class="guide-page">
-    <header class="container guide-page__header">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <a href="/guides/">Guides</a>
-        <span aria-hidden="true">/</span>
-        <span>{heading}</span>
-      </nav>
-      <h1>{heading}</h1>
-      <p class="hero__lead">{intro}</p>
-      {updated ? <p class="meta">Last updated {displayDate(updated)}</p> : null}
-    </header>
-
     <div class="container prose">
+      <header class="guide-page__header">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/guides/">Guides</a>
+          <span aria-hidden="true">/</span>
+          <span>{heading}</span>
+        </nav>
+        <h1>{heading}</h1>
+        <p class="hero__lead">{intro}</p>
+        {updated ? <p class="meta">Last updated {displayDate(updated)}</p> : null}
+      </header>
       <slot />
     </div>
   </article>

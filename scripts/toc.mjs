@@ -94,14 +94,21 @@ for (const entry of readdirSync(guidesDir)) {
   }
 
   // Wrap content + a sticky TOC aside (desktop) in a two-column layout.
+  // Keep DOM order as header, toc, content for a natural mobile stack.
   const inner = restored.slice(position + marker.length, closeDiv);
+  const headerMatch = inner.match(/^<header class="guide-page__header">[\s\S]*?<\/header>/);
+  const header = headerMatch ? headerMatch[0] : '';
+  const body = headerMatch ? inner.slice(headerMatch[0].length) : inner;
   const output =
     restored.slice(0, position) +
-    '<div class="container guide-layout"><div class="prose guide-layout__content">' +
-    inner +
-    '</div><aside class="guide-layout__toc" aria-label="On this page">' +
+    '<div class="container guide-layout">' +
+    (header ? `<div class="guide-layout__header">${header}</div>` : '') +
+    '<aside class="guide-layout__toc" aria-label="On this page">' +
     toc +
-    '</aside></div>' +
+    '</aside>' +
+    '<div class="prose guide-layout__content">' +
+    body +
+    '</div></div>' +
     restored.slice(closeDiv + '</div>'.length);
   writeFileSync(file, output);
   pages++;

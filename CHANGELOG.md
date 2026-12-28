@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.3] - 2026-12-28
+## [0.2.3] - 2026-12-29
 
 ### Changed
 
@@ -17,8 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   layout while keeping long-form text at a comfortable reading measure, and
   refined typography/spacing (headings, body/leads, navigation, footer, cards,
   and section rhythm) for a more consistent, professional feel.
+- Added on-page tables of contents to guide, format, and informational content
+  pages (desktop sticky sidebar / mobile stacked) and unified page layout
+  structure so breadcrumbs and content alignment stay consistent across page types.
+- Moved format converter pages under `/formats/<name>/` (with redirects from
+  previous root URLs) and updated internal links/tests to match.
+- Reworked the homepage “How it works” showcase into a compact image-focused grid
+  (workspace plus sample conversions) with clearer spacing and responsive behavior.
 - Improved responsive spacing and small-screen readability for the same shared
-  layout/components without changing converter behavior or page content.
+  layout/components without changing converter behavior.
 
 ## [0.2.2] - 2026-12-28
 
